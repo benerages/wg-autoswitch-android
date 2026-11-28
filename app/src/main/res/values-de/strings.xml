@@ -135,4 +135,9 @@
     <!-- Protokoll -->
     <string name="log_title">Protokoll</string>
     <string name="log_empty">Noch keine Einträge.</string>
+    <!-- Darstellung -->
+    <string name="appearance_title">Darstellung</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
 </resources>

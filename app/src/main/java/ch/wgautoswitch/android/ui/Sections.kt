@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
+import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.Target
 import java.text.DateFormat
@@ -158,6 +159,26 @@ fun LazyListScope.tunnelSection(names: Set<String>, defaultTunnel: String?, acti
             }
             OutlinedButton(onClick = actions::importClipboard, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.action_import_clipboard))
+            }
+        }
+    }
+}
+
+/** Light / dark / follow the system. The selected choice is a filled button. */
+fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
+    item(key = "appearance-title") { SectionTitle(stringResource(R.string.appearance_title)) }
+    item(key = "appearance") {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            for ((m, label) in listOf(
+                ThemeMode.SYSTEM to R.string.theme_system,
+                ThemeMode.LIGHT to R.string.theme_light,
+                ThemeMode.DARK to R.string.theme_dark,
+            )) {
+                if (m == mode) {
+                    Button(onClick = { onChange(m) }, modifier = Modifier.weight(1f)) { Text(stringResource(label)) }
+                } else {
+                    OutlinedButton(onClick = { onChange(m) }, modifier = Modifier.weight(1f)) { Text(stringResource(label)) }
+                }
             }
         }
     }

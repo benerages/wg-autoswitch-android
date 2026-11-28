@@ -3,6 +3,7 @@ package ch.wgautoswitch.android
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.net.VpnService
@@ -16,10 +17,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import ch.wgautoswitch.android.net.NetworkWatcher
@@ -40,6 +43,9 @@ import ch.wgautoswitch.android.ui.StatusActions
 import ch.wgautoswitch.android.ui.TunnelActions
 import ch.wgautoswitch.android.ui.logSection
 import ch.wgautoswitch.android.ui.statusSection
+import ch.wgautoswitch.android.ui.appearanceSection
+import ch.wgautoswitch.android.ui.theme.ThemeMode
+import ch.wgautoswitch.android.ui.theme.ThemePreference
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.android.ui.tunnelSection
 import ch.wgautoswitch.decide.Iface
@@ -87,6 +93,9 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
         if (r.resultCode == RESULT_OK) afterVpnConsent()
     }
 
+    private lateinit var themePreference: ThemePreference
+    private val themeMode = mutableStateOf(ThemeMode.SYSTEM)
+
     private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         WgasVpnService.send(this, Command.Start)     // works without the permission too, just without a visible notification
     }
@@ -96,12 +105,11 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The app is always light (design "A · Clear"). Without this, a phone in dark mode
-        // draws white status bar icons on our light background – invisible.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(LIGHT_NAV_SCRIM, DARK_NAV_SCRIM),
-        )
+        themePreference = ThemePreference(this)
+        themeMode.value = themePreference.mode
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        applySystemBars(resolveDark(themeMode.value, systemDark))   // before the first frame
         super.onCreate(savedInstanceState)
         rulesStore = RulesStore(this)
         tunnelStore = TunnelStore(this)
@@ -110,7 +118,14 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
             refresh()
         }
         setContent {
-            WgasTheme {
+            val dark = resolveDark(themeMode.value, isSystemInDarkTheme())
+            // Status and navigation bar icons follow the app's look, not the phone's:
+            // dark icons on the light look, light icons on the dark look.
+            DisposableEffect(dark) {
+                applySystemBars(dark)
+                onDispose { }
+            }
+            WgasTheme(dark = dark) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val ns = netState.value
                     CurrentNetworkScreen(
@@ -125,6 +140,7 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
                         header = { statusSection(snapshot.value, ns.tunnels.isNotEmpty(), this@MainActivity) },
                         footer = {
                             tunnelSection(ns.tunnels, defaultTunnel.value, this@MainActivity)
+                            appearanceSection(themeMode.value, ::setThemeMode)
                             logSection(logEntries.value)
                         },
                     )
@@ -150,6 +166,33 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
     override fun onDestroy() {
         io.shutdown()
         super.onDestroy()
+    }
+
+    // ------------------------------------------------------------ appearance
+
+    private fun setThemeMode(mode: ThemeMode) {
+        themePreference.mode = mode
+        themeMode.value = mode
+    }
+
+    private fun resolveDark(mode: ThemeMode, systemDark: Boolean) = when (mode) {
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+
+    private fun applySystemBars(dark: Boolean) {
+        if (dark) {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                navigationBarStyle = SystemBarStyle.dark(DARK_NAV_SCRIM),
+            )
+        } else {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                navigationBarStyle = SystemBarStyle.light(LIGHT_NAV_SCRIM, DARK_NAV_SCRIM),
+            )
+        }
     }
 
     // ------------------------------------------------------------ status actions

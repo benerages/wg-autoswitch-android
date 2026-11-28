@@ -1,23 +1,31 @@
 package ch.wgautoswitch.android.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 /*
- * Design "A · Clear" (decided 2026-11-28).
+ * Two looks, one logic:
+ *  - "A · Clear" (light, decided 2026-11-28)
+ *  - "B · Night" (dark, true black – black pixels cost no power on OLED screens);
+ *    ON stays blue as in Clear, so BLOCK (amber) and ON differ in lightness too
  *
- * Principle: the three state colours are fixed and NEVER depend on dynamic system
- * colours (Material You) – the security signal must not change with the wallpaper.
- * That is why there is deliberately no dynamicLightColorScheme() here.
+ * Principle: the three state colours are fixed per look and NEVER depend on dynamic
+ * system colours (Material You) – the security signal must not change with the
+ * wallpaper. In both looks OFF / BLOCK / ON also differ in lightness, not only in hue.
  * Font: system font (no bundled font, guideline "small").
  */
+
+/** Light, dark or follow the system setting. Stored by [ThemePreference]. */
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /** Colours for the tunnel states OFF / BLOCK / ON. */
 @Immutable
@@ -32,6 +40,8 @@ data class StateColors(
     val warnSurface: Color,
     val warnOnSurface: Color,
 )
+
+// ------------------------------------------------------------ A · Clear (light)
 
 private val ClearStateColors = StateColors(
     offSurface = Color(0xFFE5E7EB),
@@ -62,20 +72,52 @@ private val ClearColorScheme = lightColorScheme(
     onError = Color(0xFFFFFFFF),
 )
 
-private val ClearShapes = Shapes(
-    small = RoundedCornerShape(14.dp),   // Buttons
+// ------------------------------------------------------------ B · Night (dark, true black)
+
+private val NightStateColors = StateColors(
+    offSurface = Color(0xFF2A2E35),
+    offOnSurface = Color(0xFFF2F4F7),   // ≈ 12:1
+    offDot = Color(0xFF8A919C),
+    block = Color(0xFFFFB020),          // black on it ≈ 11:1, clearly lighter than OFF
+    onBlock = Color(0xFF000000),
+    on = Color(0xFF4C8DFF),             // black on it ≈ 6.6:1; darker than BLOCK (1.75:1) – same blue idea as Clear
+    onOn = Color(0xFF000000),
+    warnSurface = Color(0xFF2B1D08),
+    warnOnSurface = Color(0xFFFFD48A),  // ≈ 11:1
+)
+
+private val NightColorScheme = darkColorScheme(
+    primary = Color(0xFF4C8DFF),
+    onPrimary = Color(0xFF000000),
+    primaryContainer = Color(0xFF10203F),
+    onPrimaryContainer = Color(0xFF4C8DFF),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFF2F4F7),
+    surface = Color(0xFF0C0D0F),
+    onSurface = Color(0xFFF2F4F7),
+    surfaceVariant = Color(0xFF1C1F24),
+    onSurfaceVariant = Color(0xFFA3AAB5),   // secondary text, ≈ 8:1 on surface
+    outline = Color(0xFF2A2E35),
+    outlineVariant = Color(0xFF1C1F24),
+    error = Color(0xFFFFB020),
+    onError = Color(0xFF000000),
+)
+
+private val WgasShapes = Shapes(
+    small = RoundedCornerShape(14.dp),   // buttons
     medium = RoundedCornerShape(20.dp),  // cards
     large = RoundedCornerShape(28.dp),   // state block
 )
 
 val LocalStateColors = staticCompositionLocalOf { ClearStateColors }
 
+/** @param dark resolved by the caller from [ThemeMode] and the system setting */
 @Composable
-fun WgasTheme(content: @Composable () -> Unit) {
-    androidx.compose.runtime.CompositionLocalProvider(LocalStateColors provides ClearStateColors) {
+fun WgasTheme(dark: Boolean, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalStateColors provides if (dark) NightStateColors else ClearStateColors) {
         MaterialTheme(
-            colorScheme = ClearColorScheme,
-            shapes = ClearShapes,
+            colorScheme = if (dark) NightColorScheme else ClearColorScheme,
+            shapes = WgasShapes,
             content = content,
         )
     }

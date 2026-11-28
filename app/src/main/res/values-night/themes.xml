@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as values/themes.xml on a dark parent, so the window matches the dark look -->
+    <style name="Theme.Wgas" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wgas_background</item>
+    </style>
+</resources>

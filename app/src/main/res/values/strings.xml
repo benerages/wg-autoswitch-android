@@ -137,4 +137,9 @@
     <!-- Log -->
     <string name="log_title">Log</string>
     <string name="log_empty">No entries yet.</string>
+    <!-- Appearance -->
+    <string name="appearance_title">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>
