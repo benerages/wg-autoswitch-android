@@ -3,6 +3,7 @@ package ch.wgautoswitch.android
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
@@ -11,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -94,7 +96,12 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // The app is always light (design "A · Clear"). Without this, a phone in dark mode
+        // draws white status bar icons on our light background – invisible.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(LIGHT_NAV_SCRIM, DARK_NAV_SCRIM),
+        )
         super.onCreate(savedInstanceState)
         rulesStore = RulesStore(this)
         tunnelStore = TunnelStore(this)
@@ -304,6 +311,12 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
             if (candidate !in existing) return candidate
         }
         return base
+    }
+
+    private companion object {
+        /** Same scrims as androidx' defaults; only visible with 3-button navigation. */
+        val LIGHT_NAV_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+        val DARK_NAV_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
     }
 
     /** Reads at most [limit] bytes (InputStream.readNBytes(int) is API 33+). */
