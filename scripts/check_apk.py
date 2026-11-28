@@ -122,6 +122,9 @@ def check_apk(path: str) -> None:
         libs = [n for n in names if n.startswith("lib/")]
         if not any(n.endswith("libwg-go.so") for n in libs):
             fail("apk: libwg-go.so missing")
+        for forbidden in ("libwg.so", "libwg-quick.so"):
+            if any(n.endswith("/" + forbidden) for n in libs):
+                fail(f"apk: {forbidden} (root tools, GPL) must not be shipped")
         for info in z.infolist():
             if info.filename.startswith("lib/") and info.compress_type != zipfile.ZIP_STORED:
                 fail(f"apk: {info.filename} is compressed (must be stored, page-aligned)")

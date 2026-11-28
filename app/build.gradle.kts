@@ -70,7 +70,12 @@ android {
 
     packaging {
         // Native libraries uncompressed and page-aligned (16 KB pages)
-        jniLibs { useLegacyPackaging = false }
+        jniLibs {
+            useLegacyPackaging = false
+            // Root/kernel tools of the tunnel library (wg, wg-quick, GPL-2.0): never used –
+            // userspace GoBackend only (non-goal: root backend). Smaller APK, no GPL binaries.
+            excludes += setOf("**/libwg.so", "**/libwg-quick.so")
+        }
         resources { excludes += setOf("META-INF/*.version", "META-INF/LICENSE*", "kotlin/**", "DebugProbesKt.bin") }
     }
 
