@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WG-AutoSwitch – Manifest
+
+  Grundsätze (Projektanweisung, Abschnitt Sicherheit):
+  - keine exportierten Komponenten ausser Launcher-Activity, VpnService (mit BIND_VPN_SERVICE)
+    und Quick-Settings-Kachel; die beiden letzten kommen mit Meilenstein 3 dazu
+  - keine Sicherung (allowBackup=false, leere Datenextraktionsregeln)
+  - kein Klartext-Netzverkehr der App selbst
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Pflicht -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Für den Tunnel selbst (WireGuard-Pakete zum Endpoint) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Nur für WLAN-Regeln: SSID/BSSID/Sicherheitstyp im Hintergrund. Wird zur Laufzeit erst
+         angefragt, wenn eine WLAN-Regel angelegt wird. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- Nur beim QR-Import -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Wgas"
+        tools:targetApi="36">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Den inneren Dienst der Tunnel-Bibliothek entfernen: Ab Meilenstein 3 übernimmt
+             WgasVpnService (eigene GoBackend-Erweiterung mit BLOCK-Zustand) diese Rolle. -->
+        <service
+            android:name="com.wireguard.android.backend.GoBackend$VpnService"
+            tools:node="remove" />
+    </application>
+</manifest>

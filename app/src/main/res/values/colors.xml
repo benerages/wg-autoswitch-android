@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nur für Fensterhintergrund und Icon; alle übrigen Farben in ui/theme/Theme.kt -->
+    <color name="wgas_background">#F4F6F9</color>
+    <color name="wgas_state_on">#1D4ED8</color>
+</resources>
