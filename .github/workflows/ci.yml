@@ -108,12 +108,13 @@ jobs:
           ./gradlew --write-verification-metadata sha256 \
             :decide:test :app:testDebugUnitTest :app:lintRelease :app:lintDebug \
             :app:assembleRelease :app:assembleDebug
-          echo "=====BEGIN-WRAPPER-SHA====="
-          sha256sum ~/.gradle/wrapper/dists/gradle-8.14.3-bin/*/gradle-8.14.3-bin.zip
-          echo "=====END-WRAPPER-SHA====="
           echo "=====BEGIN-METADATA====="
           cat gradle/verification-metadata.xml
           echo "=====END-METADATA====="
+          echo "=====BEGIN-WRAPPER-SHA====="
+          curl -sL https://services.gradle.org/distributions/gradle-8.14.3-bin.zip.sha256 || true
+          echo
+          echo "=====END-WRAPPER-SHA====="
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
