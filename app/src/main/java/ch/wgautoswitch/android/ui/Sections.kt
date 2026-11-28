@@ -16,7 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,7 +42,7 @@ interface StatusActions {
 fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, actions: StatusActions) {
     item(key = "status") {
         val sc = WgasTheme.state
-        val ctx = LocalContext.current
+        val res = LocalResources.current
         val (bg, fg) = when (s?.current) {
             null, Target.OFF -> sc.offSurface to sc.offOnSurface
             Target.BLOCK -> sc.block to sc.onBlock
@@ -54,7 +54,7 @@ fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, actions
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(ctx.stateTitle(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(stateTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
                     if (s == null) stringResource(R.string.status_not_running_hint) else stringResource(causeText(s.cause)),
                     style = MaterialTheme.typography.bodyLarge,
@@ -63,7 +63,7 @@ fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, actions
                 s?.lastError?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodyMedium) }
                 s?.pausedForMs?.let {
                     val min = ((it + 59_999) / 60_000).toInt()
-                    Text(ctx.resources.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
+                    Text(res.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -171,17 +171,16 @@ fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
     }
     items(entries.asReversed()) { e ->
         val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(e.atMillis))
-        val ctx = LocalContext.current
         val text = when (e) {
             is EventLog.Entry.State -> {
                 val state = when (e.target) {
-                    Target.OFF -> ctx.getString(R.string.state_off)
-                    Target.BLOCK -> ctx.getString(R.string.state_block)
-                    Target.ON -> ctx.getString(R.string.state_on, e.tunnel.orEmpty())
+                    Target.OFF -> stringResource(R.string.state_off)
+                    Target.BLOCK -> stringResource(R.string.state_block)
+                    Target.ON -> stringResource(R.string.state_on, e.tunnel.orEmpty())
                 }
-                "$state · ${ctx.getString(causeText(e.cause))}"
+                "$state · ${stringResource(causeText(e.cause))}"
             }
-            is EventLog.Entry.Error -> listOfNotNull(ctx.getString(e.code.label()), e.detail).joinToString(" – ")
+            is EventLog.Entry.Error -> listOfNotNull(stringResource(e.code.label()), e.detail).joinToString(" – ")
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(time, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -202,4 +201,13 @@ private fun SectionTitle(text: String) {
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 4.dp, top = 12.dp),
     )
+}
+
+/** Composable twin of Context.stateTitle(), reading through stringResource. */
+@Composable
+private fun stateTitleText(s: Engine.Snapshot?): String = when (s?.current) {
+    null -> stringResource(R.string.state_not_running)
+    Target.OFF -> stringResource(R.string.state_off)
+    Target.BLOCK -> stringResource(R.string.state_block)
+    Target.ON -> stringResource(R.string.state_on, s.tunnel.orEmpty())
 }

@@ -19,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -126,7 +126,7 @@ private fun MessageHint(m: Message) {
 
 @Composable
 private fun warningText(w: TunnelImport.Warning): String {
-    val res = LocalContext.current.resources
+    val res = LocalResources.current
     return when (w) {
         is TunnelImport.Warning.KeepaliveSet -> {
             val perHour = 3600 / w.seconds.coerceAtLeast(1)
