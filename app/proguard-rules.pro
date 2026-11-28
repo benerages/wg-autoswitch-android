@@ -1,14 +1,14 @@
-# R8-Regeln für WG-AutoSwitch
+# R8 rules for WG-AutoSwitch
 #
-# Die Tunnel-Bibliothek ruft aus libwg-go.so per JNI zurück in Java (GoBackend,
-# protect() des VpnService). Diese Klassen und nativen Methoden dürfen nicht
-# umbenannt oder entfernt werden. Die Bibliothek bringt eigene consumer-Regeln mit;
-# diese Zeilen sichern zusätzlich ab, bis der Spike (Meilenstein 1) das bestätigt.
+# libwg-go.so calls back into Java via JNI (GoBackend, protect() of the VpnService).
+# These classes and native methods must not be renamed or removed. The library ships
+# its own consumer rules; these lines are an extra safeguard until the spike
+# (milestone 1) confirms them.
 -keep class com.wireguard.android.backend.GoBackend { *; }
 -keep class com.wireguard.android.backend.GoBackend$* { *; }
 -keepclasseswithmembernames class * { native <methods>; }
 
-# Keine Debug-Ausgabe im Release-Build (Projektanweisung «Energie»)
+# No debug output in release builds (project brief, section Energy)
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int d(...);

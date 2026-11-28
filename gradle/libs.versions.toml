@@ -1,10 +1,10 @@
-# Zentrale Versionen. Jede Laufzeit-Abhängigkeit ist hier begründet (Leitlinie: klein).
-# Versionen beim ersten Gradle-Sync in Android Studio prüfen und ggf. anheben.
+# Central versions. Every runtime dependency is justified here (guideline: small).
+# Check versions on the first Gradle sync in Android Studio and bump if needed.
 
 [versions]
 agp = "8.13.2"
 kotlin = "2.2.21"
-# Offizielle WireGuard-Bibliothek (GoBackend, Config-Parser, libwg-go.so) – Apache 2.0
+# Official WireGuard library (GoBackend, config parser, libwg-go.so) – Apache 2.0
 wireguard = "1.0.20251231"
 desugar = "2.1.5"
 compose-bom = "2025.10.01"
@@ -12,14 +12,14 @@ activity-compose = "1.11.0"
 core-ktx = "1.17.0"
 
 [libraries]
-# Laufzeit
+# Runtime
 wireguard-tunnel = { module = "com.wireguard.android:tunnel", version.ref = "wireguard" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui = { module = "androidx.compose.ui:ui" }
-# Nur Build: von der Tunnel-Bibliothek verlangt (Java-8-APIs auf älteren Geräten)
+# Build only: required by the tunnel library (Java 8 APIs on older devices)
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
 
 [plugins]

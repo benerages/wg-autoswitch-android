@@ -1,4 +1,4 @@
-// Wurzel-Build: nur Plugin-Deklarationen, keine Logik.
+// Root build: plugin declarations only, no logic.
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false

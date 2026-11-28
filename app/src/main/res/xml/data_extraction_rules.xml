@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: weder Cloud-Sicherung noch Geräteübertragung. Schlüssel bleiben auf dem Gerät. -->
+<!-- Android 12+: neither cloud backup nor device transfer. Keys never leave the device. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

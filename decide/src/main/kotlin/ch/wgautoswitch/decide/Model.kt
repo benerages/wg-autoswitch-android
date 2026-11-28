@@ -1,28 +1,28 @@
 package ch.wgautoswitch.decide
 
 /*
- * Datenmodell der Entscheidungslogik (portiert aus decide.h der Windows-Version).
+ * Data model of the decision logic (ported from decide.h of the Windows version).
  *
- * Unterschiede zu Windows, begründet in der Projektanweisung:
- *  - drei Zustände OFF / BLOCK / ON statt «Tunnel-Index oder keiner»
- *  - Gateway-MAC ist auf Android 10+ nicht lesbar; dafür BSSID, Sicherheitstyp,
- *    Gateway-IP, DHCP-Server und optional eine TLS-Prüfung mit gepinntem Zertifikat
- *  - DNS-Suchdomänen sind eine Liste (LinkProperties.getDomains())
- *  - Tunnel werden per Name statt per Index referenziert
+ * Differences from Windows, as required by the project brief:
+ *  - three states OFF / BLOCK / ON instead of "tunnel index or none"
+ *  - the gateway MAC cannot be read on Android 10+; instead BSSID, security type,
+ *    gateway IP, DHCP server and optionally a TLS check against a pinned certificate
+ *  - DNS search domains are a list (LinkProperties.getDomains())
+ *  - tunnels are referenced by name instead of by index
  *
- * Keine Android-Importe: Das Modul ist reines Kotlin und auf der JVM testbar.
+ * No Android imports: the module is plain Kotlin and testable on the JVM.
  */
 
-/** Soll-Zustand des Dienstes. */
+/** Target state of the service. */
 enum class Target { OFF, BLOCK, ON }
 
-/** Art der Netzschnittstelle (entspricht IfKind). */
+/** Kind of network interface (corresponds to IfKind). */
 enum class Kind { WIFI, ETHERNET, MOBILE, OTHER }
 
 /**
- * WLAN-Sicherheitstyp (aus WifiInfo.getCurrentSecurityType(), API 31+).
- * OPEN, OWE («Enhanced Open», verschlüsselt, aber ohne Authentisierung) und WEP
- * gelten nicht als geschützt: Jeder kann ein solches Netz mit gleicher SSID aufspannen.
+ * Wi-Fi security type (from WifiInfo.getCurrentSecurityType(), API 31+).
+ * OPEN, OWE ("Enhanced Open": encrypted but unauthenticated) and WEP do not count as
+ * protected: anyone can set up such a network with the same SSID.
  */
 enum class Security(val isProtected: Boolean) {
     OPEN(false), OWE(false), WEP(false),
@@ -30,18 +30,18 @@ enum class Security(val isProtected: Boolean) {
     UNKNOWN(false),
 }
 
-/** Sparsam: OFF im vertrauten Netz. Strikt (System-Sperre aktiv): nie OFF. */
-enum class Mode { SPARSAM, STRIKT }
+/** Frugal: OFF on trusted networks. Strict (system lockdown active): never OFF. */
+enum class Mode { FRUGAL, STRICT }
 
 /**
- * MAC-Adresse (6 Oktette) oder BSSID-Präfix (4–5 Oktette, für Mesh-Systeme,
- * deren Access Points sich nur in den letzten Stellen unterscheiden).
+ * MAC address (6 octets) or BSSID prefix (4–5 octets, for mesh systems whose
+ * access points differ only in the last positions).
  */
 class Mac private constructor(private val octets: IntArray) {
     val isPrefix: Boolean get() = octets.size < 6
     val size: Int get() = octets.size
 
-    /** true, wenn [full] (6 Oktette) mit dieser Adresse bzw. diesem Präfix beginnt. */
+    /** true if [full] (6 octets) starts with this address or prefix. */
     fun matches(full: Mac): Boolean {
         if (full.octets.size != 6) return false
         for (i in octets.indices) if (octets[i] != full.octets[i]) return false
@@ -54,8 +54,8 @@ class Mac private constructor(private val octets: IntArray) {
 
     companion object {
         /**
-         * "00:11:22:aa:bb:cc" oder "00-11-22-AA-BB-CC" (wie ParseMac).
-         * Mit [allowPrefix] auch 4 oder 5 Oktette. Ungültig → null.
+         * "00:11:22:aa:bb:cc" or "00-11-22-AA-BB-CC" (like ParseMac).
+         * With [allowPrefix] also 4 or 5 octets. Invalid → null.
          */
         fun parse(s: String, allowPrefix: Boolean = false): Mac? {
             val parts = s.split(':', '-')
@@ -81,20 +81,20 @@ class Mac private constructor(private val octets: IntArray) {
 }
 
 /**
- * Merkmale einer aktiven Netzschnittstelle (entspricht IfInfo).
- * Die Netzschicht (Modul net) füllt sie aus NetworkCapabilities und LinkProperties.
- * Eigene VPN-Netze (TRANSPORT_VPN) werden dort bereits herausgefiltert (A7).
+ * Properties of an active network interface (corresponds to IfInfo).
+ * The network layer (module net) fills them from NetworkCapabilities and LinkProperties.
+ * Our own VPN networks (TRANSPORT_VPN) are filtered out there already (A7).
  *
- * @param handle         Network.getNetworkHandle(), nur für den Netzschlüssel
- * @param carriesTraffic Netz hat INTERNET, ist nicht suspendiert und trägt Verkehr
- *                       (Mobilfunk als reines Backup neben WLAN: false, A5)
+ * @param handle         Network.getNetworkHandle(), only for the network key
+ * @param carriesTraffic network has INTERNET, is not suspended and carries traffic
+ *                       (mobile data as a pure backup next to Wi-Fi: false, A5)
  * @param validated      NET_CAPABILITY_VALIDATED
  * @param captive        NET_CAPABILITY_CAPTIVE_PORTAL
- * @param metered        WLAN als getaktet gemeldet (typisch: Hotspot eines Handys)
- * @param ssid           ohne Anführungszeichen; null, wenn unbekannt oder geschwärzt
- * @param bssid          null, wenn unbekannt oder geschwärzt (02:00:00:00:00:00 → null)
- * @param tlsPinsOk      Kennungen der gepinnten Zertifikate, deren Prüfung auf diesem
- *                       Netz gelungen ist (leer, wenn keine Prüfung gelaufen ist)
+ * @param metered        Wi-Fi reported as metered (typically a phone's hotspot)
+ * @param ssid           without quotes; null if unknown or redacted
+ * @param bssid          null if unknown or redacted (02:00:00:00:00:00 → null)
+ * @param tlsPinsOk      ids of pinned certificates whose check succeeded on this
+ *                       network (empty if no check has run)
  */
 data class Iface(
     val handle: Long,
@@ -113,12 +113,12 @@ data class Iface(
 )
 
 /**
- * Regel (entspricht Rule bzw. [network.<name>] in config.ini).
- * Alle angegebenen Merkmale müssen passen; die erste passende Regel gewinnt.
+ * Rule (corresponds to Rule or [network.<name>] in config.ini).
+ * Every property given must match; the first matching rule wins.
  *
- * @param tunnel  Name des Tunnels, den das Netz bekommt; null = vertraut, kein Tunnel ("none")
- * @param bssids  eine oder mehrere BSSIDs bzw. BSSID-Präfixe (Mesh); eine davon muss passen
- * @param tlsPin  Kennung eines gepinnten Zertifikats (Prüfung läuft im Dienst)
+ * @param tunnel  name of the tunnel the network gets; null = trusted, no tunnel ("none")
+ * @param bssids  one or more BSSIDs or BSSID prefixes (mesh); one of them must match
+ * @param tlsPin  id of a pinned certificate (the check runs in the service)
  */
 data class Rule(
     val name: String,
@@ -134,17 +134,17 @@ data class Rule(
 )
 
 /**
- * Allgemeine Einstellungen (entspricht Config bzw. "general").
+ * General settings (corresponds to Config or "general").
  *
- * @param tunnels      Namen aller vorhandenen, gültigen Tunnel
- * @param noNetworkOn  no_network = on: Tunnel auch ohne Netz anlassen
- * @param mode         wird automatisch STRIKT, wenn isLockdownEnabled() wahr ist
+ * @param tunnels      names of all existing, valid tunnels
+ * @param noNetworkOn  no_network = on: keep the tunnel up even without a network
+ * @param mode         becomes STRICT automatically when isLockdownEnabled() is true
  */
 data class Settings(
     val defaultTunnel: String?,
     val tunnels: Set<String>,
     val noNetworkOn: Boolean = false,
-    val mode: Mode = Mode.SPARSAM,
+    val mode: Mode = Mode.FRUGAL,
     val debounceMs: Long = DEFAULT_DEBOUNCE_MS,
 ) {
     companion object {
@@ -152,44 +152,44 @@ data class Settings(
     }
 }
 
-/** Grund eines Entscheids – für Anzeige, Benachrichtigung und Protokoll. */
+/** Reason for a decision – for display, notification and log. The app localises it. */
 enum class Reason {
-    /** Alle relevanten Netze vertraut (sparsam). */
+    /** All relevant networks trusted (frugal). */
     TRUSTED,
-    /** Mindestens ein Netz unvertraut oder unbekannt. */
+    /** At least one network untrusted or unknown. */
     UNTRUSTED,
-    /** Kein Netz. */
+    /** No network. */
     NO_NETWORK,
-    /** Netzwerk- oder Konfigurationszustand unklar (F4). */
+    /** Network or configuration state unclear (F4). */
     STATE_UNKNOWN,
-    /** Netze verlangen verschiedene Tunnel → Standardtunnel (F5). */
+    /** Networks want different tunnels → default tunnel (F5). */
     CONFLICT,
-    /** Schutz nötig, aber kein (gültiger) Tunnel vorhanden. */
+    /** Protection needed, but no (valid) tunnel available. */
     NO_TUNNEL,
-    /** Captive Portal: kein Tunnel möglich, bis VALIDATED kommt. */
+    /** Captive portal: no tunnel possible until VALIDATED arrives. */
     CAPTIVE,
-    /** Captive Portal: Anmeldung vom Benutzer für kurze Zeit erlaubt. */
+    /** Captive portal: the user allowed sign-in for a short time. */
     CAPTIVE_LOGIN,
-    /** Modus strikt: vertrautes Netz bekommt trotzdem den Tunnel. */
+    /** Strict mode: a trusted network still gets the tunnel. */
     STRICT_TRUSTED,
 }
 
-/** Einstufung eines einzelnen Netzes, auch für den Bildschirm «Aktuelles Netz». */
+/** Classification of a single network, also used by the "Current network" screen. */
 data class Verdict(
     val iface: Iface,
-    /** Name der passenden Regel oder null. */
+    /** Name of the matching rule or null. */
     val rule: String?,
-    /** true = vertraut (Regel mit tunnel = none passt und das Netz darf vertraut sein). */
+    /** true = trusted (a rule with tunnel = none matches and the network may be trusted). */
     val trusted: Boolean,
-    /** gewünschter Tunnel, wenn nicht vertraut (Regel-Tunnel oder Standardtunnel). */
+    /** Wanted tunnel if not trusted (rule tunnel or default tunnel). */
     val wantTunnel: String?,
 )
 
 /**
- * Ergebnis (entspricht Decision).
- * @param tunnel      bei ON der zu startende Tunnel, sonst null
- * @param captiveHold Tunnel wegen Captive Portal zurückgehalten
- * @param failSafe    Zustand nicht bestimmbar
+ * Result (corresponds to Decision).
+ * @param tunnel      with ON the tunnel to start, otherwise null
+ * @param captiveHold tunnel held back because of a captive portal
+ * @param failSafe    state could not be determined
  */
 data class Decision(
     val target: Target,

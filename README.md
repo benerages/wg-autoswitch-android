@@ -1,67 +1,73 @@
-# WG-AutoSwitch für Android
+# WG-AutoSwitch for Android
 
-Native App mit eingebautem WireGuard, die den Tunnel je nach verbundenem Netz automatisch
-ein- und ausschaltet und einen eigenen Kill-Switch hat. Leitlinien: **sicher → sparsam → klein → einfach**.
+Native app with embedded WireGuard that switches the tunnel on and off automatically
+depending on the connected network, with its own kill switch.
+Guidelines, in this order: **secure → frugal (battery) → small → simple**.
 
-Die Windows-Version liegt in [benerages/wg-autoswitch](https://github.com/benerages/wg-autoswitch); die Entscheidungsregeln sind dieselben, `decide` ist aus deren `src/decide.h` portiert.
+The Windows version lives in [benerages/wg-autoswitch](https://github.com/benerages/wg-autoswitch).
+The decision rules are the same; `decide` is ported from its `src/decide.h`.
 
-Zustände: **OFF** (vertrautes Netz, kein Tunnel) · **BLOCK** (alles gesperrt, Netz wird geprüft) · **ON** (Tunnel aktiv).
-Mehr Schutz greift sofort, weniger Schutz erst nach Entprellung und positiver Einstufung.
+States: **OFF** (trusted network, no tunnel) · **BLOCK** (everything blocked while the network
+is being assessed) · **ON** (tunnel active).
+More protection applies at once; less protection only after debouncing and a positive classification.
 
-## Aufbau
+App languages: English (default), German.
 
-| Modul | Inhalt |
+## Layout
+
+| Module | Contents |
 |---|---|
-| `:decide` | reine Entscheidungslogik (Kotlin/JVM, keine Android-Importe), portiert aus `decide.h` |
-| `:app` | Dienst `WgasVpnService`, Netz-Callbacks, Tunnel, Speicher, Compose-UI |
+| `:decide` | pure decision logic (Kotlin/JVM, no Android imports), ported from `decide.h` |
+| `:app` | `WgasVpnService`, network callbacks, tunnel, storage, Compose UI |
 
-Laufzeit-Abhängigkeiten: `com.wireguard.android:tunnel` (GoBackend, Parser, `libwg-go.so`), AndroidX Core/Activity, Compose Material 3.
-Keine Cloud, keine Telemetrie, keine Analyse- oder Crash-SDKs.
+Runtime dependencies: `com.wireguard.android:tunnel` (GoBackend, parser, `libwg-go.so`),
+AndroidX Core/Activity, Compose Material 3.
+No cloud, no telemetry, no analytics or crash-reporting SDKs.
 
-## Bauen
+## Building
 
-Voraussetzung: Android Studio (oder JDK 17 + Android SDK 36).
+Requirements: Android Studio (or JDK 17 + Android SDK 36).
 
 ```sh
-./gradlew :decide:test          # Entscheidungslogik testen (läuft ohne Android-SDK)
-./gradlew :app:lintRelease      # Lint, Warnungen sind Fehler
-./gradlew :app:assembleRelease  # unsignierte Release-APK (nur arm64-v8a, R8)
+./gradlew :decide:test          # test the decision logic (runs without the Android SDK)
+./gradlew :app:lintRelease      # lint, warnings are errors
+./gradlew :app:assembleRelease  # unsigned release APK (arm64-v8a only, R8)
 ```
 
-Version steht ausschliesslich in `gradle.properties` (`wgas.version`).
+The version lives only in `gradle.properties` (`wgas.version`).
 
-### Release signieren
+### Signing a release
 
-Schlüssel liegt nie im Repo. Lokal:
+The key is never in the repo. Locally:
 
 ```sh
 export WGAS_KEYSTORE_PASSWORD=… WGAS_KEY_ALIAS=… WGAS_KEY_PASSWORD=…
-./gradlew :app:assembleRelease -Pwgas.signing.store=/pfad/zu/release.jks
+./gradlew :app:assembleRelease -Pwgas.signing.store=/path/to/release.jks
 sha256sum app/build/outputs/apk/release/*.apk
 ```
 
-In GitHub Actions: Secrets `WGAS_KEYSTORE_B64`, `WGAS_KEYSTORE_PASSWORD`, `WGAS_KEY_ALIAS`, `WGAS_KEY_PASSWORD`;
-ein Tag `v<version>` erzeugt einen Release-Entwurf mit APK und `SHA256SUMS.txt`.
+In GitHub Actions: secrets `WGAS_KEYSTORE_B64`, `WGAS_KEYSTORE_PASSWORD`, `WGAS_KEY_ALIAS`,
+`WGAS_KEY_PASSWORD`; a tag `v<version>` creates a draft release with the APK and `SHA256SUMS.txt`.
 
-## Einrichtung auf dem Gerät
+## Device setup
 
-1. APK installieren, VPN-Berechtigung erteilen.
-2. Standort «immer erlauben» nur, wenn WLAN-Regeln genutzt werden.
-3. Einstellungen → Netzwerk → VPN → WG-AutoSwitch: **Durchgehend aktives VPN** an,
-   **Verbindungen ohne VPN blockieren** aus (sonst Modus «strikt», nie OFF).
+1. Install the APK, grant the VPN permission.
+2. Allow location "all the time" only if you use Wi-Fi rules.
+3. Settings → Network → VPN → WG-AutoSwitch: turn **Always-on VPN** on and
+   **Block connections without VPN** off (otherwise the app runs in strict mode and never switches OFF).
 
-## Bekannte Grenzen
+## Known limitations
 
-- Android sendet Konnektivitätsprüfungen und NTP auch bei aktivem VPN am Tunnel vorbei.
-- Modus «sparsam»: Stirbt der Prozess, fliesst Klartext, bis Always-on den Dienst neu startet.
+- Android sends connectivity checks and NTP past the tunnel even while a VPN is active.
+- Frugal mode: if the process dies, cleartext flows until Always-on restarts the service.
 
-## Stand
+## Status
 
-- [x] Gerüst, Manifest-Härtung, Design-Thema «A · Klar», CI
-- [ ] Meilenstein 1: Spike auf dem Gerät
-- [x] `decide` portiert aus `decide.h`, 72 Unit-Tests (inkl. aller Fälle aus tests/test_decide.cpp der Windows-Version)
-- [ ] Meilenstein 2: Speicher, Bildschirm «Aktuelles Netz»
+- [x] Scaffold, manifest hardening, design theme "A · Clear", CI
+- [x] `decide` ported from `decide.h`, 72 unit tests (including every case from the Windows `tests/test_decide.cpp`)
+- [ ] Milestone 1: on-device spike
+- [ ] Milestone 2: storage, "Current network" screen
 
-## Lizenz
+## License
 
-MIT (siehe `LICENSE.txt`). Eingebunden: WireGuard-Tunnel-Bibliothek (Apache 2.0).
+MIT (see `LICENSE.txt`). Bundled: WireGuard tunnel library (Apache 2.0).

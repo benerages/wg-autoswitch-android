@@ -1,4 +1,4 @@
-// :app – die einzige App. minSdk 29 wegen VpnService.isLockdownEnabled().
+// :app – the single app. minSdk 29 because of VpnService.isLockdownEnabled().
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -19,12 +19,19 @@ android {
         targetSdk = 36
         versionCode = wgasVersionCode
         versionName = wgasVersion
-        // Nur arm64-v8a ausliefern (Grösse). libwg-go.so der anderen ABIs fällt weg.
+        // Ship arm64-v8a only (size). libwg-go.so for the other ABIs is dropped.
         ndk { abiFilters += "arm64-v8a" }
     }
 
-    // Signatur: eigener Schlüssel, nie im Repo. Pfad per -Pwgas.signing.store=…,
-    // Passwörter nur aus Umgebungsvariablen (lokal oder GitHub-Secrets).
+    // App languages: English (default) and German. Drops library translations for
+    // other locales from the APK and lets Android 13+ offer the per-app language setting.
+    androidResources {
+        localeFilters += listOf("en", "de")
+        generateLocaleConfig = true
+    }
+
+    // Signing: own key, never in the repo. Path via -Pwgas.signing.store=…,
+    // passwords only from environment variables (local shell or GitHub secrets).
     val signingStore = providers.gradleProperty("wgas.signing.store").orNull
     signingConfigs {
         if (signingStore != null) {
@@ -44,13 +51,13 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Ohne Schlüssel bleibt die APK unsigniert (z. B. für lokale Prüfbuilds)
+            // Without a key the APK stays unsigned (e.g. for local check builds)
             signingConfig = signingConfigs.findByName("release")
         }
     }
 
     compileOptions {
-        // Von der Tunnel-Bibliothek verlangt
+        // Required by the tunnel library
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -62,7 +69,7 @@ android {
     }
 
     packaging {
-        // Native Bibliotheken unkomprimiert und seitenausgerichtet (16-KB-Seiten)
+        // Native libraries uncompressed and page-aligned (16 KB pages)
         jniLibs { useLegacyPackaging = false }
         resources { excludes += setOf("META-INF/*.version", "META-INF/LICENSE*", "kotlin/**", "DebugProbesKt.bin") }
     }
@@ -71,11 +78,13 @@ android {
         warningsAsErrors = true
         abortOnError = true
         checkReleaseBuilds = true
-        // Versionshinweise sind Informationen, keine Fehler – sonst bricht CI bei jedem neuen Release
+        // Version hints are information, not errors – otherwise CI breaks on every upstream release
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+        // arm64-v8a only is deliberate (size); x86_64 ChromeOS devices are not a target
+        disable += "ChromeOsAbiSupport"
     }
 
-    // Keine Abhängigkeitsinfo im APK-Signaturblock (unnötig ohne Play)
+    // No dependency info in the APK signing block (not needed without Play)
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false

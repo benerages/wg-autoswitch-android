@@ -12,7 +12,7 @@ captures/
 *.iml
 .DS_Store
 
-# Geheimnisse – niemals einchecken
+# Secrets – never commit
 *.jks
 *.keystore
 *.conf

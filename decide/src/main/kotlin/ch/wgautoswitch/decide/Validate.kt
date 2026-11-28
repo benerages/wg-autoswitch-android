@@ -1,38 +1,38 @@
 package ch.wgautoswitch.decide
 
 /*
- * Prüfung von Namen und Konfiguration (portiert aus den Is…-Helfern von decide.h).
- * Eingaben aus Datei, QR-Code und Editor werden hier strikt geprüft, bevor sie
- * in decide() gelangen. Ungültige Konfiguration → decide(stateKnown = false).
+ * Validation of names and configuration (ported from the Is… helpers of decide.h).
+ * Input from file, QR code and editor is checked strictly here before it reaches
+ * decide(). Invalid configuration → decide(stateKnown = false).
  *
- * Nicht portiert: ParseVersion/CompareVersion (die Android-App hat kein Auto-Update).
+ * Not ported: ParseVersion/CompareVersion (the Android app has no auto-update).
  */
 
 const val MAX_TUNNELS = 16
 const val MAX_RULES = 32
 
 /**
- * Tunnelname wie in WireGuard für Android: [A-Za-z0-9_=+.-], 1..15 Zeichen
- * (Grenze der Android-Schnittstellennamen; Windows erlaubte 32). "none" ist reserviert.
+ * Tunnel name as in WireGuard for Android: [A-Za-z0-9_=+.-], 1..15 characters
+ * (limit of Android interface names; Windows allowed 32). "none" is reserved.
  */
 fun isValidTunnelName(s: String): Boolean =
     s.length in 1..15 && s.all { it.isAsciiAlnum() || it in "_=+.-" } && !s.equals("none", ignoreCase = true)
 
-/** Regelname: [A-Za-z0-9_.-], 1..47 Zeichen (wie IsValidRuleName). */
+/** Rule name: [A-Za-z0-9_.-], 1..47 characters (like IsValidRuleName). */
 fun isValidRuleName(s: String): Boolean =
     s.length in 1..47 && s.all { it.isAsciiAlnum() || it in "_.-" }
 
-/** DNS-Suchdomäne: [A-Za-z0-9.-], 1..255 Zeichen (wie IsValidDnsSuffix). */
+/** DNS search domain: [A-Za-z0-9.-], 1..255 characters (like IsValidDnsSuffix). */
 fun isValidDnsSuffix(s: String): Boolean =
     s.length in 1..255 && s.all { it.isAsciiAlnum() || it in ".-" }
 
-/** SSID: 1..32 Byte in UTF-8 (IEEE 802.11), ohne Steuerzeichen. */
+/** SSID: 1..32 bytes in UTF-8 (IEEE 802.11), no control characters. */
 fun isValidSsid(s: String): Boolean =
     s.isNotEmpty() && s.toByteArray(Charsets.UTF_8).size <= 32 && s.none { it.isISOControl() }
 
 /**
- * IP-Adresse als Literal (IPv4 dotted-quad oder IPv6). Bewusst ohne InetAddress:
- * Das könnte bei Nicht-Literalen eine DNS-Abfrage auslösen.
+ * IP address as a literal (IPv4 dotted quad or IPv6). Deliberately without InetAddress:
+ * that could trigger a DNS lookup for non-literals.
  */
 fun isValidIp(s: String): Boolean = isIpv4(s) || isIpv6(s)
 
@@ -57,40 +57,63 @@ private fun isIpv6(s: String): Boolean {
 private fun Char.isAsciiAlnum(): Boolean = this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9'
 
 /**
- * Prüft Regeln und Einstellungen. Leere Liste = gültig.
- * Meldungen sind für die Anzeige gedacht (deutsch).
+ * A configuration error. Language-neutral: the app turns [code] into a localised text
+ * (English/German); [subject] is the rule or tunnel name concerned, [detail] e.g. the
+ * referenced tunnel.
  */
-fun validate(rules: List<Rule>, s: Settings): List<String> {
-    val errors = mutableListOf<String>()
-
-    if (s.tunnels.size > MAX_TUNNELS) errors += "Mehr als $MAX_TUNNELS Tunnel"
-    s.tunnels.filterNot { isValidTunnelName(it) }.forEach { errors += "Ungültiger Tunnelname «$it»" }
-    if (s.defaultTunnel != null && s.defaultTunnel !in s.tunnels) {
-        errors += "Standardtunnel «${s.defaultTunnel}» existiert nicht"
+data class ConfigError(val code: Code, val subject: String? = null, val detail: String? = null) {
+    enum class Code {
+        TOO_MANY_TUNNELS,
+        INVALID_TUNNEL_NAME,
+        DEFAULT_TUNNEL_MISSING,
+        DEBOUNCE_OUT_OF_RANGE,
+        TOO_MANY_RULES,
+        DUPLICATE_RULE_NAME,
+        INVALID_RULE_NAME,
+        RULE_TUNNEL_MISSING,
+        INVALID_SSID,
+        INVALID_DNS_SUFFIX,
+        INVALID_GATEWAY_IP,
+        INVALID_DHCP_SERVER,
+        WIFI_PROPERTIES_ON_NON_WIFI_RULE,
+        /** A rule with tunnel = none lacks the required properties. */
+        RULE_TOO_WEAK,
+        /** A rule without any property. */
+        RULE_EMPTY,
     }
-    if (s.debounceMs !in 500L..30_000L) errors += "Entprellung ausserhalb 0,5–30 s"
+}
 
-    if (rules.size > MAX_RULES) errors += "Mehr als $MAX_RULES Regeln"
+/** Checks rules and settings. Empty list = valid. */
+fun validate(rules: List<Rule>, s: Settings): List<ConfigError> {
+    val errors = mutableListOf<ConfigError>()
+    fun err(code: ConfigError.Code, subject: String? = null, detail: String? = null) {
+        errors += ConfigError(code, subject, detail)
+    }
+
+    if (s.tunnels.size > MAX_TUNNELS) err(ConfigError.Code.TOO_MANY_TUNNELS)
+    s.tunnels.filterNot { isValidTunnelName(it) }.forEach { err(ConfigError.Code.INVALID_TUNNEL_NAME, it) }
+    if (s.defaultTunnel != null && s.defaultTunnel !in s.tunnels) {
+        err(ConfigError.Code.DEFAULT_TUNNEL_MISSING, s.defaultTunnel)
+    }
+    if (s.debounceMs !in 500L..30_000L) err(ConfigError.Code.DEBOUNCE_OUT_OF_RANGE)
+
+    if (rules.size > MAX_RULES) err(ConfigError.Code.TOO_MANY_RULES)
     rules.groupBy { it.name.lowercase() }.filter { it.value.size > 1 }
-        .forEach { errors += "Regelname «${it.value.first().name}» mehrfach" }
+        .forEach { err(ConfigError.Code.DUPLICATE_RULE_NAME, it.value.first().name) }
 
     for (r in rules) {
         val n = r.name
-        if (!isValidRuleName(n)) errors += "Ungültiger Regelname «$n»"
-        if (r.tunnel != null && r.tunnel !in s.tunnels) errors += "Regel «$n»: Tunnel «${r.tunnel}» existiert nicht"
-        if (r.ssid != null && !isValidSsid(r.ssid)) errors += "Regel «$n»: ungültige SSID"
-        if (r.dnsSuffix != null && !isValidDnsSuffix(r.dnsSuffix)) errors += "Regel «$n»: ungültige DNS-Suchdomäne"
-        if (r.gatewayIp != null && !isValidIp(r.gatewayIp)) errors += "Regel «$n»: ungültige Gateway-IP"
-        if (r.dhcpServer != null && !isValidIp(r.dhcpServer)) errors += "Regel «$n»: ungültiger DHCP-Server"
+        if (!isValidRuleName(n)) err(ConfigError.Code.INVALID_RULE_NAME, n)
+        if (r.tunnel != null && r.tunnel !in s.tunnels) err(ConfigError.Code.RULE_TUNNEL_MISSING, n, r.tunnel)
+        if (r.ssid != null && !isValidSsid(r.ssid)) err(ConfigError.Code.INVALID_SSID, n)
+        if (r.dnsSuffix != null && !isValidDnsSuffix(r.dnsSuffix)) err(ConfigError.Code.INVALID_DNS_SUFFIX, n)
+        if (r.gatewayIp != null && !isValidIp(r.gatewayIp)) err(ConfigError.Code.INVALID_GATEWAY_IP, n)
+        if (r.dhcpServer != null && !isValidIp(r.dhcpServer)) err(ConfigError.Code.INVALID_DHCP_SERVER, n)
         if (r.kind != Kind.WIFI && (r.ssid != null || r.bssids.isNotEmpty() || r.security != null)) {
-            errors += "Regel «$n»: WLAN-Merkmale bei Nicht-WLAN-Regel"
+            err(ConfigError.Code.WIFI_PROPERTIES_ON_NON_WIFI_RULE, n)
         }
         if (!ruleStrongEnough(r)) {
-            errors += if (r.tunnel == null) {
-                "Regel «$n»: zu schwach, um den Tunnel auszuschalten (siehe Pflichtmerkmale)"
-            } else {
-                "Regel «$n»: ohne Merkmal"
-            }
+            err(if (r.tunnel == null) ConfigError.Code.RULE_TOO_WEAK else ConfigError.Code.RULE_EMPTY, n)
         }
     }
     return errors

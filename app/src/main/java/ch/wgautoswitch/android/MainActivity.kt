@@ -13,13 +13,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 
 /**
- * Einstieg. Vorläufig nur ein Platzhalter, damit das Gerüst baut und startet;
- * die Bildschirme Status, Tunnel, Regeln und Protokoll folgen in Meilenstein 2/3.
- * Die Oberfläche ist nur aktiv, solange sie sichtbar ist (keine Hintergrundarbeit hier).
+ * Entry point. For now only a placeholder so the scaffold builds and starts;
+ * the Status, Tunnels, Rules and Log screens follow in milestones 2/3.
+ * The UI is only active while visible (no background work here).
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,9 +33,9 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.safeDrawingPadding().padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("WG-AutoSwitch", style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "Gerüst steht. Dienst und Bildschirme folgen.",
+                            stringResource(R.string.placeholder_status),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

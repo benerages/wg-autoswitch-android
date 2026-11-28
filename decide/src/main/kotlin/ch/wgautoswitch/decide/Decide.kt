@@ -1,23 +1,23 @@
 package ch.wgautoswitch.decide
 
 /*
- * Kernentscheid (F2–F5, Captive Portal), portiert aus decide.h.
- * Alle Funktionen sind rein und deterministisch: gleiche Eingabe, gleiche Ausgabe.
+ * Core decision (F2–F5, captive portal), ported from decide.h.
+ * All functions are pure and deterministic: same input, same output.
  */
 
-// ------------------------------------------------------------ Regeln
+// ------------------------------------------------------------ rules
 
 /**
- * Sicherheitsregel (ersetzt RuleStrongEnough).
+ * Safety rule (replaces RuleStrongEnough).
  *
- * Eine Regel, die den Tunnel EINSCHALTET, ist unkritisch und darf ein einzelnes Merkmal
- * haben (wie unter Windows). Eine Regel, die ihn AUSSCHALTET (tunnel = null), braucht
- * mindestens zwei Merkmale, davon eines, das kein reiner Name ist:
- *  - WLAN:     SSID + BSSID (oder Präfix/Liste) + geschützter Sicherheitstyp
- *  - Ethernet: DNS-Suchdomäne + Gateway-IP
- *  - beide:    gepinntes TLS-Zertifikat + mindestens ein weiteres Merkmal
- *  - Mobilfunk und sonstige Netze: nie vertraut
- * Unter Windows trug die Gateway-MAC diese Rolle; sie ist auf Android nicht lesbar.
+ * A rule that switches the tunnel ON is harmless and may have a single property
+ * (as on Windows). A rule that switches it OFF (tunnel = null) needs at least two
+ * properties, one of which is not a mere name:
+ *  - Wi-Fi:    SSID + BSSID (or prefix/list) + protected security type
+ *  - Ethernet: DNS search domain + gateway IP
+ *  - both:     pinned TLS certificate + at least one more property
+ *  - mobile and other networks: never trusted
+ * On Windows the gateway MAC played this role; it cannot be read on Android.
  */
 fun ruleStrongEnough(r: Rule): Boolean {
     val features = listOf(
@@ -37,13 +37,13 @@ fun ruleStrongEnough(r: Rule): Boolean {
 }
 
 /**
- * Alle in der Regel angegebenen Merkmale müssen passen (wie RuleMatches).
- * Fehlt ein Merkmal am Netz (z. B. SSID geschwärzt, weil die Standortberechtigung
- * fehlt), passt die Regel nicht – das Netz gilt dann als unbekannt (Fail-safe).
+ * Every property given in the rule must match (like RuleMatches).
+ * If the network lacks a property (e.g. SSID redacted because the location permission
+ * is missing), the rule does not match – the network then counts as unknown (fail-safe).
  */
 fun ruleMatches(r: Rule, f: Iface): Boolean {
     if (r.kind != f.kind) return false
-    if (r.ssid != null && r.ssid != f.ssid) return false               // SSID: exakt, wie StrEq
+    if (r.ssid != null && r.ssid != f.ssid) return false               // SSID: exact, like StrEq
     if (r.bssids.isNotEmpty()) {
         val b = f.bssid ?: return false
         if (r.bssids.none { it.matches(b) }) return false
@@ -56,14 +56,13 @@ fun ruleMatches(r: Rule, f: Iface): Boolean {
     return true
 }
 
-/** Erste passende Regel (wie MatchRule). Zu schwache Regeln werden übersprungen. */
+/** First matching rule (like MatchRule). Rules that are too weak are skipped. */
 fun matchRule(rules: List<Rule>, f: Iface): Rule? =
     rules.firstOrNull { ruleStrongEnough(it) && ruleMatches(it, f) }
 
 /**
- * Darf dieses Netz überhaupt als vertraut gelten? Zweite Verteidigungslinie,
- * unabhängig von den Regeln: Mobilfunk, sonstige Netze, offene/OWE/WEP-WLANs und
- * getaktete WLANs (Hotspot) nie.
+ * May this network be trusted at all? Second line of defence, independent of the
+ * rules: never for mobile, other networks, open/OWE/WEP Wi-Fi and metered Wi-Fi (hotspot).
  */
 fun canBeTrusted(f: Iface): Boolean = when (f.kind) {
     Kind.ETHERNET -> true
@@ -71,32 +70,32 @@ fun canBeTrusted(f: Iface): Boolean = when (f.kind) {
     Kind.MOBILE, Kind.OTHER -> false
 }
 
-/** Einstufung eines Netzes – Grundlage für decide() und den Bildschirm «Aktuelles Netz». */
+/** Classifies one network – basis for decide() and the "Current network" screen. */
 fun classify(f: Iface, rules: List<Rule>, s: Settings): Verdict {
     val r = matchRule(rules, f)
     val trusted = r != null && r.tunnel == null && canBeTrusted(f)
     val want = when {
         trusted -> null
         r != null && r.tunnel != null -> r.tunnel
-        else -> s.defaultTunnel        // unbekannt oder Regel greift nicht → Standardtunnel
+        else -> s.defaultTunnel        // unknown or rule does not apply → default tunnel
     }
     return Verdict(f, r?.name, trusted, want)
 }
 
-// ------------------------------------------------------------ Entscheid
+// ------------------------------------------------------------ decision
 
 /**
- * Kernentscheid.
+ * Core decision.
  *
- * @param stateKnown false, wenn der Netzzustand oder die Konfiguration unklar ist
- *                   (z. B. validate() meldet Fehler) → Fail-safe (F4)
- * @param portalLoginAllowed Benutzer hat «Portal-Anmeldung erlauben (5 min)» gewählt
+ * @param stateKnown false if the network state or the configuration is unclear
+ *                   (e.g. validate() reports errors) → fail-safe (F4)
+ * @param portalLoginAllowed the user chose "Allow portal sign-in (5 min)"
  *
- * Regeln:
- *  - kein Netz → OFF (F3), mit no_network = on → ON; im Modus strikt nie OFF
- *  - mehrere Netze (F5): OFF nur, wenn ALLE vertraut sind; verschiedene Tunnel → Standardtunnel
- *  - Schutz nötig, aber kein gültiger Tunnel → BLOCK (nie OFF)
- *  - Captive Portal → BLOCK, bis VALIDATED kommt (Windows: Tunnel aus; hier wäre das ein Leck)
+ * Rules:
+ *  - no network → OFF (F3), with no_network = on → ON; never OFF in strict mode
+ *  - several networks (F5): OFF only if ALL are trusted; different tunnels → default tunnel
+ *  - protection needed but no valid tunnel → BLOCK (never OFF)
+ *  - captive portal → BLOCK until VALIDATED (Windows: tunnel off; here that would be a leak)
  */
 fun decide(
     ifaces: List<Iface>,
@@ -107,14 +106,14 @@ fun decide(
 ): Decision {
     if (!stateKnown) return protect(s, s.defaultTunnel, Reason.STATE_UNKNOWN, failSafe = true)
 
-    // A5: nur Netze, die Verkehr tragen. Trägt keines Verkehr (z. B. WLAN ohne Internet
-    // als einziges Netz), werden alle bewertet – lieber zu viel Schutz als zu wenig.
+    // A5: only networks that carry traffic. If none does (e.g. Wi-Fi without internet as
+    // the only network), all are assessed – better too much protection than too little.
     val relevant = ifaces.filter { it.carriesTraffic }.ifEmpty { ifaces }
 
     if (relevant.isEmpty()) {
         return when {
             s.noNetworkOn -> protect(s, s.defaultTunnel, Reason.NO_NETWORK)
-            s.mode == Mode.STRIKT -> Decision(Target.BLOCK, null, Reason.NO_NETWORK)
+            s.mode == Mode.STRICT -> Decision(Target.BLOCK, null, Reason.NO_NETWORK)
             else -> Decision(Target.OFF, null, Reason.NO_NETWORK)
         }
     }
@@ -123,7 +122,7 @@ fun decide(
     val wanted = verdicts.filter { !it.trusted }
 
     if (wanted.isEmpty()) {
-        return if (s.mode == Mode.STRIKT) {
+        return if (s.mode == Mode.STRICT) {
             protect(s, s.defaultTunnel, Reason.STRICT_TRUSTED, verdicts = verdicts)
         } else {
             Decision(Target.OFF, null, Reason.TRUSTED, verdicts = verdicts)
@@ -136,9 +135,9 @@ fun decide(
     val reason = if (conflict) Reason.CONFLICT else Reason.UNTRUSTED
     val d = protect(s, tunnel, reason, verdicts = verdicts)
 
-    // Captive Portal (Hotel, Zug): Anmeldung ist nur ohne Tunnel und ohne Sperre möglich.
+    // Captive portal (hotel, train): sign-in is only possible without tunnel and without block.
     if (d.target == Target.ON && relevant.any { it.captive && !it.validated }) {
-        return if (portalLoginAllowed && s.mode == Mode.SPARSAM) {
+        return if (portalLoginAllowed && s.mode == Mode.FRUGAL) {
             Decision(Target.OFF, null, Reason.CAPTIVE_LOGIN, captiveHold = true, verdicts = verdicts)
         } else {
             Decision(Target.BLOCK, null, Reason.CAPTIVE, captiveHold = true, verdicts = verdicts)
@@ -147,7 +146,7 @@ fun decide(
     return d
 }
 
-/** ON mit [tunnel], wenn er existiert; sonst BLOCK. Schutz fällt nie auf OFF zurück. */
+/** ON with [tunnel] if it exists; otherwise BLOCK. Protection never falls back to OFF. */
 private fun protect(
     s: Settings,
     tunnel: String?,
@@ -161,19 +160,19 @@ private fun protect(
         Decision(Target.BLOCK, null, if (failSafe) reason else Reason.NO_TUNNEL, failSafe = failSafe, verdicts = verdicts)
     }
 
-// ------------------------------------------------------------ Netzschlüssel
+// ------------------------------------------------------------ network key
 
 /**
- * Fingerabdruck der relevanten Netze (FNV-1a, 64 Bit, wie NetFingerprint).
- * Manuelles Schalten gilt, bis sich dieser Wert ändert; jede Änderung löst BLOCK aus.
+ * Fingerprint of the relevant networks (FNV-1a, 64 bit, like NetFingerprint).
+ * Manual switching holds until this value changes; a change from OFF triggers BLOCK.
  *
- * Die BSSID fliesst bewusst NICHT ein: Roaming zwischen Access Points ist kein
- * Netzwechsel (A7). VALIDATED/CAPTIVE fliessen ebenfalls nicht ein, sonst würde jedes
- * Flattern der Validierung als neues Netz gelten. Reihenfolge der Callbacks spielt
- * keine Rolle (sortiert nach Handle).
+ * The BSSID deliberately does NOT go in: roaming between access points is not a
+ * network change (A7). VALIDATED/CAPTIVE do not go in either, otherwise every flap of
+ * the validation would count as a new network. Callback order does not matter
+ * (sorted by handle).
  */
 fun netFingerprint(ifaces: List<Iface>): Long {
-    var h = -0x340d631b7bdddcdbL          // 14695981039346656037 als Long (FNV-Offset)
+    var h = -0x340d631b7bdddcdbL          // 14695981039346656037 as Long (FNV offset basis)
     fun mix(v: Int) { h = (h xor v.toLong()) * 0x100000001b3L }
     fun mixStr(s: String?) { s?.forEach { mix(it.code) }; mix(0xFF) }
 
@@ -190,25 +189,25 @@ fun netFingerprint(ifaces: List<Iface>): Long {
     return h
 }
 
-// ------------------------------------------------------------ Übergänge
+// ------------------------------------------------------------ transitions
 
 /**
- * Was der Dienst jetzt sofort tun soll und was erst nach der Entprellung.
- * @param now   sofort anwenden (null = nichts)
- * @param later nach [Settings.debounceMs] Ruhe neu bewerten und anwenden (null = nichts)
+ * What the service should do right now and what only after debouncing.
+ * @param now   apply immediately (null = nothing)
+ * @param later re-assess and apply after [Settings.debounceMs] of quiet (null = nothing)
  */
 data class Plan(val now: Target?, val later: Target?)
 
 /**
- * Asymmetrische Regel (verbindlich): Mehr Schutz greift sofort, weniger Schutz erst
- * nach Entprellung und positiver Einstufung (A6, A9).
- *  - neues oder geändertes Netz aus OFF → sofort BLOCK, danach Entscheid
- *  - neues oder geändertes Netz aus ON → ON bleibt (schon geschützt, kein Leck möglich;
- *    WireGuard roamt selbst), danach Entscheid. Entscheid 28.11.2026: vermeidet einen
- *    unnötigen Abbruch des laufenden Tunnels bei jedem Netzwechsel.
- *  - Entscheid BLOCK → sofort
- *  - von OFF zu ON (gleiches Netz) → sofort BLOCK, ON nach Entprellung
- *  - alles, was Schutz senkt (BLOCK→ON, BLOCK→OFF, ON→OFF) → nach Entprellung
+ * Asymmetric rule (binding): more protection applies at once, less protection only
+ * after debouncing and a positive classification (A6, A9).
+ *  - new or changed network from OFF → BLOCK at once, then decide
+ *  - new or changed network from ON → ON stays (already protected, no leak possible;
+ *    WireGuard roams by itself), then decide. Decided 2026-11-28: avoids needlessly
+ *    tearing down the running tunnel on every network change.
+ *  - decision BLOCK → at once
+ *  - from OFF to ON (same network) → BLOCK at once, ON after debouncing
+ *  - anything that lowers protection (BLOCK→ON, BLOCK→OFF, ON→OFF) → after debouncing
  */
 fun plan(current: Target, decided: Target, networkChanged: Boolean): Plan {
     val blockNow = if (current != Target.BLOCK) Target.BLOCK else null
@@ -222,20 +221,20 @@ fun plan(current: Target, decided: Target, networkChanged: Boolean): Plan {
     }
 }
 
-/** Backoff nach gescheitertem Tunnel-Start: 30 s, 2 min, danach 10 min. BLOCK bleibt. */
+/** Backoff after a failed tunnel start: 30 s, 2 min, then 10 min. BLOCK stays. */
 fun backoffMs(attempt: Int): Long = when {
     attempt <= 0 -> 30_000L
     attempt == 1 -> 120_000L
     else -> 600_000L
 }
 
-// ------------------------------------------------------------ Vergleiche
+// ------------------------------------------------------------ comparisons
 
-/** DNS-Namen ohne Gross/Klein und ohne abschliessenden Punkt (wie StrIEq). */
+/** DNS names case-insensitive and without a trailing dot (like StrIEq). */
 internal fun normDns(s: String): String = s.trimEnd('.').lowercase()
 
 internal fun dnsEq(a: String, b: String): Boolean = normDns(a) == normDns(b)
 
-/** IP-Adressen textuell, IPv6 ohne Gross/Klein; fehlende Adresse passt nie. */
+/** IP addresses compared textually, IPv6 case-insensitive; a missing address never matches. */
 internal fun ipEq(rule: String, actual: String?): Boolean =
     actual != null && rule.lowercase() == actual.lowercase()

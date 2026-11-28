@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsche Übersetzung (Zweitsprache). Jeder Eintrag aus values/strings.xml muss hier stehen. -->
+<resources>
+    <string name="placeholder_status">Gerüst steht. Dienst und Bildschirme folgen.</string>
+</resources>

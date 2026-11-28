@@ -1,8 +1,8 @@
-// WG-AutoSwitch für Android – Projektstruktur
+// WG-AutoSwitch for Android – project layout
 //
-// :app     – die einzige App (Dienst, UI, Speicher, Tunnel)
-// :decide  – reine Entscheidungslogik ohne Android-Importe, auf der JVM testbar
-//            (eigenes Modul, damit der Compiler Android-Importe gar nicht erst zulässt)
+// :app     – the single app (service, UI, storage, tunnel)
+// :decide  – pure decision logic without Android imports, testable on the JVM
+//            (separate module so the compiler rejects Android imports outright)
 
 pluginManagement {
     repositories {
@@ -19,7 +19,7 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    // Keine projektlokalen Repositories: alle Quellen sind hier zentral und sichtbar.
+    // No per-project repositories: every source is declared here, in one visible place.
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()

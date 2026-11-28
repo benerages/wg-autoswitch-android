@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fenster-Thema ohne AppCompat/Material-Views (spart Abhängigkeiten);
-         das eigentliche Aussehen kommt aus Compose (ui/theme/Theme.kt). -->
+    <!-- Window theme without AppCompat/Material views (saves dependencies);
+         the actual look comes from Compose (ui/theme/Theme.kt). -->
     <style name="Theme.Wgas" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/wgas_background</item>
     </style>

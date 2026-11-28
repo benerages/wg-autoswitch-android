@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- English is the default language. German translation: values-de/strings.xml -->
 <resources>
-    <string name="app_name">WG-AutoSwitch</string>
+    <string name="app_name" translatable="false">WG-AutoSwitch</string>
+    <string name="placeholder_status">Scaffold is in place. Service and screens will follow.</string>
 </resources>
