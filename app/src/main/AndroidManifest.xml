@@ -84,6 +84,12 @@
                 android:value="Watches network changes to switch the VPN tunnel and kill switch" />
         </service>
 
+        <!-- AndroidX adds this exported receiver (guarded by DUMP) to speed up the first start.
+             Not on the brief's list of allowed exported components: removed. -->
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:node="remove" />
+
         <!-- Quick Settings tile. Exported by necessity (System UI binds it), guarded by
              BIND_QUICK_SETTINGS_TILE. Active tile: only updated on request, never polled. -->
         <service
