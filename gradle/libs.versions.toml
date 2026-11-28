@@ -10,6 +10,9 @@ desugar = "2.1.5"
 compose-bom = "2025.10.01"
 activity-compose = "1.11.0"
 core-ktx = "1.17.0"
+# Tests only
+org-json = "20250107"
+junit = "4.13.2"
 
 [libraries]
 # Runtime
@@ -21,6 +24,9 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 # Build only: required by the tunnel library (Java 8 APIs on older devices)
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
+# Tests only: real org.json on the JVM (the android.jar stub throws), JUnit 4 for Android unit tests
+org-json = { module = "org.json:json", version.ref = "org-json" }
+junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

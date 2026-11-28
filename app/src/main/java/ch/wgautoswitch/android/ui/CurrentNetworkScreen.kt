@@ -1,0 +1,216 @@
+package ch.wgautoswitch.android.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import ch.wgautoswitch.android.R
+import ch.wgautoswitch.android.ui.theme.WgasTheme
+import ch.wgautoswitch.decide.Kind
+import ch.wgautoswitch.decide.Rule
+import ch.wgautoswitch.decide.Suggestion
+import ch.wgautoswitch.decide.Verdict
+
+/** Everything the screen shows; built by MainActivity from the watcher and the stores. */
+data class CurrentNetworkState(
+    val networks: List<NetworkItem> = emptyList(),
+    /** Tunnels that exist; a wanted tunnel outside this set means BLOCK. */
+    val tunnels: Set<String> = emptySet(),
+    /** rules.json could not be read: code and path for the message, saving disabled. */
+    val rulesError: Pair<String, String>? = null,
+    val locationGranted: Boolean = false,
+    /** false on Android 10/11: the Wi-Fi security type cannot be read. */
+    val securityReadable: Boolean = true,
+    val message: Message? = null,
+)
+
+data class NetworkItem(val verdict: Verdict, val suggestion: Suggestion)
+
+sealed interface Message {
+    data class Saved(val ruleName: String) : Message
+    data object SaveFailed : Message
+}
+
+/**
+ * Replaces `wgas check` of the Windows version (A12): shows every property of every
+ * connected network, the matching rule and the verdict, and creates a trust rule with
+ * one tap.
+ */
+@Composable
+fun CurrentNetworkScreen(
+    state: CurrentNetworkState,
+    onSaveTrusted: (Rule) -> Unit,
+    onGrantLocation: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Text(
+                stringResource(R.string.current_network_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+            )
+        }
+        state.rulesError?.let { (code, path) ->
+            item { Hint(stringResource(R.string.rules_damaged, code, path), warn = true) }
+        }
+        state.message?.let { m ->
+            item {
+                Hint(
+                    when (m) {
+                        is Message.Saved -> stringResource(R.string.saved_as_rule, m.ruleName)
+                        Message.SaveFailed -> stringResource(R.string.save_failed)
+                    },
+                    warn = m is Message.SaveFailed,
+                )
+            }
+        }
+        val hasWifi = state.networks.any { it.verdict.iface.kind == Kind.WIFI }
+        if (hasWifi && !state.locationGranted) {
+            item {
+                Hint(stringResource(R.string.hint_location), warn = true) {
+                    OutlinedButton(onClick = onGrantLocation) { Text(stringResource(R.string.action_grant_location)) }
+                }
+            }
+        }
+        if (hasWifi && !state.securityReadable) {
+            item { Hint(stringResource(R.string.hint_security_api), warn = true) }
+        }
+        if (state.networks.isEmpty()) {
+            item { Hint(stringResource(R.string.current_network_none), warn = false) }
+        }
+        items(state.networks, key = { it.verdict.iface.handle }) { item ->
+            NetworkCard(item, state.tunnels, canSave = state.rulesError == null, onSaveTrusted = onSaveTrusted)
+        }
+    }
+}
+
+@Composable
+private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolean, onSaveTrusted: (Rule) -> Unit) {
+    val v = item.verdict
+    val f = v.iface
+    val sc = WgasTheme.state
+    val unknown = stringResource(R.string.value_unknown)
+    val hidden = stringResource(R.string.value_hidden)
+
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                listOfNotNull(stringResource(f.kind.label()), f.ssid).joinToString(" · "),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+
+            // Verdict in the fixed state colours (never dynamic colours)
+            val want = v.wantTunnel
+            val (text, bg, fg) = when {
+                !f.carriesTraffic -> Triple(stringResource(R.string.internet_backup), sc.offSurface, sc.offOnSurface)
+                v.trusted -> Triple(stringResource(R.string.verdict_trusted), sc.offSurface, sc.offOnSurface)
+                want != null && want in tunnels ->
+                    Triple(stringResource(R.string.verdict_untrusted, want), sc.on, sc.onOn)
+                else -> Triple(stringResource(R.string.verdict_untrusted_no_tunnel), sc.block, sc.onBlock)
+            }
+            Chip(text, bg, fg)
+
+            if (f.kind == Kind.WIFI) {
+                Property(stringResource(R.string.label_ssid), f.ssid ?: hidden)
+                Property(stringResource(R.string.label_bssid), f.bssid?.toString() ?: hidden)
+                Property(stringResource(R.string.label_security), f.security?.let { stringResource(it.label()) } ?: unknown)
+            }
+            Property(stringResource(R.string.label_gateway), f.gatewayIp ?: unknown)
+            Property(stringResource(R.string.label_dns), f.dnsDomains.joinToString(", ").ifEmpty { unknown })
+            Property(stringResource(R.string.label_dhcp), f.dhcpServer ?: unknown)
+            Property(
+                stringResource(R.string.label_internet),
+                stringResource(
+                    when {
+                        f.captive && !f.validated -> R.string.internet_captive
+                        f.validated -> R.string.internet_validated
+                        else -> R.string.internet_not_validated
+                    },
+                ),
+            )
+            Property(stringResource(R.string.label_rule), v.rule ?: stringResource(R.string.value_no_rule))
+            if (f.metered && f.kind == Kind.WIFI) {
+                Text(stringResource(R.string.metered_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            if (!v.trusted) {
+                when (val s = item.suggestion) {
+                    is Suggestion.Ok -> Button(onClick = { onSaveTrusted(s.rule) }, enabled = canSave) {
+                        Text(stringResource(R.string.action_save_trusted))
+                    }
+                    is Suggestion.NotPossible -> Text(
+                        stringResource(s.why.label()),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Property(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(value, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun Chip(text: String, bg: Color, fg: Color) {
+    Text(
+        text,
+        color = fg,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier
+            .background(bg, MaterialTheme.shapes.small)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    )
+}
+
+@Composable
+private fun Hint(text: String, warn: Boolean, action: (@Composable () -> Unit)? = null) {
+    val sc = WgasTheme.state
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = if (warn) sc.warnSurface else MaterialTheme.colorScheme.surface,
+            contentColor = if (warn) sc.warnOnSurface else MaterialTheme.colorScheme.onSurface,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            action?.invoke()
+        }
+    }
+}

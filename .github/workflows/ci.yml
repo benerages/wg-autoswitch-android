@@ -31,6 +31,9 @@ jobs:
       - name: Unit tests (decide)
         run: ./gradlew :decide:test
 
+      - name: Unit tests (app)
+        run: ./gradlew :app:testDebugUnitTest
+
       - name: Lint
         run: ./gradlew :app:lintRelease
 

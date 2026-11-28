@@ -109,4 +109,9 @@ dependencies {
     implementation(libs.compose.ui)
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
+
+    // JVM unit tests (store, import) – never in the APK
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }

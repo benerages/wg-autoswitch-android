@@ -2,5 +2,58 @@
 <!-- English is the default language. German translation: values-de/strings.xml -->
 <resources>
     <string name="app_name" translatable="false">WG-AutoSwitch</string>
-    <string name="placeholder_status">Scaffold is in place. Service and screens will follow.</string>
+
+    <!-- Current network screen -->
+    <string name="current_network_title">Current network</string>
+    <string name="current_network_none">No network connected.</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">Ethernet</string>
+    <string name="kind_mobile">Mobile data</string>
+    <string name="kind_other">Other network</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">Security</string>
+    <string name="label_gateway">Gateway</string>
+    <string name="label_dns">DNS search domain</string>
+    <string name="label_dhcp">DHCP server</string>
+    <string name="label_internet">Internet</string>
+    <string name="label_rule">Matching rule</string>
+    <string name="value_unknown">unknown</string>
+    <string name="value_hidden">hidden</string>
+    <string name="value_no_rule">no rule</string>
+
+    <string name="internet_validated">validated</string>
+    <string name="internet_captive">captive portal – sign-in needed</string>
+    <string name="internet_not_validated">not validated</string>
+    <string name="internet_backup">backup only (not in use)</string>
+    <string name="metered_hint">Metered – probably a phone hotspot</string>
+
+    <string name="security_open">Open</string>
+    <string name="security_owe">OWE (encrypted, unauthenticated)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise (EAP)</string>
+    <string name="security_unknown">Unknown</string>
+
+    <string name="verdict_trusted">Trusted – tunnel off</string>
+    <string name="verdict_untrusted">Not trusted – tunnel %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">Not trusted – blocked, no tunnel set up</string>
+
+    <string name="action_save_trusted">Save as trusted</string>
+    <string name="action_grant_location">Allow location</string>
+    <string name="saved_as_rule">Saved as rule %1$s.</string>
+    <string name="save_failed">The rule could not be saved.</string>
+
+    <string name="why_never_trusted_kind">Mobile data and other networks are never trusted.</string>
+    <string name="why_unprotected_wifi">Only Wi-Fi with WPA2, WPA3 or Enterprise can be trusted.</string>
+    <string name="why_metered_wifi">Metered Wi-Fi (hotspot) is never trusted.</string>
+    <string name="why_wifi_identity_missing">Wi-Fi name or access point unreadable.</string>
+    <string name="why_domain_missing">This network has no DNS search domain.</string>
+    <string name="why_gateway_missing">This network has no gateway.</string>
+
+    <string name="hint_location">Without the location permission Android hides the Wi-Fi name and access point. Such a Wi-Fi counts as unknown and gets the tunnel.</string>
+    <string name="hint_security_api">On Android 10 and 11 the Wi-Fi security type cannot be read, so Wi-Fi networks cannot be trusted there.</string>
+    <string name="rules_damaged">rules.json is damaged (%1$s at “%2$s”). It is left unchanged; every network gets the tunnel until it is fixed.</string>
 </resources>

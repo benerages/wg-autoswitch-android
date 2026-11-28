@@ -18,7 +18,7 @@ App languages: English (default), German.
 | Module | Contents |
 |---|---|
 | `:decide` | pure decision logic (Kotlin/JVM, no Android imports), ported from `decide.h` |
-| `:app` | `WgasVpnService`, network callbacks, tunnel, storage, Compose UI |
+| `:app` | `store/` rules + encrypted tunnels, `net/` network callbacks, `ui/` Compose screens; `WgasVpnService` follows in milestone 3 |
 
 Runtime dependencies: `com.wireguard.android:tunnel` (GoBackend, parser, `libwg-go.so`),
 AndroidX Core/Activity, Compose Material 3.
@@ -66,7 +66,7 @@ In GitHub Actions: secrets `WGAS_KEYSTORE_B64`, `WGAS_KEYSTORE_PASSWORD`, `WGAS_
 - [x] Scaffold, manifest hardening, design theme "A · Clear", CI
 - [x] `decide` ported from `decide.h`, 72 unit tests (including every case from the Windows `tests/test_decide.cpp`)
 - [ ] Milestone 1: on-device spike
-- [ ] Milestone 2: storage, "Current network" screen
+- [x] Milestone 2: rules store (`rules.json`), encrypted tunnel store (Keystore AES-GCM), tunnel import checks, "Current network" screen
 
 ## License
 

@@ -1,5 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Deutsche Übersetzung (Zweitsprache). Jeder Eintrag aus values/strings.xml muss hier stehen. -->
 <resources>
-    <string name="placeholder_status">Gerüst steht. Dienst und Bildschirme folgen.</string>
+    <!-- Bildschirm «Aktuelles Netz» -->
+    <string name="current_network_title">Aktuelles Netz</string>
+    <string name="current_network_none">Kein Netz verbunden.</string>
+    <string name="kind_wifi">WLAN</string>
+    <string name="kind_ethernet">Ethernet</string>
+    <string name="kind_mobile">Mobilfunk</string>
+    <string name="kind_other">Anderes Netz</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">Sicherheit</string>
+    <string name="label_gateway">Gateway</string>
+    <string name="label_dns">DNS-Suchdomäne</string>
+    <string name="label_dhcp">DHCP-Server</string>
+    <string name="label_internet">Internet</string>
+    <string name="label_rule">Passende Regel</string>
+    <string name="value_unknown">unbekannt</string>
+    <string name="value_hidden">verborgen</string>
+    <string name="value_no_rule">keine Regel</string>
+
+    <string name="internet_validated">geprüft</string>
+    <string name="internet_captive">Captive Portal – Anmeldung nötig</string>
+    <string name="internet_not_validated">nicht geprüft</string>
+    <string name="internet_backup">nur Reserve (nicht in Gebrauch)</string>
+    <string name="metered_hint">Getaktet – vermutlich ein Handy-Hotspot</string>
+
+    <string name="security_open">Offen</string>
+    <string name="security_owe">OWE (verschlüsselt, ohne Anmeldung)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise (EAP)</string>
+    <string name="security_unknown">Unbekannt</string>
+
+    <string name="verdict_trusted">Vertraut – Tunnel aus</string>
+    <string name="verdict_untrusted">Nicht vertraut – Tunnel %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">Nicht vertraut – gesperrt, kein Tunnel eingerichtet</string>
+
+    <string name="action_save_trusted">Als vertraut speichern</string>
+    <string name="action_grant_location">Standort erlauben</string>
+    <string name="saved_as_rule">Als Regel %1$s gespeichert.</string>
+    <string name="save_failed">Die Regel konnte nicht gespeichert werden.</string>
+
+    <string name="why_never_trusted_kind">Mobilfunk und andere Netze sind nie vertraut.</string>
+    <string name="why_unprotected_wifi">Vertraut werden kann nur WLAN mit WPA2, WPA3 oder Enterprise.</string>
+    <string name="why_metered_wifi">Getaktetes WLAN (Hotspot) ist nie vertraut.</string>
+    <string name="why_wifi_identity_missing">WLAN-Name oder Access Point nicht lesbar.</string>
+    <string name="why_domain_missing">Dieses Netz hat keine DNS-Suchdomäne.</string>
+    <string name="why_gateway_missing">Dieses Netz hat kein Gateway.</string>
+
+    <string name="hint_location">Ohne Standortberechtigung verbirgt Android WLAN-Name und Access Point. Ein solches WLAN gilt als unbekannt und bekommt den Tunnel.</string>
+    <string name="hint_security_api">Unter Android 10 und 11 ist der WLAN-Sicherheitstyp nicht lesbar; WLANs können dort nicht vertraut werden.</string>
+    <string name="rules_damaged">rules.json ist beschädigt (%1$s bei «%2$s»). Sie bleibt unverändert; bis zur Korrektur bekommt jedes Netz den Tunnel.</string>
 </resources>

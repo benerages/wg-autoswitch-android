@@ -1,0 +1,104 @@
+package ch.wgautoswitch.android.net
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.net.wifi.WifiInfo
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import ch.wgautoswitch.decide.Iface
+import ch.wgautoswitch.decide.markMobileBackup
+
+/**
+ * Event-driven view of all non-VPN networks (A1, A7). No polling: Android calls us,
+ * we rebuild the list and hand it to [onChange] on [handler]'s thread.
+ *
+ * Used by the "Current network" screen while it is visible (start/stop with the
+ * activity) and, from milestone 3 on, by the service on its HandlerThread.
+ *
+ * Why a plain registerNetworkCallback and not the default-network callback: while our
+ * own VPN runs, the default network IS the VPN and hides the Wi-Fi underneath.
+ */
+class NetworkWatcher(
+    context: Context,
+    private val handler: Handler,
+    private val onChange: (List<Iface>) -> Unit,
+) {
+    private val cm = context.getSystemService(ConnectivityManager::class.java)
+    private val wifiManager = context.applicationContext.getSystemService(WifiManager::class.java)
+
+    private class State(var caps: NetworkCapabilities? = null, var lp: LinkProperties? = null)
+
+    // Accessed only on handler's thread (all callbacks are delivered there)
+    private val networks = LinkedHashMap<Network, State>()
+    private var registered = false
+
+    private val callback: ConnectivityManager.NetworkCallback =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android 12+: SSID/BSSID only arrive with this flag (and the location permission)
+            object : ConnectivityManager.NetworkCallback(ConnectivityManager.NetworkCallback.FLAG_INCLUDE_LOCATION_INFO) {
+                override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = update(network, caps, null)
+                override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) = update(network, null, lp)
+                override fun onLost(network: Network) = lost(network)
+            }
+        } else {
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = update(network, caps, null)
+                override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) = update(network, null, lp)
+                override fun onLost(network: Network) = lost(network)
+            }
+        }
+
+    fun start() {
+        if (registered) return
+        // Default request: INTERNET, NOT_VPN, TRUSTED, NOT_RESTRICTED – every transport
+        val request = NetworkRequest.Builder().build()
+        cm.registerNetworkCallback(request, callback, handler)
+        registered = true
+    }
+
+    fun stop() {
+        if (!registered) return
+        cm.unregisterNetworkCallback(callback)
+        registered = false
+        // Forget all state; on the handler's own thread at once, so a quick restart starts clean
+        if (Looper.myLooper() == handler.looper) networks.clear() else handler.post { networks.clear() }
+    }
+
+    private fun update(network: Network, caps: NetworkCapabilities?, lp: LinkProperties?) {
+        val s = networks.getOrPut(network) { State() }
+        if (caps != null) s.caps = caps
+        if (lp != null) s.lp = lp
+        emit()
+    }
+
+    private fun lost(network: Network) {
+        networks.remove(network)
+        emit()
+    }
+
+    private fun emit() {
+        val list = networks.mapNotNull { (net, s) ->
+            val caps = s.caps ?: return@mapNotNull null
+            IfaceReader.read(net, caps, s.lp, wifiInfo(caps))
+        }
+        onChange(markMobileBackup(list))
+    }
+
+    private fun wifiInfo(caps: NetworkCapabilities): WifiInfo? {
+        if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            caps.transportInfo as? WifiInfo
+        } else {
+            // Android 10/11: transport info carries no WifiInfo yet; only one Wi-Fi is ever
+            // connected there, so the global connection info belongs to this network.
+            @Suppress("DEPRECATION")
+            wifiManager?.connectionInfo
+        }
+    }
+}
