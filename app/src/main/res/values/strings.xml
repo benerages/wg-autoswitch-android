@@ -56,4 +56,85 @@
     <string name="hint_location">Without the location permission Android hides the Wi-Fi name and access point. Such a Wi-Fi counts as unknown and gets the tunnel.</string>
     <string name="hint_security_api">On Android 10 and 11 the Wi-Fi security type cannot be read, so Wi-Fi networks cannot be trusted there.</string>
     <string name="rules_damaged">rules.json is damaged (%1$s at “%2$s”). It is left unchanged; every network gets the tunnel until it is fixed.</string>
+    <!-- Status -->
+    <string name="state_not_running">Protection off</string>
+    <string name="state_off">Off</string>
+    <string name="state_block">Blocked</string>
+    <string name="state_on">Protected – %1$s</string>
+    <string name="status_not_running_hint">The app is not watching networks. Start protection to switch automatically.</string>
+    <string name="status_strict">Strict mode: Android blocks connections without VPN, so the tunnel never switches off.</string>
+    <plurals name="status_paused_for">
+        <item quantity="one">Paused for %1$d more minute.</item>
+        <item quantity="other">Paused for %1$d more minutes.</item>
+    </plurals>
+    <string name="action_start">Start protection</string>
+    <string name="action_stop">Stop protection</string>
+    <string name="action_manual_on">Switch on now</string>
+    <string name="action_manual_off">Switch off now</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_pause_1h">Pause 1 h</string>
+    <string name="action_portal_login">Allow portal sign-in (5 min)</string>
+    <string name="pause_label">Pause automatic switching</string>
+    <string name="pause_15min">15 min</string>
+    <string name="pause_1h">1 h</string>
+    <string name="pause_8h">8 h</string>
+    <string name="hint_no_tunnel">No tunnel imported yet: untrusted networks will be blocked, not tunnelled.</string>
+
+    <string name="reason_trusted">Trusted network.</string>
+    <string name="reason_untrusted">Untrusted or unknown network.</string>
+    <string name="reason_no_network">No network.</string>
+    <string name="reason_state_unknown">Network or configuration unclear – fail-safe.</string>
+    <string name="reason_conflict">Networks want different tunnels – default tunnel.</string>
+    <string name="reason_no_tunnel">Protection needed, but no tunnel is set up.</string>
+    <string name="reason_captive">Captive portal: sign-in needed before the tunnel can start.</string>
+    <string name="reason_captive_login">Portal sign-in allowed for a few minutes.</string>
+    <string name="reason_strict_trusted">Trusted network, but strict mode keeps the tunnel on.</string>
+    <string name="cause_paused">Paused by you.</string>
+    <string name="cause_manual">Switched by you until the next network change.</string>
+    <string name="cause_starting">Starting – everything blocked until the network is assessed.</string>
+    <string name="cause_stopped">Protection stopped.</string>
+
+    <string name="error_tunnel_start">The tunnel could not start; staying blocked and retrying.</string>
+    <string name="error_tunnel_unreadable">The tunnel configuration could not be decrypted.</string>
+    <string name="error_rules_invalid">The rules are invalid; every network gets the tunnel.</string>
+    <string name="error_block_failed">Blocking failed.</string>
+    <string name="error_vpn_revoked">The VPN was switched off in the system settings or by another VPN app.</string>
+    <string name="error_vpn_not_prepared">VPN permission missing – open the app and start protection.</string>
+
+    <string name="notif_channel">Protection status</string>
+    <string name="notif_channel_description">Shows whether the tunnel is on, off or blocking. Required to keep watching networks.</string>
+
+    <!-- Tunnels -->
+    <string name="tunnels_title">Tunnels</string>
+    <string name="tunnel_default">Default tunnel</string>
+    <string name="action_make_default">Make default</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_import_file">Import file</string>
+    <string name="action_import_clipboard">From clipboard</string>
+    <string name="imported_tunnel">Tunnel %1$s imported.</string>
+    <string name="deleted_tunnel">Tunnel %1$s deleted.</string>
+    <string name="import_empty">Nothing to import.</string>
+    <string name="import_too_large">The file is too large for a WireGuard configuration.</string>
+    <string name="import_not_text">The file is not a text configuration.</string>
+    <string name="import_invalid">Not a valid WireGuard configuration.</string>
+    <string name="import_no_peer">The configuration has no [Peer].</string>
+    <plurals name="warn_keepalive">
+        <item quantity="one">PersistentKeepalive = %1$d s wakes the device %2$d time per hour. Set it to 0 if you can.</item>
+        <item quantity="other">PersistentKeepalive = %1$d s wakes the device %2$d times per hour. Set it to 0 if you can.</item>
+    </plurals>
+    <string name="warn_hostname">The endpoint %1$s is a hostname; an IP address is more reliable.</string>
+    <string name="warn_not_full_tunnel">AllowedIPs do not cover 0.0.0.0/0 and ::/0 – some traffic bypasses the tunnel.</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="one">%1$d app is excluded and bypasses the tunnel.</item>
+        <item quantity="other">%1$d apps are excluded and bypass the tunnel.</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="one">Only %1$d app uses the tunnel; all others bypass it.</item>
+        <item quantity="other">Only %1$d apps use the tunnel; all others bypass it.</item>
+    </plurals>
+    <string name="warn_no_dns">No DNS server set – name lookups may fail.</string>
+
+    <!-- Log -->
+    <string name="log_title">Log</string>
+    <string name="log_empty">No entries yet.</string>
 </resources>

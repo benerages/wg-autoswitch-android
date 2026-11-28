@@ -54,4 +54,85 @@
     <string name="hint_location">Ohne Standortberechtigung verbirgt Android WLAN-Name und Access Point. Ein solches WLAN gilt als unbekannt und bekommt den Tunnel.</string>
     <string name="hint_security_api">Unter Android 10 und 11 ist der WLAN-Sicherheitstyp nicht lesbar; WLANs können dort nicht vertraut werden.</string>
     <string name="rules_damaged">rules.json ist beschädigt (%1$s bei «%2$s»). Sie bleibt unverändert; bis zur Korrektur bekommt jedes Netz den Tunnel.</string>
+    <!-- Status -->
+    <string name="state_not_running">Schutz aus</string>
+    <string name="state_off">Aus</string>
+    <string name="state_block">Gesperrt</string>
+    <string name="state_on">Geschützt – %1$s</string>
+    <string name="status_not_running_hint">Die App überwacht keine Netze. Starte den Schutz, damit automatisch geschaltet wird.</string>
+    <string name="status_strict">Modus strikt: Android blockiert Verbindungen ohne VPN, darum schaltet der Tunnel nie aus.</string>
+    <plurals name="status_paused_for">
+        <item quantity="one">Noch %1$d Minute pausiert.</item>
+        <item quantity="other">Noch %1$d Minuten pausiert.</item>
+    </plurals>
+    <string name="action_start">Schutz starten</string>
+    <string name="action_stop">Schutz beenden</string>
+    <string name="action_manual_on">Jetzt einschalten</string>
+    <string name="action_manual_off">Jetzt ausschalten</string>
+    <string name="action_resume">Fortsetzen</string>
+    <string name="action_pause_1h">Pause 1 h</string>
+    <string name="action_portal_login">Portal-Anmeldung erlauben (5 min)</string>
+    <string name="pause_label">Automatik pausieren</string>
+    <string name="pause_15min">15 min</string>
+    <string name="pause_1h">1 h</string>
+    <string name="pause_8h">8 h</string>
+    <string name="hint_no_tunnel">Noch kein Tunnel importiert: Unvertraute Netze werden gesperrt, nicht getunnelt.</string>
+
+    <string name="reason_trusted">Vertrautes Netz.</string>
+    <string name="reason_untrusted">Unvertrautes oder unbekanntes Netz.</string>
+    <string name="reason_no_network">Kein Netz.</string>
+    <string name="reason_state_unknown">Netz oder Konfiguration unklar – Fail-safe.</string>
+    <string name="reason_conflict">Netze verlangen verschiedene Tunnel – Standardtunnel.</string>
+    <string name="reason_no_tunnel">Schutz nötig, aber kein Tunnel eingerichtet.</string>
+    <string name="reason_captive">Captive Portal: Erst anmelden, dann kann der Tunnel starten.</string>
+    <string name="reason_captive_login">Portal-Anmeldung für einige Minuten erlaubt.</string>
+    <string name="reason_strict_trusted">Vertrautes Netz, aber der Modus strikt lässt den Tunnel an.</string>
+    <string name="cause_paused">Von dir pausiert.</string>
+    <string name="cause_manual">Von dir geschaltet, bis zum nächsten Netzwechsel.</string>
+    <string name="cause_starting">Start – alles gesperrt, bis das Netz bewertet ist.</string>
+    <string name="cause_stopped">Schutz beendet.</string>
+
+    <string name="error_tunnel_start">Der Tunnel konnte nicht starten; bleibt gesperrt und versucht es erneut.</string>
+    <string name="error_tunnel_unreadable">Die Tunnel-Konfiguration liess sich nicht entschlüsseln.</string>
+    <string name="error_rules_invalid">Die Regeln sind ungültig; jedes Netz bekommt den Tunnel.</string>
+    <string name="error_block_failed">Sperren fehlgeschlagen.</string>
+    <string name="error_vpn_revoked">Das VPN wurde in den Systemeinstellungen oder von einer anderen VPN-App ausgeschaltet.</string>
+    <string name="error_vpn_not_prepared">VPN-Berechtigung fehlt – öffne die App und starte den Schutz.</string>
+
+    <string name="notif_channel">Schutzstatus</string>
+    <string name="notif_channel_description">Zeigt, ob der Tunnel an, aus oder gesperrt ist. Nötig, damit Netze weiter überwacht werden.</string>
+
+    <!-- Tunnel -->
+    <string name="tunnels_title">Tunnel</string>
+    <string name="tunnel_default">Standardtunnel</string>
+    <string name="action_make_default">Als Standard</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_import_file">Datei importieren</string>
+    <string name="action_import_clipboard">Aus Zwischenablage</string>
+    <string name="imported_tunnel">Tunnel %1$s importiert.</string>
+    <string name="deleted_tunnel">Tunnel %1$s gelöscht.</string>
+    <string name="import_empty">Nichts zu importieren.</string>
+    <string name="import_too_large">Die Datei ist zu gross für eine WireGuard-Konfiguration.</string>
+    <string name="import_not_text">Die Datei ist keine Text-Konfiguration.</string>
+    <string name="import_invalid">Keine gültige WireGuard-Konfiguration.</string>
+    <string name="import_no_peer">Die Konfiguration hat keinen [Peer].</string>
+    <plurals name="warn_keepalive">
+        <item quantity="one">PersistentKeepalive = %1$d s weckt das Gerät %2$d-mal pro Stunde. Wenn möglich auf 0 setzen.</item>
+        <item quantity="other">PersistentKeepalive = %1$d s weckt das Gerät %2$d-mal pro Stunde. Wenn möglich auf 0 setzen.</item>
+    </plurals>
+    <string name="warn_hostname">Der Endpoint %1$s ist ein Hostname; eine IP-Adresse ist zuverlässiger.</string>
+    <string name="warn_not_full_tunnel">AllowedIPs decken 0.0.0.0/0 und ::/0 nicht ab – ein Teil des Verkehrs läuft am Tunnel vorbei.</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="one">%1$d App ist ausgenommen und umgeht den Tunnel.</item>
+        <item quantity="other">%1$d Apps sind ausgenommen und umgehen den Tunnel.</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="one">Nur %1$d App nutzt den Tunnel; alle anderen umgehen ihn.</item>
+        <item quantity="other">Nur %1$d Apps nutzen den Tunnel; alle anderen umgehen ihn.</item>
+    </plurals>
+    <string name="warn_no_dns">Kein DNS-Server gesetzt – Namensauflösung kann scheitern.</string>
+
+    <!-- Protokoll -->
+    <string name="log_title">Protokoll</string>
+    <string name="log_empty">Noch keine Einträge.</string>
 </resources>

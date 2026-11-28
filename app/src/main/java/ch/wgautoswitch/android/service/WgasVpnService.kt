@@ -1,0 +1,304 @@
+package ch.wgautoswitch.android.service
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.service.quicksettings.TileService
+import ch.wgautoswitch.android.net.NetworkWatcher
+import ch.wgautoswitch.android.service.Engine.Failure
+import ch.wgautoswitch.android.service.Engine.Timer
+import ch.wgautoswitch.android.service.EventLog.ErrorCode
+import ch.wgautoswitch.android.store.RulesCodec
+import ch.wgautoswitch.android.store.RulesStore
+import ch.wgautoswitch.android.store.TunnelStore
+import ch.wgautoswitch.android.tile.WgasTileService
+import ch.wgautoswitch.decide.Target
+import ch.wgautoswitch.decide.validate
+import com.wireguard.android.backend.BackendException
+import com.wireguard.android.backend.GoBackend
+import com.wireguard.android.backend.Tunnel
+import java.io.File
+import java.io.IOException
+import java.util.EnumMap
+
+/**
+ * WgasVpnService – VpnService and foreground service in one (A8, A9).
+ *
+ * It extends the tunnel library's GoBackend.VpnService instead of copying GoBackend:
+ * GoBackend then builds the WireGuard interface on THIS service instance, while BLOCK is
+ * built here with establish() on the same instance. Android replaces an existing VPN
+ * interface only once the new one is up, so BLOCK ↔ ON is gapless. No reflection, no
+ * copied JNI glue.
+ *
+ * Threading: one HandlerThread; the thread sleeps until Android reports a network event
+ * or a timer the engine set after an event fires. No polling, no wake locks.
+ */
+class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
+
+    private lateinit var thread: HandlerThread
+    private lateinit var handler: Handler
+    private lateinit var backend: GoBackend
+    private lateinit var rulesStore: RulesStore
+    private lateinit var tunnelStore: TunnelStore
+    private lateinit var log: EventLog
+
+    private var engine: Engine? = null
+    private var watcher: NetworkWatcher? = null
+    private var blockFd: ParcelFileDescriptor? = null
+    private var wgTunnel: NamedTunnel? = null
+    private var lastRulesValid = true
+    private var lastNotified: Engine.Snapshot? = null
+    private val timers = EnumMap<Timer, Runnable>(Timer::class.java)
+
+    override fun onCreate() {
+        super.onCreate()                       // completes GoBackend's service future with this instance
+        instance = this
+        thread = HandlerThread("wgas").apply { start() }
+        handler = Handler(thread.looper)
+        backend = GoBackend(applicationContext)
+        rulesStore = RulesStore(this)
+        tunnelStore = TunnelStore(this)
+        log = EventLog(File(filesDir, "events.log"))
+        ServiceState.log = log
+        Notifications.ensureChannel(this)
+        for (t in Timer.entries) timers[t] = Runnable { engine?.onTimer(t) }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        if (intent?.action == ACTION_KEEP) return START_STICKY   // see stopWireGuard()
+        goForeground()
+        val command = when (intent?.action) {
+            ACTION_STOP -> Command.Stop
+            ACTION_PAUSE_1H -> Command.Pause(60 * 60_000L)
+            ACTION_RESUME -> Command.Resume
+            ACTION_PORTAL_LOGIN -> Command.PortalLogin
+            else -> Command.Start               // our own start, or Always-on after boot (null / VpnService action)
+        }
+        command(command)
+        return START_STICKY
+    }
+
+    /** Runs [c] on the service thread. */
+    fun command(c: Command) {
+        handler.post {
+            val e = engine
+            when (c) {
+                Command.Start -> ensureStarted()
+                Command.Stop -> { e?.stop(); shutdown() }
+                is Command.Pause -> e?.pause(c.durationMs)
+                Command.Resume -> e?.resume()
+                is Command.Manual -> e?.manual(if (c.on) Target.ON else Target.OFF)
+                Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
+                Command.Reload -> e?.reload()
+            }
+        }
+    }
+
+    private fun ensureStarted() {
+        if (engine != null) return
+        val e = Engine(this, ::inputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis)
+        engine = e
+        e.start()
+        watcher = NetworkWatcher(this, handler) { e.onNetworks(it) }.also { it.start() }
+    }
+
+    /** Fresh on every evaluation: the files are tiny and only read after an event. */
+    private fun inputs(): Engine.Inputs {
+        val loaded = rulesStore.load()
+        val file = (loaded as? RulesCodec.Result.Ok)?.file ?: RulesCodec.RulesFile()
+        val settings = file.settings(tunnelStore.names(), lockdown = isLockdownEnabled)
+        val valid = loaded is RulesCodec.Result.Ok && validate(file.rules, settings).isEmpty()
+        if (!valid && lastRulesValid) {
+            log.add(EventLog.Entry.Error(System.currentTimeMillis(), ErrorCode.RULES_INVALID, (loaded as? RulesCodec.Result.Failed)?.path))
+        }
+        lastRulesValid = valid
+        return Engine.Inputs(file.rules, settings, valid)
+    }
+
+    // ------------------------------------------------------------ Engine.Effects
+
+    override fun block(): Failure? {
+        if (android.net.VpnService.prepare(this) != null) return Failure(ErrorCode.VPN_NOT_PREPARED, null)
+        val pfd = try {
+            getBuilder()
+                .setSession(BLOCK_SESSION)
+                // Dummy addresses from the documentation ranges; routes for BOTH families
+                .addAddress("192.0.2.1", 32)
+                .addAddress("2001:db8::1", 128)
+                .addRoute("0.0.0.0", 0)
+                .addRoute("::", 0)
+                // Fake DNS inside the TUN: lookups are swallowed like everything else
+                .addDnsServer("192.0.2.53")
+                .setMtu(1280)
+                .setMetered(false)
+                // Our own app may resolve and reach the WireGuard endpoint while BLOCK is up.
+                // It sends nothing else (no telemetry); WireGuard's sockets are protected anyway.
+                .addDisallowedApplication(packageName)
+                .establish()
+        } catch (e: Exception) {
+            return Failure(ErrorCode.BLOCK_FAILED, e.javaClass.simpleName)
+        } ?: return Failure(ErrorCode.VPN_NOT_PREPARED, null)
+        // The blocking interface is active now – only then stop WireGuard and drop the old TUN
+        stopWireGuard()
+        blockFd?.closeQuietly()
+        blockFd = pfd
+        // Nobody reads this TUN: packets queue in the kernel and are dropped. No CPU, no wakeups.
+        return null
+    }
+
+    override fun on(tunnel: String): Failure? {
+        val config = when (val l = tunnelStore.load(tunnel)) {
+            is TunnelStore.Loaded.Ok -> l.config
+            else -> return Failure(ErrorCode.TUNNEL_UNREADABLE, tunnel)
+        }
+        val t = NamedTunnel(tunnel)
+        try {
+            backend.setState(t, Tunnel.State.UP, config)
+        } catch (e: BackendException) {
+            return Failure(ErrorCode.TUNNEL_START_FAILED, e.reason.name)
+        } catch (e: Exception) {
+            return Failure(ErrorCode.TUNNEL_START_FAILED, e.javaClass.simpleName)
+        }
+        wgTunnel = t
+        // WireGuard's interface replaced BLOCK; the old TUN can go
+        blockFd?.closeQuietly()
+        blockFd = null
+        return null
+    }
+
+    override fun off() {
+        // WireGuard is only ever stopped behind BLOCK (see stopWireGuard), then BLOCK goes too
+        if (wgTunnel != null) block()
+        blockFd?.closeQuietly()
+        blockFd = null
+    }
+
+    override fun schedule(timer: Timer, delayMs: Long) {
+        val r = timers.getValue(timer)
+        handler.removeCallbacks(r)
+        handler.postDelayed(r, delayMs)
+    }
+
+    override fun cancel(timer: Timer) {
+        handler.removeCallbacks(timers.getValue(timer))
+    }
+
+    override fun publish(s: Engine.Snapshot) {
+        ServiceState.publish(s)
+        if (Notifications.differs(lastNotified, s)) {
+            lastNotified = s
+            Notifications.update(this, s)
+            TileService.requestListeningState(this, ComponentName(this, WgasTileService::class.java))
+        }
+    }
+
+    // ------------------------------------------------------------ lifecycle
+
+    /**
+     * Stops WireGuard. Only called while the BLOCK interface is established.
+     *
+     * GoBackend calls stopSelf() when its tunnel goes down (and stopSelf is final). While a
+     * VPN interface exists the system keeps the service bound, so it survives that call;
+     * restarting ourselves right away makes it "started" again, so it also survives the
+     * later switch to OFF, when no interface (and no binding) is left.
+     */
+    private fun stopWireGuard() {
+        val t = wgTunnel ?: return
+        wgTunnel = null
+        try {
+            backend.setState(t, Tunnel.State.DOWN, null)
+        } catch (_: Exception) {
+            // already down
+        }
+        startService(Intent(this, WgasVpnService::class.java).setAction(ACTION_KEEP))
+    }
+
+    /** The user disconnected the VPN in the system settings, or another VPN took over. */
+    override fun onRevoke() {
+        handler.post {
+            log.add(EventLog.Entry.Error(System.currentTimeMillis(), ErrorCode.VPN_REVOKED, null))
+            engine?.stop()
+            shutdown()
+        }
+    }
+
+    private fun shutdown() {
+        watcher?.stop()
+        watcher = null
+        engine = null
+        off()
+        ServiceState.publish(null)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        watcher?.stop()
+        blockFd?.closeQuietly()
+        blockFd = null
+        if (instance === this) instance = null
+        ServiceState.publish(null)
+        thread.quitSafely()
+        super.onDestroy()                      // GoBackend turns WireGuard off and resets its future
+    }
+
+    private fun goForeground() {
+        val n = Notifications.build(this, ServiceState.snapshot)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            try {
+                startForeground(Notifications.ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
+            } catch (_: IllegalStateException) {
+                // systemExempted refused (milestone 1 spike question) → specialUse fallback
+                startForeground(Notifications.ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } catch (_: SecurityException) {
+                startForeground(Notifications.ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            }
+        } else {
+            startForeground(Notifications.ID, n)
+        }
+    }
+
+    /** Minimal Tunnel for GoBackend: just a name (state changes are tracked by the engine). */
+    private class NamedTunnel(private val name: String) : Tunnel {
+        override fun getName(): String = name
+        override fun onStateChange(newState: Tunnel.State) = Unit
+    }
+
+    private fun ParcelFileDescriptor.closeQuietly() {
+        try {
+            close()
+        } catch (_: IOException) {
+        }
+    }
+
+    companion object {
+        private const val BLOCK_SESSION = "WG-AutoSwitch (blocked)"
+        private const val ACTION_KEEP = "ch.wgautoswitch.android.KEEP"
+        const val ACTION_STOP = "ch.wgautoswitch.android.STOP"
+        const val ACTION_PAUSE_1H = "ch.wgautoswitch.android.PAUSE_1H"
+        const val ACTION_RESUME = "ch.wgautoswitch.android.RESUME"
+        const val ACTION_PORTAL_LOGIN = "ch.wgautoswitch.android.PORTAL_LOGIN"
+
+        @Volatile
+        var instance: WgasVpnService? = null
+            private set
+
+        /** Sends [c] to the running service; starts it for [Command.Start]. Call from the foreground. */
+        fun send(context: Context, c: Command) {
+            val running = instance
+            if (running != null) {
+                running.command(c)
+            } else if (c == Command.Start) {
+                context.startForegroundService(Intent(context, WgasVpnService::class.java))
+            }
+        }
+    }
+}

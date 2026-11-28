@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -18,10 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
+import ch.wgautoswitch.android.store.TunnelImport
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Rule
@@ -46,6 +49,9 @@ data class NetworkItem(val verdict: Verdict, val suggestion: Suggestion)
 sealed interface Message {
     data class Saved(val ruleName: String) : Message
     data object SaveFailed : Message
+    data class Imported(val tunnel: String, val warnings: List<TunnelImport.Warning>) : Message
+    data class ImportFailed(val failure: TunnelImport.Failure, val detail: String?) : Message
+    data class Deleted(val tunnel: String) : Message
 }
 
 /**
@@ -59,12 +65,16 @@ fun CurrentNetworkScreen(
     onSaveTrusted: (Rule) -> Unit,
     onGrantLocation: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Sections above and below the networks (status, tunnels, log). */
+    header: LazyListScope.() -> Unit = {},
+    footer: LazyListScope.() -> Unit = {},
 ) {
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        header()
         item {
             Text(
                 stringResource(R.string.current_network_title),
@@ -77,15 +87,7 @@ fun CurrentNetworkScreen(
             item { Hint(stringResource(R.string.rules_damaged, code, path), warn = true) }
         }
         state.message?.let { m ->
-            item {
-                Hint(
-                    when (m) {
-                        is Message.Saved -> stringResource(R.string.saved_as_rule, m.ruleName)
-                        Message.SaveFailed -> stringResource(R.string.save_failed)
-                    },
-                    warn = m is Message.SaveFailed,
-                )
-            }
+            item { MessageHint(m) }
         }
         val hasWifi = state.networks.any { it.verdict.iface.kind == Kind.WIFI }
         if (hasWifi && !state.locationGranted) {
@@ -104,6 +106,37 @@ fun CurrentNetworkScreen(
         items(state.networks, key = { it.verdict.iface.handle }) { item ->
             NetworkCard(item, state.tunnels, canSave = state.rulesError == null, onSaveTrusted = onSaveTrusted)
         }
+        footer()
+    }
+}
+
+@Composable
+private fun MessageHint(m: Message) {
+    val text = when (m) {
+        is Message.Saved -> stringResource(R.string.saved_as_rule, m.ruleName)
+        Message.SaveFailed -> stringResource(R.string.save_failed)
+        is Message.Imported -> (listOf(stringResource(R.string.imported_tunnel, m.tunnel)) + m.warnings.map { warningText(it) })
+            .joinToString("\n• ")
+        is Message.ImportFailed -> listOfNotNull(stringResource(m.failure.label()), m.detail).joinToString(" – ")
+        is Message.Deleted -> stringResource(R.string.deleted_tunnel, m.tunnel)
+    }
+    val warn = m is Message.SaveFailed || m is Message.ImportFailed || (m is Message.Imported && m.warnings.isNotEmpty())
+    Hint(text, warn = warn)
+}
+
+@Composable
+private fun warningText(w: TunnelImport.Warning): String {
+    val res = LocalContext.current.resources
+    return when (w) {
+        is TunnelImport.Warning.KeepaliveSet -> {
+            val perHour = 3600 / w.seconds.coerceAtLeast(1)
+            res.getQuantityString(R.plurals.warn_keepalive, perHour, w.seconds, perHour)
+        }
+        is TunnelImport.Warning.EndpointIsHostname -> stringResource(R.string.warn_hostname, w.host)
+        is TunnelImport.Warning.NotFullTunnel -> stringResource(R.string.warn_not_full_tunnel)
+        is TunnelImport.Warning.ExcludedApps -> res.getQuantityString(R.plurals.warn_excluded_apps, w.count, w.count)
+        is TunnelImport.Warning.IncludedApps -> res.getQuantityString(R.plurals.warn_included_apps, w.count, w.count)
+        TunnelImport.Warning.NoDns -> stringResource(R.string.warn_no_dns)
     }
 }
 
@@ -198,7 +231,7 @@ private fun Chip(text: String, bg: Color, fg: Color) {
 }
 
 @Composable
-private fun Hint(text: String, warn: Boolean, action: (@Composable () -> Unit)? = null) {
+internal fun Hint(text: String, warn: Boolean, action: (@Composable () -> Unit)? = null) {
     val sc = WgasTheme.state
     Card(
         shape = MaterialTheme.shapes.medium,

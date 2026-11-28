@@ -1,0 +1,279 @@
+package ch.wgautoswitch.android.service
+
+import ch.wgautoswitch.android.service.EventLog.Cause
+import ch.wgautoswitch.android.service.EventLog.Entry
+import ch.wgautoswitch.android.service.EventLog.ErrorCode
+import ch.wgautoswitch.decide.Decision
+import ch.wgautoswitch.decide.Iface
+import ch.wgautoswitch.decide.Mode
+import ch.wgautoswitch.decide.Reason
+import ch.wgautoswitch.decide.Rule
+import ch.wgautoswitch.decide.Settings
+import ch.wgautoswitch.decide.Target
+import ch.wgautoswitch.decide.backoffMs
+import ch.wgautoswitch.decide.decide
+import ch.wgautoswitch.decide.netFingerprint
+import ch.wgautoswitch.decide.plan
+
+/**
+ * State machine of the service (milestone 3): OFF / BLOCK / ON with the asymmetric rule,
+ * debouncing, backoff, pause, manual switching and captive-portal sign-in.
+ *
+ * Pure logic: every side effect (TUN, WireGuard, timers, UI) goes through [Effects], so
+ * the whole machine is unit-testable on the JVM. All methods must be called on one thread
+ * (the service's HandlerThread). Nothing runs unless an event, a timer the engine set
+ * itself, or a user action calls in – no polling (guideline: frugal).
+ */
+class Engine(
+    private val fx: Effects,
+    private val inputs: () -> Inputs,
+    private val log: EventLog,
+    /** Monotonic clock (SystemClock.elapsedRealtime) for pause/portal deadlines. */
+    private val clock: () -> Long,
+    /** Wall clock for log entries. */
+    private val wall: () -> Long,
+) {
+    /** What the engine needs from storage, read fresh on every evaluation (files are tiny). */
+    data class Inputs(val rules: List<Rule>, val settings: Settings, val valid: Boolean)
+
+    enum class Timer { DEBOUNCE, BACKOFF, PAUSE_END, PORTAL_END }
+
+    data class Failure(val code: ErrorCode, val detail: String?)
+
+    interface Effects {
+        /** Make the blocking TUN the active interface, then stop WireGuard if it runs. */
+        fun block(): Failure?
+        /** Start [tunnel]; called only while BLOCK is active, so the switch is gapless. */
+        fun on(tunnel: String): Failure?
+        /** Stop WireGuard and close the blocking TUN: no VPN interface left. */
+        fun off()
+        fun schedule(timer: Timer, delayMs: Long)
+        fun cancel(timer: Timer)
+        fun publish(s: Snapshot)
+    }
+
+    /** Read-only view for UI, notification and tile. */
+    data class Snapshot(
+        val current: Target,
+        val tunnel: String?,
+        val cause: Cause,
+        val strict: Boolean,
+        /** Remaining pause in ms, or null. */
+        val pausedForMs: Long?,
+        val manual: Target?,
+        /** A captive portal holds the tunnel back; the user may allow sign-in. */
+        val captive: Boolean,
+        val portalLoginActive: Boolean,
+        val lastError: ErrorCode?,
+        val decision: Decision?,
+    )
+
+    private var current = Target.OFF
+    private var tunnel: String? = null
+    private var cause: Cause = Cause.Starting
+    private var ifaces: List<Iface> = emptyList()
+    private var fingerprint: Long? = null
+    private var manual: Target? = null
+    private var pausedUntil: Long? = null
+    private var portalUntil: Long? = null
+    private var backoffAttempt = 0
+    private var lastError: ErrorCode? = null
+    private var lastDecision: Decision? = null
+    private var strict = false
+    private var started = false
+
+    // ------------------------------------------------------------ events
+
+    /** Service start (also by Always-on after a reboot): BLOCK first, then assess. */
+    fun start() {
+        if (started) return
+        started = true
+        setBlock(Cause.Starting)
+        // If no network exists, no callback will ever arrive: assess once after debouncing.
+        fx.schedule(Timer.DEBOUNCE, inputs().settings.debounceMs)
+        publish()
+    }
+
+    /** User turns protection off completely, or the VPN permission was revoked. */
+    fun stop(cause: Cause = Cause.Stopped) {
+        Timer.entries.forEach(fx::cancel)
+        if (current != Target.OFF) {
+            fx.off()
+            transition(Target.OFF, null, cause)
+        } else {
+            this.cause = cause                       // already OFF (e.g. paused): record why it stays off
+            log.add(Entry.State(wall(), Target.OFF, null, cause))
+        }
+        started = false
+        publish()
+    }
+
+    fun onNetworks(list: List<Iface>) {
+        ifaces = list
+        val fp = netFingerprint(list)
+        val changed = fp != fingerprint
+        if (changed) {
+            fingerprint = fp
+            manual = null              // manual switching holds until the next real network change
+            portalUntil = null
+            fx.cancel(Timer.PORTAL_END)
+            backoffAttempt = 0
+        }
+        evaluate(changed)
+    }
+
+    fun onTimer(timer: Timer) {
+        when (timer) {
+            Timer.DEBOUNCE, Timer.BACKOFF -> apply(desired())
+            Timer.PAUSE_END -> { pausedUntil = null; evaluate(networkChanged = false) }
+            Timer.PORTAL_END -> { portalUntil = null; evaluate(networkChanged = false) }
+        }
+    }
+
+    /** Rules or tunnels changed in the UI. */
+    fun reload() = evaluate(networkChanged = false)
+
+    /** User actions apply at once – the user asked for exactly this state. */
+    fun pause(durationMs: Long) {
+        pausedUntil = clock() + durationMs
+        fx.schedule(Timer.PAUSE_END, durationMs)
+        apply(desired())
+    }
+
+    fun resume() {
+        pausedUntil = null
+        fx.cancel(Timer.PAUSE_END)
+        evaluate(networkChanged = false)
+    }
+
+    fun manual(target: Target) {
+        manual = target
+        apply(desired())
+    }
+
+    fun allowPortalLogin(durationMs: Long) {
+        portalUntil = clock() + durationMs
+        fx.schedule(Timer.PORTAL_END, durationMs)
+        apply(desired())
+    }
+
+    // ------------------------------------------------------------ decision
+
+    private data class Desired(val target: Target, val tunnel: String?, val cause: Cause, val debounceMs: Long)
+
+    private fun desired(): Desired {
+        val inp = inputs()
+        val now = clock()
+        if (pausedUntil?.let { it <= now } == true) pausedUntil = null   // timers may be late in Doze
+        if (portalUntil?.let { it <= now } == true) portalUntil = null
+        strict = inp.settings.mode == Mode.STRICT
+
+        val previous = lastDecision?.reason
+        val d = decide(ifaces, inp.rules, inp.settings, stateKnown = inp.valid, portalLoginAllowed = portalUntil != null)
+        lastDecision = d
+        // "Portal gone" only after 8 s of stability: validation flaps while signing in
+        val portalResolved = (previous == Reason.CAPTIVE || previous == Reason.CAPTIVE_LOGIN) &&
+            d.reason != Reason.CAPTIVE && d.reason != Reason.CAPTIVE_LOGIN
+        val delay = if (portalResolved) PORTAL_STABLE_MS else inp.settings.debounceMs
+
+        val m = manual
+        return when {
+            pausedUntil != null && !strict -> Desired(Target.OFF, null, Cause.Paused, delay)
+            m == Target.OFF && !strict -> Desired(Target.OFF, null, Cause.Manual, delay)
+            m == Target.ON -> {
+                val t = inp.settings.defaultTunnel?.takeIf { it in inp.settings.tunnels }
+                Desired(if (t != null) Target.ON else Target.BLOCK, t, Cause.Manual, delay)
+            }
+            else -> Desired(d.target, d.tunnel, Cause.Decided(d.reason), delay)
+        }
+    }
+
+    /** Network-driven: asymmetric rule via decide's plan(). */
+    private fun evaluate(networkChanged: Boolean) {
+        if (!started) return
+        val w = desired()
+        val p = plan(current, w.target, networkChanged)
+        p.now?.let { if (it == Target.BLOCK) setBlock(w.cause) }
+        val tunnelSwitch = w.target == Target.ON && current == Target.ON && w.tunnel != tunnel
+        if (p.later != null || tunnelSwitch) fx.schedule(Timer.DEBOUNCE, w.debounceMs) else fx.cancel(Timer.DEBOUNCE)
+        publish()
+    }
+
+    /** Applies [w] now (after debouncing, a timer or a user action). */
+    private fun apply(w: Desired) {
+        if (!started) return
+        fx.cancel(Timer.DEBOUNCE)
+        when (w.target) {
+            Target.BLOCK -> setBlock(w.cause)
+            Target.OFF -> if (current != Target.OFF) {
+                fx.off()
+                transition(Target.OFF, null, w.cause)
+            }
+            Target.ON -> {
+                val name = w.tunnel ?: run {
+                    setBlock(w.cause)
+                    return publish()
+                }
+                if (current == Target.ON && tunnel == name) return publish()
+                // Gapless: BLOCK takes over the interface before WireGuard (re)starts
+                if (current != Target.BLOCK) setBlock(w.cause)
+                if (current != Target.BLOCK) return publish()          // BLOCK failed, nothing safe to do
+                val failure = fx.on(name)
+                if (failure == null) {
+                    backoffAttempt = 0
+                    fx.cancel(Timer.BACKOFF)
+                    lastError = null
+                    transition(Target.ON, name, w.cause)
+                } else {
+                    // Errors never lead to OFF: stay in BLOCK and retry later (30 s, 2 min, 10 min)
+                    error(failure)
+                    fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
+                }
+            }
+        }
+        publish()
+    }
+
+    private fun setBlock(c: Cause) {
+        if (current == Target.BLOCK) return
+        val failure = fx.block()
+        if (failure != null) {
+            error(failure)
+            return
+        }
+        transition(Target.BLOCK, null, c)
+    }
+
+    private fun transition(target: Target, name: String?, c: Cause) {
+        if (target == current && name == tunnel) return
+        current = target
+        tunnel = name
+        cause = c
+        log.add(Entry.State(wall(), target, name, c))
+    }
+
+    private fun error(f: Failure) {
+        lastError = f.code
+        log.add(Entry.Error(wall(), f.code, f.detail))
+    }
+
+    private fun publish() {
+        val now = clock()
+        fx.publish(
+            Snapshot(
+                current = current, tunnel = tunnel, cause = cause, strict = strict,
+                pausedForMs = pausedUntil?.let { (it - now).coerceAtLeast(0) },
+                manual = manual,
+                captive = lastDecision?.captiveHold == true,
+                portalLoginActive = portalUntil != null,
+                lastError = lastError,
+                decision = lastDecision,
+            ),
+        )
+    }
+
+    companion object {
+        const val PORTAL_STABLE_MS = 8_000L
+        const val PORTAL_LOGIN_MS = 5 * 60_000L
+    }
+}

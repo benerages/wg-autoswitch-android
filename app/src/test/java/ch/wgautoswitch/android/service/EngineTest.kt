@@ -1,0 +1,259 @@
+package ch.wgautoswitch.android.service
+
+import ch.wgautoswitch.android.service.Engine.Failure
+import ch.wgautoswitch.android.service.Engine.Timer
+import ch.wgautoswitch.android.service.EventLog.Cause
+import ch.wgautoswitch.android.service.EventLog.ErrorCode
+import ch.wgautoswitch.decide.Iface
+import ch.wgautoswitch.decide.Kind
+import ch.wgautoswitch.decide.Mac
+import ch.wgautoswitch.decide.Mode
+import ch.wgautoswitch.decide.Reason
+import ch.wgautoswitch.decide.Rule
+import ch.wgautoswitch.decide.Security
+import ch.wgautoswitch.decide.Settings
+import ch.wgautoswitch.decide.Target
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private val BSSID = Mac.parse("00:11:22:33:44:55")!!
+private val HOME = Iface(1, Kind.WIFI, ssid = "MyWiFi", bssid = BSSID, security = Security.WPA3)
+private val HOTEL = Iface(2, Kind.WIFI, ssid = "Hotel", bssid = Mac.parse("aa:aa:aa:aa:aa:aa"), security = Security.OPEN)
+private val MOBILE = Iface(3, Kind.MOBILE)
+private val RULES = listOf(Rule("home", Kind.WIFI, null, ssid = "MyWiFi", bssids = listOf(BSSID), security = Security.WPA3))
+
+/** Records every effect; timers are fired by the test. */
+private class FakeFx : Engine.Effects {
+    val calls = mutableListOf<String>()
+    val timers = mutableMapOf<Timer, Long>()
+    var failOn: Failure? = null
+    var last: Engine.Snapshot? = null
+
+    override fun block(): Failure? { calls += "block"; return null }
+    override fun on(tunnel: String): Failure? { calls += "on:$tunnel"; return failOn }
+    override fun off() { calls += "off" }
+    override fun schedule(timer: Timer, delayMs: Long) { timers[timer] = delayMs }
+    override fun cancel(timer: Timer) { timers.remove(timer) }
+    override fun publish(s: Engine.Snapshot) { last = s }
+}
+
+class EngineTest {
+    private val fx = FakeFx()
+    private var settings = Settings(defaultTunnel = "wg-home", tunnels = setOf("wg-home", "wg-office"))
+    private var valid = true
+    private var now = 0L
+    private val log = EventLog(null)
+    private val engine = Engine(fx, { Engine.Inputs(RULES, settings, valid) }, log, { now }, { now })
+
+    private fun fire(t: Timer) {
+        assertTrue(t in fx.timers, "timer $t not set: ${fx.timers}")
+        fx.timers.remove(t)
+        engine.onTimer(t)
+    }
+
+    private val state get() = fx.last!!
+
+    private fun startedAt(nets: List<Iface>) {
+        engine.start()
+        engine.onNetworks(nets)
+        if (Timer.DEBOUNCE in fx.timers) fire(Timer.DEBOUNCE)     // not set if already BLOCK is right
+        fx.calls.clear()
+    }
+
+    @Test fun startBlocksFirstThenDecides() {
+        engine.start()
+        assertEquals(listOf("block"), fx.calls)
+        assertEquals(Target.BLOCK, state.current)
+        assertEquals(Cause.Starting, state.cause)
+        engine.onNetworks(listOf(HOTEL))
+        assertEquals(Target.BLOCK, state.current)                 // nothing lowered before debouncing
+        assertEquals(Settings.DEFAULT_DEBOUNCE_MS, fx.timers[Timer.DEBOUNCE])
+        fire(Timer.DEBOUNCE)
+        assertEquals(listOf("block", "on:wg-home"), fx.calls)
+        assertEquals(Target.ON, state.current)
+        assertEquals("wg-home", state.tunnel)
+    }
+
+    @Test fun startWithoutAnyNetworkEndsOff() {
+        engine.start()
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(Cause.Decided(Reason.NO_NETWORK), state.cause)
+    }
+
+    @Test fun trustedNetworkGoesOffAfterDebounce() {
+        startedAt(listOf(HOME))
+        assertEquals(Target.OFF, state.current)
+        assertEquals(listOf<String>(), fx.calls)
+    }
+
+    @Test fun leavingHomeBlocksAtOnceThenOn() {
+        startedAt(listOf(HOME))
+        engine.onNetworks(listOf(MOBILE))
+        assertEquals(listOf("block"), fx.calls)                    // more protection at once
+        fire(Timer.DEBOUNCE)
+        assertEquals(listOf("block", "on:wg-home"), fx.calls)
+        assertEquals(Target.ON, state.current)
+    }
+
+    @Test fun comingHomeFromOnStaysOnUntilDebounced() {
+        startedAt(listOf(MOBILE))
+        engine.onNetworks(listOf(HOME))
+        assertEquals(listOf<String>(), fx.calls)                   // ON is already protected: no teardown
+        assertEquals(Target.ON, state.current)
+        fire(Timer.DEBOUNCE)
+        assertEquals(listOf("off"), fx.calls)
+        assertEquals(Target.OFF, state.current)
+    }
+
+    @Test fun roamingDoesNothing() {
+        startedAt(listOf(HOME))
+        engine.onNetworks(listOf(HOME.copy(bssid = BSSID)))         // same fingerprint
+        assertEquals(listOf<String>(), fx.calls)
+        assertFalse(Timer.DEBOUNCE in fx.timers)
+    }
+
+    @Test fun flappingBackBeforeDebounceCancelsTheChange() {
+        startedAt(listOf(HOME))
+        engine.onNetworks(listOf(MOBILE))
+        engine.onNetworks(listOf(HOME))                            // back within 2.5 s
+        assertTrue(Timer.DEBOUNCE in fx.timers)
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(listOf("block", "off"), fx.calls)             // never ON in between
+    }
+
+    @Test fun tunnelStartFailureStaysBlockAndBacksOff() {
+        engine.start()
+        engine.onNetworks(listOf(MOBILE))
+        fx.failOn = Failure(ErrorCode.TUNNEL_START_FAILED, "x")
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.BLOCK, state.current)
+        assertEquals(ErrorCode.TUNNEL_START_FAILED, state.lastError)
+        assertEquals(30_000L, fx.timers[Timer.BACKOFF])
+        fire(Timer.BACKOFF)
+        assertEquals(120_000L, fx.timers[Timer.BACKOFF])
+        fire(Timer.BACKOFF)
+        assertEquals(600_000L, fx.timers[Timer.BACKOFF])
+        fx.failOn = null
+        fire(Timer.BACKOFF)
+        assertEquals(Target.ON, state.current)
+        assertNull(state.lastError)
+        assertFalse(Timer.BACKOFF in fx.timers)
+        assertTrue(fx.calls.none { it == "off" })                  // errors never lead to OFF
+    }
+
+    @Test fun pauseIsOffUntilItEnds() {
+        startedAt(listOf(MOBILE))
+        engine.pause(15 * 60_000L)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(Cause.Paused, state.cause)
+        assertEquals(15 * 60_000L, state.pausedForMs)
+        now += 15 * 60_000L
+        fire(Timer.PAUSE_END)
+        assertEquals(Target.BLOCK, state.current)                  // protection back at once
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.ON, state.current)
+    }
+
+    @Test fun lateTimerInDozeStillEndsPause() {
+        startedAt(listOf(MOBILE))
+        engine.pause(60_000L)
+        now += 10 * 60_000L                                        // timer delayed, but a network event comes
+        engine.onNetworks(listOf(MOBILE, HOTEL))
+        assertEquals(Target.BLOCK, state.current)
+        assertNull(state.pausedForMs)
+    }
+
+    @Test fun manualHoldsUntilRealNetworkChange() {
+        startedAt(listOf(MOBILE))
+        engine.manual(Target.OFF)
+        assertEquals(Target.OFF, state.current)
+        engine.onNetworks(listOf(MOBILE.copy(validated = false)))  // not a network change
+        assertEquals(Target.OFF, state.current)
+        engine.onNetworks(listOf(HOTEL))                           // real change: manual ends
+        assertEquals(Target.BLOCK, state.current)
+        assertNull(state.manual)
+    }
+
+    @Test fun manualOnAtHome() {
+        startedAt(listOf(HOME))
+        engine.manual(Target.ON)
+        assertEquals(listOf("block", "on:wg-home"), fx.calls)
+        assertEquals(Cause.Manual, state.cause)
+    }
+
+    @Test fun strictModeIgnoresPauseAndManualOff() {
+        settings = settings.copy(mode = Mode.STRICT)
+        startedAt(listOf(HOME))
+        assertEquals(Target.ON, state.current)                     // strict: trusted network still ON
+        engine.pause(60_000L)
+        engine.manual(Target.OFF)
+        assertEquals(Target.ON, state.current)
+        assertTrue(state.strict)
+        assertTrue(fx.calls.none { it == "off" })
+    }
+
+    @Test fun captivePortalBlocksThenSignInThenOnAfterStability() {
+        val portal = HOTEL.copy(captive = true, validated = false)
+        startedAt(listOf(portal))
+        assertEquals(Target.BLOCK, state.current)
+        assertTrue(state.captive)
+        engine.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
+        assertEquals(Target.OFF, state.current)                    // sign-in possible
+        assertTrue(state.portalLoginActive)
+        engine.onNetworks(listOf(portal.copy(captive = false, validated = true)))
+        assertEquals(Target.BLOCK, state.current)                  // OFF → ON: block at once
+        assertEquals(Engine.PORTAL_STABLE_MS, fx.timers[Timer.DEBOUNCE])
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.ON, state.current)
+    }
+
+    @Test fun portalLoginExpires() {
+        startedAt(listOf(HOTEL.copy(captive = true, validated = false)))
+        engine.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
+        now += Engine.PORTAL_LOGIN_MS
+        fire(Timer.PORTAL_END)
+        assertEquals(Target.BLOCK, state.current)
+        assertFalse(state.portalLoginActive)
+    }
+
+    @Test fun switchingTunnelGoesThroughBlock() {
+        startedAt(listOf(MOBILE))
+        settings = settings.copy(defaultTunnel = "wg-office")
+        engine.reload()
+        assertTrue(Timer.DEBOUNCE in fx.timers)
+        fire(Timer.DEBOUNCE)
+        assertEquals(listOf("block", "on:wg-office"), fx.calls)
+        assertEquals("wg-office", state.tunnel)
+    }
+
+    @Test fun invalidConfigIsFailSafe() {
+        valid = false
+        startedAt(listOf(HOME))
+        assertEquals(Target.ON, state.current)
+        assertEquals(Cause.Decided(Reason.STATE_UNKNOWN), state.cause)
+    }
+
+    @Test fun stopTurnsEverythingOff() {
+        startedAt(listOf(MOBILE))
+        engine.pause(60_000L)
+        engine.stop()
+        assertEquals(Target.OFF, state.current)
+        assertEquals(Cause.Stopped, state.cause)
+        assertTrue(fx.timers.isEmpty())
+        engine.onNetworks(listOf(HOTEL))                           // stopped: ignores events
+        assertEquals(Target.OFF, state.current)
+    }
+
+    @Test fun logHasOnlyStateChanges() {
+        startedAt(listOf(MOBILE))
+        engine.onNetworks(listOf(MOBILE.copy(validated = false)))
+        engine.onNetworks(listOf(MOBILE))
+        val states = log.all().filterIsInstance<EventLog.Entry.State>().map { it.target }
+        assertEquals(listOf(Target.BLOCK, Target.ON), states)
+    }
+}

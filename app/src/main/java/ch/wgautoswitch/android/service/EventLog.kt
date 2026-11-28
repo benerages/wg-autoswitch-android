@@ -1,0 +1,129 @@
+package ch.wgautoswitch.android.service
+
+import ch.wgautoswitch.decide.Reason
+import ch.wgautoswitch.decide.Target
+import java.io.File
+import java.io.IOException
+
+/**
+ * Local ring log (A10): only state changes and errors, at most [CAPACITY] entries,
+ * newest last. Stored as one line per entry in a small text file so it survives restarts.
+ * Written only when something changes – never on a timer.
+ *
+ * No Android imports: unit-testable on the JVM.
+ */
+class EventLog(private val file: File?) {
+
+    sealed interface Entry {
+        val atMillis: Long
+
+        /** The applied state changed. [cause] is decide's reason or a user override. */
+        data class State(override val atMillis: Long, val target: Target, val tunnel: String?, val cause: Cause) : Entry
+
+        data class Error(override val atMillis: Long, val code: ErrorCode, val detail: String?) : Entry
+    }
+
+    /** Why a state was applied: decide's own reason, or a user action that overrides it. */
+    sealed interface Cause {
+        data class Decided(val reason: Reason) : Cause
+        data object Paused : Cause
+        data object Manual : Cause
+        data object Starting : Cause
+        data object Stopped : Cause
+    }
+
+    enum class ErrorCode {
+        TUNNEL_START_FAILED,
+        TUNNEL_UNREADABLE,
+        RULES_INVALID,
+        BLOCK_FAILED,
+        VPN_REVOKED,
+        VPN_NOT_PREPARED,
+    }
+
+    private val entries = ArrayDeque<Entry>(CAPACITY)
+
+    init {
+        file?.takeIf { it.isFile }?.let { f ->
+            try {
+                f.readLines().mapNotNull(::decode).takeLast(CAPACITY).forEach { entries.addLast(it) }
+            } catch (_: IOException) {
+                // a damaged log is not worth failing for; start empty
+            }
+        }
+    }
+
+    @Synchronized
+    fun all(): List<Entry> = entries.toList()
+
+    @Synchronized
+    fun add(e: Entry) {
+        while (entries.size >= CAPACITY) entries.removeFirst()
+        entries.addLast(e)
+        persist()
+    }
+
+    @Synchronized
+    fun clear() {
+        entries.clear()
+        persist()
+    }
+
+    private fun persist() {
+        val f = file ?: return
+        try {
+            val tmp = File(f.path + ".tmp")
+            tmp.writeText(entries.joinToString("\n", transform = ::encode))
+            if (!tmp.renameTo(f)) f.writeText(tmp.readText())
+        } catch (_: IOException) {
+            // logging must never break the service
+        }
+    }
+
+    companion object {
+        const val CAPACITY = 200
+
+        // Line format: millis \t S \t target \t tunnel \t cause   or   millis \t E \t code \t detail
+        internal fun encode(e: Entry): String = when (e) {
+            is Entry.State -> listOf(e.atMillis, "S", e.target.name, e.tunnel.orEmpty(), causeName(e.cause)).joinToString("\t")
+            is Entry.Error -> listOf(e.atMillis, "E", e.code.name, clean(e.detail.orEmpty())).joinToString("\t")
+        }
+
+        internal fun decode(line: String): Entry? {
+            val p = line.split('\t')
+            val at = p.getOrNull(0)?.toLongOrNull() ?: return null
+            return when (p.getOrNull(1)) {
+                "S" -> if (p.size != 5) null else {
+                    val target = Target.entries.firstOrNull { it.name == p[2] } ?: return null
+                    val cause = causeOf(p[4]) ?: return null
+                    Entry.State(at, target, p[3].ifEmpty { null }, cause)
+                }
+                "E" -> if (p.size != 4) null else {
+                    val code = ErrorCode.entries.firstOrNull { it.name == p[2] } ?: return null
+                    Entry.Error(at, code, p[3].ifEmpty { null })
+                }
+                else -> null
+            }
+        }
+
+        private fun causeName(c: Cause): String = when (c) {
+            is Cause.Decided -> "R:" + c.reason.name
+            Cause.Paused -> "PAUSED"
+            Cause.Manual -> "MANUAL"
+            Cause.Starting -> "STARTING"
+            Cause.Stopped -> "STOPPED"
+        }
+
+        private fun causeOf(s: String): Cause? = when {
+            s.startsWith("R:") -> Reason.entries.firstOrNull { it.name == s.removePrefix("R:") }?.let { Cause.Decided(it) }
+            s == "PAUSED" -> Cause.Paused
+            s == "MANUAL" -> Cause.Manual
+            s == "STARTING" -> Cause.Starting
+            s == "STOPPED" -> Cause.Stopped
+            else -> null
+        }
+
+        /** Details are short technical texts; keep them single-line and bounded. */
+        private fun clean(s: String) = s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').take(200)
+    }
+}

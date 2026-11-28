@@ -17,6 +17,8 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- Fallback if Android refuses systemExempted for the watcher service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- For the tunnel itself (WireGuard packets to the endpoint) -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -54,10 +56,44 @@
             </intent-filter>
         </activity>
 
-        <!-- Remove the tunnel library's built-in service: from milestone 3 on, WgasVpnService
-             (our GoBackend extension with the BLOCK state) takes over this role. -->
+        <!-- Remove the tunnel library's built-in service: WgasVpnService (our GoBackend
+             extension with the BLOCK state) takes over this role. -->
         <service
             android:name="com.wireguard.android.backend.GoBackend$VpnService"
             tools:node="remove" />
+
+        <!-- VpnService + foreground watcher. Not exported: only the system binds it
+             (BIND_VPN_SERVICE); our own UI, tile and notification talk to it in-process. -->
+        <service
+            android:name=".service.WgasVpnService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted|specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
+                android:value="true" />
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Watches network changes to switch the VPN tunnel and kill switch" />
+        </service>
+
+        <!-- Quick Settings tile. Exported by necessity (System UI binds it), guarded by
+             BIND_QUICK_SETTINGS_TILE. Active tile: only updated on request, never polled. -->
+        <service
+            android:name=".tile.WgasTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_shield"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
     </application>
 </manifest>

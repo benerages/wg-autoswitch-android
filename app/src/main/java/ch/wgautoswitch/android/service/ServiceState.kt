@@ -1,0 +1,50 @@
+package ch.wgautoswitch.android.service
+
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.CopyOnWriteArraySet
+
+/**
+ * In-process hub between the service and its views (activity, tile, notification).
+ * Everything runs in one process, so no IPC, no broadcasts, nothing exported.
+ */
+object ServiceState {
+    /** Latest snapshot; null while the service is not running. */
+    @Volatile
+    var snapshot: Engine.Snapshot? = null
+        private set
+
+    @Volatile
+    var log: EventLog? = null
+        internal set
+
+    private val main = Handler(Looper.getMainLooper())
+    private val listeners = CopyOnWriteArraySet<(Engine.Snapshot?) -> Unit>()
+
+    internal fun publish(s: Engine.Snapshot?) {
+        snapshot = s
+        main.post { listeners.forEach { it(s) } }
+    }
+
+    /** Listeners are called on the main thread. Remove them in onStop – nothing runs when invisible. */
+    fun observe(l: (Engine.Snapshot?) -> Unit) {
+        listeners += l
+        l(snapshot)
+    }
+
+    fun remove(l: (Engine.Snapshot?) -> Unit) {
+        listeners -= l
+    }
+}
+
+/** Commands from the UI, the tile and notification actions. */
+sealed interface Command {
+    data object Start : Command
+    data object Stop : Command
+    data class Pause(val durationMs: Long) : Command
+    data object Resume : Command
+    data class Manual(val on: Boolean) : Command
+    data object PortalLogin : Command
+    /** Rules or tunnels changed. */
+    data object Reload : Command
+}

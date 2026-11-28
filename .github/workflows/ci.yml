@@ -37,6 +37,18 @@ jobs:
       - name: Lint
         run: ./gradlew :app:lintRelease
 
+      # Debug APK for testing on a device (download from the run's "Artifacts").
+      # Signed with the runner's throw-away debug key: uninstall before installing a newer one.
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wg-autoswitch-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
       - name: Build release APK
         if: startsWith(github.ref, 'refs/tags/v')
         env:
