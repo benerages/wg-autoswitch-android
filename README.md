@@ -49,6 +49,11 @@ sha256sum app/build/outputs/apk/release/*.apk
 In GitHub Actions: secrets `WGAS_KEYSTORE_B64`, `WGAS_KEYSTORE_PASSWORD`, `WGAS_KEY_ALIAS`,
 `WGAS_KEY_PASSWORD`; a tag `v<version>` creates a draft release with the APK and `SHA256SUMS.txt`.
 
+## Testing on a device
+
+Step-by-step guide incl. the milestone 1 spike checks: [docs/TESTING.md](docs/TESTING.md).
+Every CI run offers a debug APK under **Actions → run → Artifacts**.
+
 ## Device setup
 
 1. Install the APK, grant the VPN permission.
@@ -65,7 +70,8 @@ In GitHub Actions: secrets `WGAS_KEYSTORE_B64`, `WGAS_KEYSTORE_PASSWORD`, `WGAS_
 
 - [x] Scaffold, manifest hardening, design theme "A · Clear", CI
 - [x] `decide` ported from `decide.h`, 72 unit tests (including every case from the Windows `tests/test_decide.cpp`)
-- [ ] Milestone 1: on-device spike
+- [ ] Milestone 1: on-device spike (checks in docs/TESTING.md)
+- [x] Milestone 3: `WgasVpnService` (BLOCK/ON from one instance), state machine, notification, Quick Settings tile, ring log
 - [x] Milestone 2: rules store (`rules.json`), encrypted tunnel store (Keystore AES-GCM), tunnel import checks, "Current network" screen
 
 ## License
