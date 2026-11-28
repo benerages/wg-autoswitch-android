@@ -55,10 +55,10 @@
     <string name="hint_security_api">Unter Android 10 und 11 ist der WLAN-Sicherheitstyp nicht lesbar; WLANs können dort nicht vertraut werden.</string>
     <string name="rules_damaged">rules.json ist beschädigt (%1$s bei «%2$s»). Sie bleibt unverändert; bis zur Korrektur bekommt jedes Netz den Tunnel.</string>
     <!-- Status -->
-    <string name="state_not_running">Schutz aus</string>
-    <string name="state_off">Aus</string>
-    <string name="state_block">Gesperrt</string>
-    <string name="state_on">Geschützt – %1$s</string>
+    <string name="status_title_not_running">Schutz aus</string>
+    <string name="status_title_off">Aus</string>
+    <string name="status_title_block">Gesperrt</string>
+    <string name="status_title_on">Geschützt – %1$s</string>
     <string name="status_not_running_hint">Die App überwacht keine Netze. Starte den Schutz, damit automatisch geschaltet wird.</string>
     <string name="status_strict">Modus strikt: Android blockiert Verbindungen ohne VPN, darum schaltet der Tunnel nie aus.</string>
     <plurals name="status_paused_for">
@@ -93,7 +93,7 @@
     <string name="cause_stopped">Schutz beendet.</string>
 
     <string name="error_tunnel_start">Der Tunnel konnte nicht starten; bleibt gesperrt und versucht es erneut.</string>
-    <string name="error_tunnel_unreadable">Die Tunnel-Konfiguration liess sich nicht entschlüsseln.</string>
+    <string name="error_tunnel_unreadable">Die Tunnel-Konfiguration konnte nicht entschlüsselt werden.</string>
     <string name="error_rules_invalid">Die Regeln sind ungültig; jedes Netz bekommt den Tunnel.</string>
     <string name="error_block_failed">Sperren fehlgeschlagen.</string>
     <string name="error_vpn_revoked">Das VPN wurde in den Systemeinstellungen oder von einer anderen VPN-App ausgeschaltet.</string>

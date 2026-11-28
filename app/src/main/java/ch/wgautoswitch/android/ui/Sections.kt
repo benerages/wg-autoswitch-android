@@ -174,9 +174,9 @@ fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
         val text = when (e) {
             is EventLog.Entry.State -> {
                 val state = when (e.target) {
-                    Target.OFF -> stringResource(R.string.state_off)
-                    Target.BLOCK -> stringResource(R.string.state_block)
-                    Target.ON -> stringResource(R.string.state_on, e.tunnel.orEmpty())
+                    Target.OFF -> stringResource(R.string.status_title_off)
+                    Target.BLOCK -> stringResource(R.string.status_title_block)
+                    Target.ON -> stringResource(R.string.status_title_on, e.tunnel.orEmpty())
                 }
                 "$state · ${stringResource(causeText(e.cause))}"
             }
@@ -206,8 +206,8 @@ private fun SectionTitle(text: String) {
 /** Composable twin of Context.stateTitle(), reading through stringResource. */
 @Composable
 private fun stateTitleText(s: Engine.Snapshot?): String = when (s?.current) {
-    null -> stringResource(R.string.state_not_running)
-    Target.OFF -> stringResource(R.string.state_off)
-    Target.BLOCK -> stringResource(R.string.state_block)
-    Target.ON -> stringResource(R.string.state_on, s.tunnel.orEmpty())
+    null -> stringResource(R.string.status_title_not_running)
+    Target.OFF -> stringResource(R.string.status_title_off)
+    Target.BLOCK -> stringResource(R.string.status_title_block)
+    Target.ON -> stringResource(R.string.status_title_on, s.tunnel.orEmpty())
 }

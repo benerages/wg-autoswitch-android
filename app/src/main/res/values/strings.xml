@@ -57,10 +57,10 @@
     <string name="hint_security_api">On Android 10 and 11 the Wi-Fi security type cannot be read, so Wi-Fi networks cannot be trusted there.</string>
     <string name="rules_damaged">rules.json is damaged (%1$s at “%2$s”). It is left unchanged; every network gets the tunnel until it is fixed.</string>
     <!-- Status -->
-    <string name="state_not_running">Protection off</string>
-    <string name="state_off">Off</string>
-    <string name="state_block">Blocked</string>
-    <string name="state_on">Protected – %1$s</string>
+    <string name="status_title_not_running">Protection off</string>
+    <string name="status_title_off">Off</string>
+    <string name="status_title_block">Blocked</string>
+    <string name="status_title_on">Protected – %1$s</string>
     <string name="status_not_running_hint">The app is not watching networks. Start protection to switch automatically.</string>
     <string name="status_strict">Strict mode: Android blocks connections without VPN, so the tunnel never switches off.</string>
     <plurals name="status_paused_for">

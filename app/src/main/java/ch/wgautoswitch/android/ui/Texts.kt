@@ -47,10 +47,10 @@ internal fun Suggestion.Why.label(): Int = when (this) {
 
 /** One-line state for notification, tile and status card, e.g. "Protected – wg-home". */
 internal fun Context.stateTitle(s: Engine.Snapshot?): String = when (s?.current) {
-    null -> getString(R.string.state_not_running)
-    Target.OFF -> getString(R.string.state_off)
-    Target.BLOCK -> getString(R.string.state_block)
-    Target.ON -> getString(R.string.state_on, s.tunnel.orEmpty())
+    null -> getString(R.string.status_title_not_running)
+    Target.OFF -> getString(R.string.status_title_off)
+    Target.BLOCK -> getString(R.string.status_title_block)
+    Target.ON -> getString(R.string.status_title_on, s.tunnel.orEmpty())
 }
 
 @StringRes
