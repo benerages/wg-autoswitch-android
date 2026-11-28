@@ -36,6 +36,14 @@ Requirements: Android Studio (or JDK 17 + Android SDK 36).
 
 The version lives only in `gradle.properties` (`wgas.version`).
 
+**Dependency verification:** every dependency is pinned by SHA-256 in
+`gradle/verification-metadata.xml`; the Gradle distribution by `distributionSha256Sum`. After changing
+or bumping a dependency, regenerate and review the diff:
+
+```sh
+./gradlew --write-verification-metadata sha256 :decide:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:assembleDebug
+```
+
 ### Signing a release
 
 The key is never in the repo. Locally:
@@ -53,6 +61,10 @@ In GitHub Actions: secrets `WGAS_KEYSTORE_B64`, `WGAS_KEYSTORE_PASSWORD`, `WGAS_
 
 Step-by-step guide incl. the milestone 1 spike checks: [docs/TESTING.md](docs/TESTING.md).
 Every CI run offers a debug APK under **Actions → run → Artifacts**.
+
+## Security
+
+Threat model, enforced checks, known limits and the leak test with OPNsense: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Device setup
 
