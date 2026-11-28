@@ -39,6 +39,8 @@ class EventLog(private val file: File?) {
         BLOCK_FAILED,
         VPN_REVOKED,
         VPN_NOT_PREPARED,
+        /** Android hides SSID/BSSID from the background service: Wi-Fi counts as unknown. */
+        WIFI_IDENTITY_HIDDEN,
     }
 
     private val entries = ArrayDeque<Entry>(CAPACITY)

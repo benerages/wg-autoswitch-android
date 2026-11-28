@@ -2,6 +2,7 @@ package ch.wgautoswitch.android
 
 import android.Manifest
 import android.content.ClipboardManager
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
@@ -11,7 +12,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.location.LocationManager
 import android.provider.OpenableColumns
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -37,6 +40,7 @@ import ch.wgautoswitch.android.store.TunnelImport
 import ch.wgautoswitch.android.store.TunnelStore
 import ch.wgautoswitch.android.ui.CurrentNetworkScreen
 import ch.wgautoswitch.android.ui.CurrentNetworkState
+import ch.wgautoswitch.android.ui.LocationHint
 import ch.wgautoswitch.android.ui.Message
 import ch.wgautoswitch.android.ui.NetworkItem
 import ch.wgautoswitch.android.ui.StatusActions
@@ -49,6 +53,7 @@ import ch.wgautoswitch.android.ui.theme.ThemePreference
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.android.ui.tunnelSection
 import ch.wgautoswitch.decide.Iface
+import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Rule
 import ch.wgautoswitch.decide.classify
 import ch.wgautoswitch.decide.suggestTrustRule
@@ -74,6 +79,7 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
     private val netState = mutableStateOf(CurrentNetworkState())
     private val snapshot = mutableStateOf<Engine.Snapshot?>(null)
     private val defaultTunnel = mutableStateOf<String?>(null)
+    private val locationHint = mutableStateOf<LocationHint?>(null)
     private val logEntries = mutableStateOf<List<EventLog.Entry>>(emptyList())
 
     private var ifaces: List<Iface> = emptyList()
@@ -87,6 +93,12 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
         watcher.stop()          // re-register so the callback is created again with location info
         watcher.start()
         refresh()
+    }
+
+    /** Android 11+: opens the app's location page, where the user picks "Allow all the time". */
+    private val backgroundLocationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refresh()
+        WgasVpnService.send(this, Command.Reload)
     }
 
     private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -137,7 +149,7 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
                             )
                         },
                         modifier = Modifier.safeDrawingPadding(),
-                        header = { statusSection(snapshot.value, ns.tunnels.isNotEmpty(), this@MainActivity) },
+                        header = { statusSection(snapshot.value, ns.tunnels.isNotEmpty(), locationHint.value, this@MainActivity) },
                         footer = {
                             tunnelSection(ns.tunnels, defaultTunnel.value, this@MainActivity)
                             appearanceSection(themeMode.value, ::setThemeMode)
@@ -167,6 +179,37 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
         io.shutdown()
         super.onDestroy()
     }
+
+    // ------------------------------------------------------------ location
+
+    override fun fixLocation(hint: LocationHint) {
+        when {
+            hint == LocationHint.LOCATION_OFF ->
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            !granted(Manifest.permission.ACCESS_FINE_LOCATION) ->
+                // "All the time" can only be asked for once "while in use" is granted
+                locationRequest.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            else -> backgroundLocationRequest.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        }
+    }
+
+    /**
+     * Wi-Fi trust rules only work in the background with location "Allow all the time" and
+     * location switched on. Without them the service sees no SSID/BSSID (fail-safe: tunnel on).
+     */
+    private fun computeLocationHint(rules: List<Rule>): LocationHint? {
+        val needed = rules.any { it.kind == Kind.WIFI && it.tunnel == null && (it.ssid != null || it.bssids.isNotEmpty()) }
+        if (!needed) return null
+        val lm = getSystemService(LocationManager::class.java)
+        return when {
+            !lm.isLocationEnabled -> LocationHint.LOCATION_OFF
+            !granted(Manifest.permission.ACCESS_FINE_LOCATION) || !granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ->
+                LocationHint.NEED_ALWAYS
+            else -> null
+        }
+    }
+
+    private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
     // ------------------------------------------------------------ appearance
 
@@ -325,6 +368,7 @@ class MainActivity : ComponentActivity(), StatusActions, TunnelActions {
         val names = file.rules.map { it.name }
 
         defaultTunnel.value = file.defaultTunnel
+        locationHint.value = computeLocationHint(file.rules)
         netState.value = CurrentNetworkState(
             networks = ifaces.map { f -> NetworkItem(classify(f, file.rules, settings), suggestTrustRule(f, names)) },
             tunnels = tunnels,

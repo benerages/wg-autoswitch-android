@@ -140,4 +140,10 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <!-- Standort für WLAN-Regeln -->
+    <string name="hint_background_location">WLAN-Regeln brauchen den Standortzugriff «Immer zulassen». Ohne ihn verbirgt Android den WLAN-Namen vor dem Hintergrunddienst – auch dein Heim-WLAN gilt dann als unbekannt und der Tunnel bleibt an.</string>
+    <string name="action_allow_always">«Immer zulassen» einstellen</string>
+    <string name="hint_location_off">Der Standort ist ausgeschaltet. Android verbirgt dann WLAN-Namen, WLAN-Regeln können nicht greifen und der Tunnel bleibt an.</string>
+    <string name="action_location_settings">Standort-Einstellungen öffnen</string>
+    <string name="error_wifi_hidden">WLAN-Name für den Dienst verborgen («Immer zulassen» fehlt oder Standort aus) – WLAN gilt als unbekannt.</string>
 </resources>

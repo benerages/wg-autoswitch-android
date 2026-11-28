@@ -142,4 +142,10 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <!-- Location for Wi-Fi rules -->
+    <string name="hint_background_location">Wi-Fi rules need location access “Allow all the time”. Without it Android hides the Wi-Fi name from the background service – even your home Wi-Fi then counts as unknown and the tunnel stays on.</string>
+    <string name="action_allow_always">Set “Allow all the time”</string>
+    <string name="hint_location_off">Location is switched off. Android then hides Wi-Fi names, so Wi-Fi rules cannot match and the tunnel stays on.</string>
+    <string name="action_location_settings">Open location settings</string>
+    <string name="error_wifi_hidden">Wi-Fi name hidden from the service (location “Allow all the time” missing or location off) – Wi-Fi counts as unknown.</string>
 </resources>

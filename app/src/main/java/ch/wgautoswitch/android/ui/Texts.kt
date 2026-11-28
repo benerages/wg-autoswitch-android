@@ -80,6 +80,7 @@ internal fun EventLog.ErrorCode.label(): Int = when (this) {
     EventLog.ErrorCode.BLOCK_FAILED -> R.string.error_block_failed
     EventLog.ErrorCode.VPN_REVOKED -> R.string.error_vpn_revoked
     EventLog.ErrorCode.VPN_NOT_PREPARED -> R.string.error_vpn_not_prepared
+    EventLog.ErrorCode.WIFI_IDENTITY_HIDDEN -> R.string.error_wifi_hidden
 }
 
 @StringRes

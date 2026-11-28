@@ -46,6 +46,9 @@ Your local debug key stays the same, so updates keep tunnels and rules.
    right after). The first tunnel becomes the default tunnel. Read the warnings shown.
 3. Scroll to **Current network**. For Wi-Fi tap **Allow location** – otherwise name and access point
    stay hidden and every Wi-Fi counts as unknown.
+   After saving a Wi-Fi rule, the status area asks for **"Allow all the time"**: the service runs
+   in the background, and only with this setting does Android show it the Wi-Fi name. Without it
+   your home Wi-Fi counts as unknown and the tunnel stays on (safe, but not what you want).
 4. At home: tap **Save as trusted** on your home Wi-Fi.
 5. Tap **Start protection** → confirm the VPN dialog → allow notifications.
 6. Optional, for start after reboot: Settings → Network & internet → VPN → ⚙ next to WG-AutoSwitch →

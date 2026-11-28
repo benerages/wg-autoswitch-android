@@ -18,6 +18,8 @@ import ch.wgautoswitch.android.store.RulesCodec
 import ch.wgautoswitch.android.store.RulesStore
 import ch.wgautoswitch.android.store.TunnelStore
 import ch.wgautoswitch.android.tile.WgasTileService
+import ch.wgautoswitch.decide.Iface
+import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Target
 import ch.wgautoswitch.decide.validate
 import com.wireguard.android.backend.BackendException
@@ -53,6 +55,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private var blockFd: ParcelFileDescriptor? = null
     private var wgTunnel: NamedTunnel? = null
     private var lastRulesValid = true
+    private var wifiHidden = false
     private var lastNotified: Engine.Snapshot? = null
     private val timers = EnumMap<Timer, Runnable>(Timer::class.java)
 
@@ -106,7 +109,23 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         val e = Engine(this, ::inputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis)
         engine = e
         e.start()
-        watcher = NetworkWatcher(this, handler) { e.onNetworks(it) }.also { it.start() }
+        watcher = NetworkWatcher(this, handler) { list ->
+            noteHiddenWifi(list)
+            e.onNetworks(list)
+        }.also { it.start() }
+    }
+
+    /**
+     * Without location "Allow all the time" (or with location switched off) Android hides
+     * SSID/BSSID from this background service. The network then counts as unknown – safe,
+     * but the user should know why the tunnel stays on at home. Logged once per occurrence.
+     */
+    private fun noteHiddenWifi(list: List<Iface>) {
+        val hidden = list.any { it.kind == Kind.WIFI && (it.ssid == null || it.bssid == null) }
+        if (hidden && !wifiHidden) {
+            log.add(EventLog.Entry.Error(System.currentTimeMillis(), ErrorCode.WIFI_IDENTITY_HIDDEN, null))
+        }
+        wifiHidden = hidden
     }
 
     /** Fresh on every evaluation: the files are tiny and only read after an event. */

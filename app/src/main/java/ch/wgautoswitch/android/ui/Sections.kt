@@ -29,8 +29,12 @@ import ch.wgautoswitch.decide.Target
 import java.text.DateFormat
 import java.util.Date
 
+/** Why Wi-Fi rules cannot work for the background service right now. */
+enum class LocationHint { NEED_ALWAYS, LOCATION_OFF }
+
 /** User actions of the status section; MainActivity turns them into service commands. */
 interface StatusActions {
+    fun fixLocation(hint: LocationHint)
     fun start()
     fun stop()
     fun pause(minutes: Int)
@@ -40,7 +44,7 @@ interface StatusActions {
 }
 
 /** Status block in the fixed state colours (design "A · Clear") plus the actions that fit. */
-fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, actions: StatusActions) {
+fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, locationHint: LocationHint?, actions: StatusActions) {
     item(key = "status") {
         val sc = WgasTheme.state
         val res = LocalResources.current
@@ -66,6 +70,17 @@ fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, actions
                     val min = ((it + 59_999) / 60_000).toInt()
                     Text(res.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+        }
+    }
+    if (locationHint != null) {
+        item(key = "status-location") {
+            val (text, button) = when (locationHint) {
+                LocationHint.NEED_ALWAYS -> R.string.hint_background_location to R.string.action_allow_always
+                LocationHint.LOCATION_OFF -> R.string.hint_location_off to R.string.action_location_settings
+            }
+            Hint(stringResource(text), warn = true) {
+                OutlinedButton(onClick = { actions.fixLocation(locationHint) }) { Text(stringResource(button)) }
             }
         }
     }
