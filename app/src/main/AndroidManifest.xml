@@ -68,7 +68,11 @@
             android:name=".service.WgasVpnService"
             android:exported="false"
             android:foregroundServiceType="systemExempted|specialUse"
-            android:permission="android.permission.BIND_VPN_SERVICE">
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            tools:ignore="ForegroundServicePermission">
+            <!-- Lint only knows the exact-alarm route to systemExempted; Android also grants it
+                 to VPN apps. No alarms are used, so no alarm permission. If Android refuses it,
+                 the service falls back to specialUse (see WgasVpnService.goForeground). -->
             <intent-filter>
                 <action android:name="android.net.VpnService" />
             </intent-filter>

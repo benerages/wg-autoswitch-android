@@ -78,6 +78,9 @@ android {
         warningsAsErrors = true
         abortOnError = true
         checkReleaseBuilds = true
+        // Print every issue to the console (CI log), not just the first one
+        textReport = true
+        textOutput = file("stdout")
         // Version hints are information, not errors – otherwise CI breaks on every upstream release
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
         // arm64-v8a only is deliberate (size); x86_64 ChromeOS devices are not a target
