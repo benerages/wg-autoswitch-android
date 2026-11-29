@@ -356,6 +356,40 @@ private fun dayStart(millis: Long): Long = Calendar.getInstance().run {
     timeInMillis
 }
 
+/**
+ * Shown while the user switched manually: it lasts until the next network change, and one
+ * tap returns to automatic now. Turned off on a network the automation would protect, it
+ * says plainly that traffic flows unprotected.
+ */
+@Composable
+internal fun ManualBanner(s: Engine.Snapshot, onAuto: () -> Unit) {
+    val sc = WgasTheme.state
+    val unprotected = s.current == Target.OFF && s.decision?.target?.let { it != Target.OFF } == true
+    val bg = if (unprotected) sc.warnSurface else MaterialTheme.colorScheme.primaryContainer
+    val fg = if (unprotected) sc.warnOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = bg, contentColor = fg),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(if (unprotected) R.string.manual_unprotected_title else R.string.manual_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                stringResource(if (unprotected) R.string.manual_unprotected_text else R.string.manual_text),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Button(
+                onClick = onAuto,
+                colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
+            ) { Text(stringResource(R.string.action_back_to_auto)) }
+        }
+    }
+}
+
 @Composable
 internal fun SectionTitle(text: String) {
     Text(
