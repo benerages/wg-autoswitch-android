@@ -232,7 +232,7 @@
     <string name="rule_security_any">Beliebig (nicht geprüft)</string>
     <string name="rule_group_optional">Weitere Merkmale (optional)</string>
     <string name="rule_error_name">1–47 Zeichen: Buchstaben, Ziffern, _ . -</string>
-    <string name="rule_error_name_taken">Eine andere Regel heisst schon so.</string>
+    <string name="rule_error_name_taken">Dieser Name ist schon vergeben.</string>
     <string name="rule_error_tunnel">Diesen Tunnel gibt es nicht mehr.</string>
     <string name="rule_error_ssid">1–32 Bytes, keine Steuerzeichen.</string>
     <string name="rule_error_bssid">Jede Zeile braucht 4 bis 6 Blöcke wie 22:6a:1b:5b:f9:64.</string>
