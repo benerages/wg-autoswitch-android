@@ -66,6 +66,22 @@ Every CI run offers a debug APK under **Actions → run → Artifacts**.
 
 Threat model, enforced checks, known limits and the leak test with OPNsense: [docs/SECURITY.md](docs/SECURITY.md).
 
+## Verifying a download
+
+Every APK is signed with the project key. Its certificate fingerprint (SHA-256):
+
+```
+58:EF:49:35:C2:A7:C2:88:17:05:77:77:B3:78:55:40:D8:D3:3E:0F:A1:08:65:A5:20:B3:9F:3E:89:BE:1A:AC
+```
+
+Check an APK before installing it:
+
+```sh
+apksigner verify --print-certs wg-autoswitch-*.apk | grep "SHA-256"
+# expected: 58ef4935c2a7c28817057777b3785540d8d33e0fa10865a520b39f3e89be1aac
+sha256sum -c SHA256SUMS.txt     # file hashes, published with every release
+```
+
 ## Device setup
 
 1. Install the APK, grant the VPN permission.
@@ -80,7 +96,7 @@ Threat model, enforced checks, known limits and the leak test with OPNsense: [do
 
 ## Status
 
-- [x] Scaffold, manifest hardening, design theme "A · Clear", CI
+- [x] Scaffold, manifest hardening, design themes "A · Clear" / "B · Night", CI
 - [x] `decide` ported from `decide.h`, 72 unit tests (including every case from the Windows `tests/test_decide.cpp`)
 - [ ] Milestone 1: on-device spike (checks in docs/TESTING.md)
 - [x] Milestone 3: `WgasVpnService` (BLOCK/ON from one instance), state machine, notification, Quick Settings tile, ring log
