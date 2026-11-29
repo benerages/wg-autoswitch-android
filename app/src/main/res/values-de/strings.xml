@@ -247,4 +247,8 @@
     <string name="log_yesterday">Gestern</string>
     <string name="bssid_prefix_bands">%1$s · alle Bänder</string>
     <string name="bssid_prefix">%1$s · Präfix</string>
+    <string name="location_disclosure_title">Standort für WLAN-Regeln</string>
+    <string name="location_disclosure_text">WG-AutoSwitch erfasst Standortdaten, um Namen (SSID) und Kennung (BSSID) des verbundenen WLANs zu lesen – auch wenn die App geschlossen ist oder nicht verwendet wird. Nur so erkennt sie deine vertrauten Netze und schaltet den Tunnel zu Hause automatisch aus und überall sonst wieder ein.\n\nAndroid behandelt diese WLAN-Angaben als Standortdaten. Die App ermittelt nicht, wo du bist. Die Angaben bleiben auf diesem Gerät und werden nie übertragen.\n\nDamit die Regeln auch im Hintergrund wirken, braucht es zum Schluss «Immer zulassen».</string>
+    <string name="action_continue">Weiter</string>
+    <string name="action_not_now">Nicht jetzt</string>
 </resources>

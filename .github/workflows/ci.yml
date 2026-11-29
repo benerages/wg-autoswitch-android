@@ -40,7 +40,7 @@ jobs:
       - name: Lint
         run: ./gradlew :app:lintRelease
 
-      - name: Build release APK (R8)
+      - name: Build release APK and App Bundle (R8)
         env:
           WGAS_KEYSTORE_B64: ${{ secrets.WGAS_KEYSTORE_B64 }}
           WGAS_KEYSTORE_PASSWORD: ${{ secrets.WGAS_KEYSTORE_PASSWORD }}
@@ -54,7 +54,7 @@ jobs:
           else
             echo "::notice::No signing secrets – release APK stays unsigned"
           fi
-          ./gradlew :app:assembleRelease -Pwgas.build=${{ github.run_number }} $SIGN
+          ./gradlew :app:assembleRelease :app:bundleRelease -Pwgas.build=${{ github.run_number }} $SIGN
           rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Security gate (manifest, APK)
@@ -67,8 +67,11 @@ jobs:
           if [ -z "$APK" ]; then echo "::notice::unsigned build, nothing to verify"; exit 0; fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --verbose --print-certs "$APK" | grep -E "Verified using v[23] |certificate (SHA-256 digest|DN)"
+          # The App Bundle for Google Play is signed with the same key (upload key)
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" | grep -q "jar verified" && echo "App Bundle signature verified"
 
-      - name: Name and hash APKs
+      - name: Name and hash APK and App Bundle
         run: |
           mkdir -p out
           V=$(grep '^wgas.version=' gradle.properties | cut -d= -f2)
@@ -78,7 +81,10 @@ jobs:
               *) cp "$f" "out/wg-autoswitch-${V}-${GITHUB_SHA::7}.apk" ;;
             esac
           done
-          (cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          if ls app/build/outputs/apk/release/*-unsigned.apk >/dev/null 2>&1; then :; else
+            cp app/build/outputs/bundle/release/app-release.aab "out/wg-autoswitch-${V}-${GITHUB_SHA::7}.aab"
+          fi
+          (cd out && sha256sum -- * > ../SHA256SUMS.tmp && mv ../SHA256SUMS.tmp SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
@@ -86,8 +92,6 @@ jobs:
           name: wg-autoswitch-release-${{ github.sha }}
           path: out/
           retention-days: 30
-
-
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -113,4 +117,5 @@ jobs:
           draft: true
           files: |
             out/*.apk
+            out/*.aab
             out/SHA256SUMS.txt

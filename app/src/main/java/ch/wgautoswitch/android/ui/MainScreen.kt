@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -50,6 +52,8 @@ data class UiState(
     val message: Message? = null,
     val editor: EditorState? = null,
     val ruleEditor: RuleEditorState? = null,
+    /** Prominent disclosure before a location permission prompt (Google Play policy). */
+    val locationDisclosure: LocationRequest? = null,
     /** Settings page (appearance, about) behind the gear on the status tab. */
     val settings: Boolean = false,
     val appVersion: String = "",
@@ -67,13 +71,21 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun closeEditor()
     fun saveRule(index: Int?, form: RuleForm)
     fun closeRuleEditor()
+    fun acceptLocationDisclosure()
+    fun dismissLocationDisclosure()
     fun closeSettings()
     fun openSourceCode()
     fun openSupport()
 }
 
+/** Which location permission prompt follows the disclosure. */
+enum class LocationRequest { WHILE_IN_USE, ALL_THE_TIME }
+
 @Composable
 fun MainScreen(state: UiState, actions: MainActions) {
+    if (state.locationDisclosure != null) {
+        LocationDisclosureDialog(actions::acceptLocationDisclosure, actions::dismissLocationDisclosure)
+    }
     val editor = state.editor
     if (editor != null) {
         Scaffold { inner ->
@@ -177,3 +189,19 @@ internal fun outlineIcon(path: String): ImageVector =
             strokeLineJoin = StrokeJoin.Round,
         )
         .build()
+
+/**
+ * Prominent disclosure required by Google Play before asking for location: what is read,
+ * that it happens in the background, and what it is for. Shown before both prompts
+ * ("while in use" and "all the time"); declining asks for nothing.
+ */
+@Composable
+private fun LocationDisclosureDialog(onAccept: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.location_disclosure_title)) },
+        text = { Text(stringResource(R.string.location_disclosure_text)) },
+        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.action_continue)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_not_now)) } },
+    )
+}

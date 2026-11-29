@@ -103,6 +103,11 @@ sha256sum -c SHA256SUMS.txt     # file hashes, published with every release
 - [x] Milestone 3: `WgasVpnService` (BLOCK/ON from one instance), state machine, notification, Quick Settings tile, ring log
 - [x] Milestone 2: rules store (`rules.json`), encrypted tunnel store (Keystore AES-GCM), tunnel import checks, "Current network" screen
 
+## Privacy
+
+No data collection, no analytics, no network use by the app itself:
+[privacy policy](https://benerages.github.io/wg-autoswitch-android/privacy.html) ([source](docs/privacy.md)).
+
 ## Contributors
 
 - [benerages](https://github.com/benerages)

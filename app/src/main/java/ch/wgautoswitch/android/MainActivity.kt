@@ -39,6 +39,7 @@ import ch.wgautoswitch.android.store.TunnelStore
 import ch.wgautoswitch.android.ui.CurrentNetworkState
 import ch.wgautoswitch.android.ui.EditorState
 import ch.wgautoswitch.android.ui.LocationHint
+import ch.wgautoswitch.android.ui.LocationRequest
 import ch.wgautoswitch.android.ui.MainActions
 import ch.wgautoswitch.android.ui.MainScreen
 import ch.wgautoswitch.android.ui.Message
@@ -209,18 +210,29 @@ class MainActivity : ComponentActivity(), MainActions {
 
     // ------------------------------------------------------------ location
 
-    override fun grantLocation() {
-        locationRequest.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-    }
+    // Every location prompt is preceded by the prominent disclosure (Google Play policy)
+    override fun grantLocation() = update { it.copy(locationDisclosure = LocationRequest.WHILE_IN_USE) }
 
     override fun fixLocation(hint: LocationHint) {
         when {
             hint == LocationHint.LOCATION_OFF -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             // "All the time" can only be asked for once "while in use" is granted
             !granted(Manifest.permission.ACCESS_FINE_LOCATION) -> grantLocation()
-            else -> backgroundLocationRequest.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            else -> update { it.copy(locationDisclosure = LocationRequest.ALL_THE_TIME) }
         }
     }
+
+    override fun acceptLocationDisclosure() {
+        val request = ui.value.locationDisclosure ?: return
+        update { it.copy(locationDisclosure = null) }
+        when (request) {
+            LocationRequest.WHILE_IN_USE ->
+                locationRequest.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            LocationRequest.ALL_THE_TIME -> backgroundLocationRequest.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        }
+    }
+
+    override fun dismissLocationDisclosure() = update { it.copy(locationDisclosure = null) }
 
     /**
      * Wi-Fi trust rules only work in the background with location "Allow all the time" and
