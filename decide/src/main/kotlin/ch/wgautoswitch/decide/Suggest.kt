@@ -8,6 +8,11 @@ package ch.wgautoswitch.decide
 /** Result of [suggestTrustRule]. */
 sealed interface Suggestion {
     data class Ok(val rule: Rule) : Suggestion
+    /**
+     * A trust rule for the same network already exists; only this access point (or band)
+     * is new. [rule] is that rule with the BSSID added, under the same name.
+     */
+    data class AddAccessPoint(val rule: Rule) : Suggestion
     data class NotPossible(val why: Why) : Suggestion
 
     enum class Why {
@@ -60,6 +65,35 @@ fun suggestTrustRule(f: Iface, existingNames: Collection<String>): Suggestion {
         }
     }
     return Suggestion.Ok(rule)
+}
+
+/**
+ * Like [suggestTrustRule], but first looks for a trust rule that matches this Wi-Fi in
+ * everything except the BSSID (same SSID, security type, gateway …). Then the access point
+ * is added to that rule instead of creating a second rule for the same network: an access
+ * point radiates one BSSID per band (2.4 / 5 / 6 GHz), and a network may have several APs.
+ *
+ * A BSSID that differs from one already in the rule only in the last octet is another band
+ * of the same access point: both are stored as that access point's 5-octet prefix, so a
+ * band added later (e.g. 6 GHz) matches without asking again.
+ */
+fun suggestForNetwork(f: Iface, rules: List<Rule>): Suggestion {
+    val fresh = suggestTrustRule(f, rules.map { it.name })
+    if (fresh !is Suggestion.Ok || f.kind != Kind.WIFI) return fresh
+    val bssid = f.bssid ?: return fresh
+    val existing = rules.firstOrNull {
+        it.kind == Kind.WIFI && it.tunnel == null && it.bssids.isNotEmpty() &&
+            ruleStrongEnough(it) && ruleMatches(it.copy(bssids = emptyList()), f)
+    } ?: return fresh
+    return Suggestion.AddAccessPoint(existing.copy(bssids = addBssid(existing.bssids, bssid)))
+}
+
+/** Adds [b] to [list]; a second band of the same access point turns both into a 5-octet prefix. */
+fun addBssid(list: List<Mac>, b: Mac): List<Mac> {
+    if (list.any { it.matches(b) }) return list
+    val ap = b.prefix(5)
+    val sibling = list.firstOrNull { !it.isPrefix && ap.matches(it) } ?: return list + b
+    return list.map { if (it == sibling) ap else it }
 }
 
 /** Keeps [A-Za-z0-9_.-], replaces everything else with '-', at most 40 characters. */

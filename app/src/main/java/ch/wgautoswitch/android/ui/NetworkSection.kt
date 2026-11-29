@@ -45,6 +45,7 @@ data class NetworkItem(val verdict: Verdict, val suggestion: Suggestion)
 
 sealed interface Message {
     data class Saved(val ruleName: String) : Message
+    data class AccessPointAdded(val ruleName: String) : Message
     data object SaveFailed : Message
     data class Imported(val tunnel: String, val warnings: List<TunnelImport.Warning>) : Message
     data class ImportFailed(val failure: TunnelImport.Failure, val detail: String?) : Message
@@ -96,6 +97,7 @@ fun LazyListScope.networkSection(
 internal fun MessageHint(m: Message) {
     val text = when (m) {
         is Message.Saved -> stringResource(R.string.saved_as_rule, m.ruleName)
+        is Message.AccessPointAdded -> stringResource(R.string.access_point_added, m.ruleName)
         Message.SaveFailed -> stringResource(R.string.save_failed)
         is Message.Imported -> (listOf(stringResource(R.string.imported_tunnel, m.tunnel)) + m.warnings.map { warningText(it) })
             .joinToString("\n• ")
@@ -183,6 +185,16 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
                 when (val s = item.suggestion) {
                     is Suggestion.Ok -> Button(onClick = { onSaveTrusted(s.rule) }, enabled = canSave) {
                         Text(stringResource(R.string.action_save_trusted))
+                    }
+                    is Suggestion.AddAccessPoint -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(R.string.hint_new_access_point, s.rule.name),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Button(onClick = { onSaveTrusted(s.rule) }, enabled = canSave) {
+                            Text(stringResource(R.string.action_add_access_point, s.rule.name))
+                        }
                     }
                     is Suggestion.NotPossible -> Text(
                         stringResource(s.why.label()),

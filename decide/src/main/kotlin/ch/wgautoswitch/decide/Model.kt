@@ -48,6 +48,12 @@ class Mac private constructor(private val octets: IntArray) {
         return true
     }
 
+    /** The first [n] octets as a prefix (n in 4..size). */
+    fun prefix(n: Int): Mac {
+        require(n in 4..octets.size)
+        return Mac(octets.copyOf(n))
+    }
+
     override fun equals(other: Any?): Boolean = other is Mac && octets.contentEquals(other.octets)
     override fun hashCode(): Int = octets.contentHashCode()
     override fun toString(): String = octets.joinToString(":") { it.toString(16).padStart(2, '0') }

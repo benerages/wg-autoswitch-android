@@ -51,7 +51,7 @@ import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Rule
 import ch.wgautoswitch.decide.classify
 import ch.wgautoswitch.decide.isValidTunnelName
-import ch.wgautoswitch.decide.suggestTrustRule
+import ch.wgautoswitch.decide.suggestForNetwork
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -388,7 +388,17 @@ class MainActivity : ComponentActivity(), MainActions {
     /** Appends the rule: existing rules keep their order (first match wins). */
     override fun saveTrusted(rule: Rule) {
         val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return   // never overwrite a damaged file
-        show(if (saveRules(loaded.file.copy(rules = loaded.file.rules + rule))) Message.Saved(rule.name) else Message.SaveFailed)
+        // Same name = an access point added to an existing rule: replace it in place, keep its position
+        val rules = loaded.file.rules
+        val at = rules.indexOfFirst { it.name.equals(rule.name, ignoreCase = true) }
+        val updated = if (at >= 0) rules.mapIndexed { i, r -> if (i == at) rule else r } else rules + rule
+        show(
+            when {
+                !saveRules(loaded.file.copy(rules = updated)) -> Message.SaveFailed
+                at >= 0 -> Message.AccessPointAdded(rule.name)
+                else -> Message.Saved(rule.name)
+            },
+        )
     }
 
     override fun moveRule(index: Int, delta: Int) {
@@ -431,7 +441,7 @@ class MainActivity : ComponentActivity(), MainActions {
                 rules = file.rules,
                 locationHint = computeLocationHint(file.rules),
                 network = CurrentNetworkState(
-                    networks = ifaces.map { f -> NetworkItem(classify(f, file.rules, settings), suggestTrustRule(f, names)) },
+                    networks = ifaces.map { f -> NetworkItem(classify(f, file.rules, settings), suggestForNetwork(f, file.rules)) },
                     tunnels = tunnels,
                     rulesError = failed?.let { e -> e.code.name to e.path },
                     locationGranted = granted(Manifest.permission.ACCESS_FINE_LOCATION),

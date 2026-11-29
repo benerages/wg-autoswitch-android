@@ -71,4 +71,44 @@ class SuggestTest {
         assertEquals(listOf(true, true), marked.map { it.carriesTraffic })
         assertEquals(Target.ON, decide(marked, listOf(rule(wifi)), settings).target)
     }
+
+    // ------------------------------------------------------------ access points / bands
+
+    private val apA = Mac.parse("22:6a:1b:5b:f9:64")!!
+    private val home = Rule(
+        "wifi-Mojo", Kind.WIFI, null, ssid = "Mojo", bssids = listOf(apA),
+        security = Security.WPA3, gatewayIp = "10.10.100.1",
+    )
+    private fun net(bssid: String, ssid: String = "Mojo", gw: String = "10.10.100.1", sec: Security = Security.WPA3) =
+        Iface(1, Kind.WIFI, ssid = ssid, bssid = Mac.parse(bssid), security = sec, gatewayIp = gw)
+
+    @Test fun otherBandOfTheSameApBecomesAPrefix() {
+        val s = assertIs<Suggestion.AddAccessPoint>(suggestForNetwork(net("22:6a:1b:5b:f9:62"), listOf(home)))
+        assertEquals("wifi-Mojo", s.rule.name)
+        assertEquals(listOf(Mac.parse("22:6a:1b:5b:f9", allowPrefix = true)), s.rule.bssids)
+        assertTrue(ruleMatches(s.rule, net("22:6a:1b:5b:f9:66")))        // 6 GHz later: no question
+        assertTrue(ruleStrongEnough(s.rule))
+    }
+
+    @Test fun secondAccessPointIsAddedToTheList() {
+        val s = assertIs<Suggestion.AddAccessPoint>(suggestForNetwork(net("7e:11:22:33:44:01"), listOf(home)))
+        assertEquals(listOf(apA, Mac.parse("7e:11:22:33:44:01")), s.rule.bssids)
+    }
+
+    @Test fun differentGatewayOrSecurityIsANewRule() {
+        assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", gw = "192.168.1.1"), listOf(home)))
+        assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", sec = Security.WPA2), listOf(home)))
+        assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", ssid = "Mojo-Gast"), listOf(home)))
+    }
+
+    @Test fun openWifiWithTheSameNameIsNeverAdded() {
+        val s = suggestForNetwork(net("7e:11:22:33:44:01", sec = Security.OPEN), listOf(home))
+        assertIs<Suggestion.NotPossible>(s)
+    }
+
+    @Test fun addBssidKeepsExistingPrefixAndDuplicates() {
+        val pre = Mac.parse("22:6a:1b:5b:f9", allowPrefix = true)!!
+        assertEquals(listOf(pre), addBssid(listOf(pre), Mac.parse("22:6a:1b:5b:f9:70")!!))
+        assertEquals(listOf(apA), addBssid(listOf(apA), apA))
+    }
 }

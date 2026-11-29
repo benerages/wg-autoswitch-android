@@ -75,3 +75,13 @@ apart from the known Android checks above.
 ## Reporting
 
 Security problems: open a GitHub issue without exploit details and ask for a private contact.
+
+## Several access points and frequency bands
+
+Every access point radiates its own BSSID per band (2.4 / 5 / 6 GHz). When the current
+Wi-Fi matches an existing trust rule in everything except the BSSID (same SSID, security
+type, gateway, …), the "Current network" screen offers to add the access point to that rule
+instead of creating a second one. A BSSID that differs from one in the rule only in the last
+octet is another band of the same access point; both are then stored as that access point's
+5-octet prefix (256 addresses of one device). The other required properties still apply, so an
+open Wi-Fi with the same name never matches.

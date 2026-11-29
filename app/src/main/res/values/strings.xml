@@ -202,4 +202,7 @@
     <string name="manual_text">This holds until the next network change. Then automatic switching takes over again.</string>
     <string name="manual_unprotected_title">Off manually – unprotected</string>
     <string name="manual_unprotected_text">This network is not trusted. Traffic flows without the tunnel until the next network change.</string>
+    <string name="access_point_added">Access point added to rule “%1$s”.</string>
+    <string name="hint_new_access_point">Same network as rule “%1$s”, but a new access point or frequency band.</string>
+    <string name="action_add_access_point">Add to “%1$s”</string>
 </resources>

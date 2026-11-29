@@ -200,4 +200,7 @@
     <string name="manual_text">Gilt bis zum nächsten Netzwechsel. Danach entscheidet wieder die Automatik.</string>
     <string name="manual_unprotected_title">Manuell aus – ungeschützt</string>
     <string name="manual_unprotected_text">Dieses Netz ist nicht vertraut. Der Verkehr läuft ohne Tunnel bis zum nächsten Netzwechsel.</string>
+    <string name="access_point_added">Access Point zur Regel «%1$s» hinzugefügt.</string>
+    <string name="hint_new_access_point">Gleiches Netz wie Regel «%1$s», aber ein neuer Access Point oder ein anderes Frequenzband.</string>
+    <string name="action_add_access_point">Zu «%1$s» hinzufügen</string>
 </resources>
