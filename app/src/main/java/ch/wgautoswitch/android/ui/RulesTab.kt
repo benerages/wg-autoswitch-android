@@ -11,6 +11,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,12 +25,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.theme.WgasTheme
+import ch.wgautoswitch.decide.MAX_RULES
 import ch.wgautoswitch.decide.Rule
 import ch.wgautoswitch.decide.ruleStrongEnough
 
 interface RuleActions {
     fun moveRule(index: Int, delta: Int)
     fun deleteRule(index: Int)
+    fun editRule(index: Int)
+    fun newRule()
 }
 
 /**
@@ -58,6 +62,13 @@ fun LazyListScope.rulesTab(
     }
     itemsIndexed(rules, key = { _, r -> "rule-${r.name}" }) { i, r ->
         RuleCard(i, r, isFirst = i == 0, isLast = i == rules.lastIndex, editable = damaged == null, actions = actions)
+    }
+    if (damaged == null && rules.size < MAX_RULES) {
+        item(key = "rules-new") {
+            OutlinedButton(onClick = actions::newRule, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_new_rule))
+            }
+        }
     }
     item(key = "rules-rest") {
         val sc = WgasTheme.state
@@ -115,6 +126,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
             }
             if (editable) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { actions.editRule(index) }) { Text(stringResource(R.string.action_edit)) }
                     TextButton(onClick = { actions.moveRule(index, -1) }, enabled = !isFirst) { Text(stringResource(R.string.action_move_up)) }
                     TextButton(onClick = { actions.moveRule(index, +1) }, enabled = !isLast) { Text(stringResource(R.string.action_move_down)) }
                     TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete)) }

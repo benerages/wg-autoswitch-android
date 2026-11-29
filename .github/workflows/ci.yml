@@ -87,6 +87,28 @@ jobs:
           path: out/
           retention-days: 30
 
+
+  # TEMPORARY: update gradle/verification-metadata.xml for the new QR dependency.
+  verification-metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Write verification metadata
+        run: |
+          ./gradlew --write-verification-metadata sha256 \
+            :decide:test :app:testDebugUnitTest :app:lintRelease :app:lintDebug :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-metadata
+          path: gradle/verification-metadata.xml
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build

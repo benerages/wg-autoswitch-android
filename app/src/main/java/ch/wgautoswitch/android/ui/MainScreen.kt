@@ -47,6 +47,7 @@ data class UiState(
     val stats: TunnelStats? = null,
     val message: Message? = null,
     val editor: EditorState? = null,
+    val ruleEditor: RuleEditorState? = null,
     /** Settings page (appearance, about) behind the gear on the status tab. */
     val settings: Boolean = false,
     val appVersion: String = "",
@@ -62,6 +63,8 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun requestStats()
     fun saveTunnel(oldName: String, newName: String, text: String)
     fun closeEditor()
+    fun saveRule(index: Int?, form: RuleForm)
+    fun closeRuleEditor()
     fun closeSettings()
     fun openSourceCode()
     fun openSupport()
@@ -73,6 +76,13 @@ fun MainScreen(state: UiState, actions: MainActions) {
     if (editor != null) {
         Scaffold { inner ->
             TunnelEditor(editor, actions::saveTunnel, actions::closeEditor, Modifier.padding(inner))
+        }
+        return
+    }
+    val ruleEditor = state.ruleEditor
+    if (ruleEditor != null) {
+        Scaffold { inner ->
+            RuleEditor(ruleEditor, actions::saveRule, actions::closeRuleEditor, Modifier.padding(inner))
         }
         return
     }

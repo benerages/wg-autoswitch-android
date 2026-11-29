@@ -43,6 +43,8 @@ import ch.wgautoswitch.android.ui.MainActions
 import ch.wgautoswitch.android.ui.MainScreen
 import ch.wgautoswitch.android.ui.Message
 import ch.wgautoswitch.android.ui.NetworkItem
+import ch.wgautoswitch.android.ui.RuleEditorState
+import ch.wgautoswitch.android.ui.RuleForm
 import ch.wgautoswitch.android.ui.Tab
 import ch.wgautoswitch.android.ui.UiState
 import ch.wgautoswitch.android.ui.theme.ThemeMode
@@ -54,6 +56,8 @@ import ch.wgautoswitch.decide.Rule
 import ch.wgautoswitch.decide.classify
 import ch.wgautoswitch.decide.isValidTunnelName
 import ch.wgautoswitch.decide.suggestForNetwork
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -99,6 +103,11 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         WgasVpnService.send(this, Command.Start)     // works without the permission too, just without a visible notification
+    }
+
+    /** QR import (zxing, no Google services); the scanner asks for the camera itself, only now. */
+    private val qrScan = registerForActivityResult(ScanContract()) { r ->
+        r.contents?.let { importText(it, null) }
     }
 
     private val openConf = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -260,6 +269,16 @@ class MainActivity : ComponentActivity(), MainActions {
     // ------------------------------------------------------------ tunnels
 
     override fun importFile() = openConf.launch(arrayOf("*/*"))
+
+    override fun importQr() {
+        qrScan.launch(
+            ScanOptions()
+                .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                .setBeepEnabled(false)
+                .setOrientationLocked(false)
+                .setPrompt(getString(R.string.qr_prompt)),
+        )
+    }
 
     override fun importClipboard() {
         val cm = getSystemService(ClipboardManager::class.java)
@@ -433,6 +452,41 @@ class MainActivity : ComponentActivity(), MainActions {
         rules.add(target, rules.removeAt(index))
         saveRules(loaded.file.copy(rules = rules))
     }
+
+    override fun editRule(index: Int) {
+        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
+        val r = loaded.file.rules.getOrNull(index) ?: return
+        update { it.copy(ruleEditor = RuleEditorState(index, RuleForm.of(r), tunnelStore.names().sorted()), message = null) }
+    }
+
+    override fun newRule() {
+        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
+        val taken = loaded.file.rules.map { it.name.lowercase() }.toSet()
+        val name = generateSequence(1) { it + 1 }.map { "rule-$it" }.first { it !in taken }
+        update { it.copy(ruleEditor = RuleEditorState(null, RuleForm(name = name), tunnelStore.names().sorted()), message = null) }
+    }
+
+    override fun saveRule(index: Int?, form: RuleForm) {
+        val editor = ui.value.ruleEditor ?: return
+        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return   // never overwrite a damaged file
+        val rules = loaded.file.rules
+        if (index != null && index !in rules.indices) return
+        val others = rules.filterIndexed { i, _ -> i != index }.map { it.name }
+        when (val r = form.toRule(others, tunnelStore.names())) {
+            is RuleForm.Result.Invalid -> update { it.copy(ruleEditor = editor.copy(form = form, errors = r.errors)) }
+            is RuleForm.Result.Ok -> {
+                val updated = if (index == null) rules + r.rule else rules.mapIndexed { i, old -> if (i == index) r.rule else old }
+                if (saveRules(loaded.file.copy(rules = updated))) {
+                    update { it.copy(ruleEditor = null) }
+                    show(Message.Saved(r.rule.name))
+                } else {
+                    show(Message.SaveFailed)
+                }
+            }
+        }
+    }
+
+    override fun closeRuleEditor() = update { it.copy(ruleEditor = null) }
 
     override fun deleteRule(index: Int) {
         val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return

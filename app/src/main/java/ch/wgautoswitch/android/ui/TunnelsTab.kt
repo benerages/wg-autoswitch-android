@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -48,6 +49,7 @@ import ch.wgautoswitch.decide.Target
 interface TunnelActions {
     fun importFile()
     fun importClipboard()
+    fun importQr()
     /** Manual switch of one tunnel: on = start this tunnel, off = no tunnel. */
     fun switchTunnel(name: String, on: Boolean)
     /** End manual switching. */
@@ -92,6 +94,11 @@ fun LazyListScope.tunnelsTab(
             stats = stats?.takeIf { running && it.tunnel == name },
             actions = actions,
         )
+    }
+    item(key = "tunnels-qr") {
+        Button(onClick = actions::importQr, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.action_import_qr))
+        }
     }
     item(key = "tunnels-actions") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
