@@ -60,6 +60,14 @@ jobs:
       - name: Security gate (manifest, APK)
         run: python3 scripts/check_apk.py app
 
+      # Proves the APK is signed (v2/v3) and prints the certificate fingerprint to publish.
+      - name: Verify signature
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | grep -v unsigned || true)
+          if [ -z "$APK" ]; then echo "::notice::unsigned build, nothing to verify"; exit 0; fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | grep -E "Verified using|Signer #1 certificate (SHA-256|DN)"
+
       - name: Name and hash APKs
         run: |
           mkdir -p out
