@@ -245,4 +245,8 @@
     <string name="action_new_rule">New rule</string>
     <string name="action_import_qr">Scan QR code</string>
     <string name="qr_prompt">Point the camera at the WireGuard QR code</string>
+    <string name="log_today">Today</string>
+    <string name="log_yesterday">Yesterday</string>
+    <string name="bssid_prefix_bands">%1$s · all bands</string>
+    <string name="bssid_prefix">%1$s · prefix</string>
 </resources>

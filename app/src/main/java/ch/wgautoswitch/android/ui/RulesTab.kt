@@ -1,6 +1,8 @@
 package ch.wgautoswitch.android.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +12,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -19,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.MAX_RULES
+import ch.wgautoswitch.decide.Mac
 import ch.wgautoswitch.decide.Rule
 import ch.wgautoswitch.decide.ruleStrongEnough
 
@@ -75,6 +83,7 @@ fun LazyListScope.rulesTab(
         Card(
             shape = MaterialTheme.shapes.medium,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -93,20 +102,54 @@ fun LazyListScope.rulesTab(
 @Composable
 private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, editable: Boolean, actions: RuleActions) {
     var confirmDelete by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
     val sc = WgasTheme.state
     val unknown = stringResource(R.string.value_unknown)
 
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                "${index + 1}. ${r.name} · ${stringResource(r.kind.label())}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${index + 1}. ${r.name} · ${stringResource(r.kind.label())}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                if (editable) {
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(MORE_VERT, contentDescription = stringResource(R.string.action_more, r.name))
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_edit)) },
+                                onClick = { menuOpen = false; actions.editRule(index) },
+                            )
+                            if (!isFirst) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_move_up)) },
+                                    onClick = { menuOpen = false; actions.moveRule(index, -1) },
+                                )
+                            }
+                            if (!isLast) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_move_down)) },
+                                    onClick = { menuOpen = false; actions.moveRule(index, +1) },
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_delete_ellipsis), color = sc.warnOnSurface) },
+                                onClick = { menuOpen = false; confirmDelete = true },
+                            )
+                        }
+                    }
+                }
+            }
             if (r.tunnel == null) {
                 Chip(stringResource(R.string.verdict_trusted), sc.offSurface, sc.offOnSurface)
             } else {
@@ -114,7 +157,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
             }
             r.ssid?.let { Property(stringResource(R.string.label_ssid), it) }
             if (r.bssids.isNotEmpty()) {
-                Property(stringResource(R.string.label_bssid), r.bssids.joinToString("\n") { b -> if (b.isPrefix) "$b:…" else b.toString() })
+                Property(stringResource(R.string.label_bssid), r.bssids.map { bssidText(it) }.joinToString("\n"))
             }
             r.security?.let { Property(stringResource(R.string.label_security), stringResource(it.label())) }
             r.dnsSuffix?.let { Property(stringResource(R.string.label_dns), it) }
@@ -123,14 +166,6 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
             r.tlsPin?.let { Property(stringResource(R.string.label_tls_pin), it.ifEmpty { unknown }) }
             if (!ruleStrongEnough(r)) {
                 Text(stringResource(R.string.rule_too_weak), color = sc.warnOnSurface, style = MaterialTheme.typography.bodyMedium)
-            }
-            if (editable) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = { actions.editRule(index) }) { Text(stringResource(R.string.action_edit)) }
-                    TextButton(onClick = { actions.moveRule(index, -1) }, enabled = !isFirst) { Text(stringResource(R.string.action_move_up)) }
-                    TextButton(onClick = { actions.moveRule(index, +1) }, enabled = !isLast) { Text(stringResource(R.string.action_move_down)) }
-                    TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete)) }
-                }
             }
         }
     }
@@ -151,4 +186,12 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
             },
         )
     }
+}
+
+/** A full BSSID as is; a prefix with its open blocks shown as "xx", so it does not look cut off. */
+@Composable
+private fun bssidText(b: Mac): String {
+    if (!b.isPrefix) return b.toString()
+    val pattern = b.toString() + ":xx".repeat(6 - b.size)
+    return stringResource(if (b.size == 5) R.string.bssid_prefix_bands else R.string.bssid_prefix, pattern)
 }

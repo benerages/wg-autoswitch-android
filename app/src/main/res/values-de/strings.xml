@@ -243,4 +243,8 @@
     <string name="action_new_rule">Neue Regel</string>
     <string name="action_import_qr">QR-Code scannen</string>
     <string name="qr_prompt">Kamera auf den WireGuard-QR-Code richten</string>
+    <string name="log_today">Heute</string>
+    <string name="log_yesterday">Gestern</string>
+    <string name="bssid_prefix_bands">%1$s · alle Bänder</string>
+    <string name="bssid_prefix">%1$s · Präfix</string>
 </resources>

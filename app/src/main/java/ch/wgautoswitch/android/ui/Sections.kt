@@ -1,40 +1,43 @@
 package ch.wgautoswitch.android.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
-import ch.wgautoswitch.android.service.TunnelStats
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,10 +45,12 @@ import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
+import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.Target
 import java.text.DateFormat
+import java.util.Calendar
 import java.util.Date
 
 /** Why Wi-Fi rules cannot work for the background service right now. */
@@ -138,16 +143,15 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Icon(SHIELD_ICON, contentDescription = null, modifier = Modifier.size(36.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stateTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        if (s == null) stringResource(R.string.status_not_running_hint) else stringResource(causeText(s.cause)),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
+            // Shield beside the title only; the reason runs the full width below
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(SHIELD_ICON, contentDescription = null, modifier = Modifier.size(32.dp))
+                Text(stateTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
+            Text(
+                if (s == null) stringResource(R.string.status_not_running_hint) else stringResource(causeText(s.cause)),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             if (s?.strict == true) Text(stringResource(R.string.status_strict), style = MaterialTheme.typography.bodyMedium)
             s?.lastError?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodyMedium) }
             s?.pausedForMs?.let {
@@ -196,6 +200,7 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {
@@ -268,68 +273,87 @@ fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Un
     }
 }
 
-/** Ring log, newest first (A10). */
+/** Ring log, newest first (A10), grouped by day; a dot in the state colour marks each entry. */
 fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
     item(key = "log-title") { SectionTitle(stringResource(R.string.log_title)) }
     if (entries.isEmpty()) {
         item(key = "log-empty") { Hint(stringResource(R.string.log_empty), warn = false) }
     }
-    items(entries.asReversed()) { e ->
-        val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(e.atMillis))
-        val text = when (e) {
-            is EventLog.Entry.State -> {
-                val state = when (e.target) {
-                    Target.OFF -> stringResource(R.string.status_title_off)
-                    Target.BLOCK -> stringResource(R.string.status_title_block)
-                    Target.ON -> stringResource(R.string.status_title_on, e.tunnel.orEmpty())
-                }
-                "$state · ${stringResource(causeText(e.cause))}"
-            }
-            is EventLog.Entry.Error -> listOfNotNull(stringResource(e.code.label()), e.detail).joinToString(" – ")
+    var lastDay: Long? = null
+    entries.asReversed().forEachIndexed { i, e ->
+        val day = dayStart(e.atMillis)
+        if (day != lastDay) {
+            lastDay = day
+            item(key = "log-day-$day") { LogDay(day) }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(time, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            Text(
-                text,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (e is EventLog.Entry.Error) WgasTheme.state.warnOnSurface else MaterialTheme.colorScheme.onSurface,
-            )
-        }
+        item(key = "log-$i-${e.atMillis}") { LogRow(e) }
     }
 }
 
-/**
- * Shown while the user switched manually: it lasts until the next network change, and one
- * tap returns to automatic now. Turned off on a network the automation would protect, it
- * says plainly that traffic flows unprotected.
- */
 @Composable
-internal fun ManualBanner(s: Engine.Snapshot, onAuto: () -> Unit) {
-    val sc = WgasTheme.state
-    val unprotected = s.current == Target.OFF && s.decision?.target?.let { it != Target.OFF } == true
-    val bg = if (unprotected) sc.warnSurface else MaterialTheme.colorScheme.primaryContainer
-    val fg = if (unprotected) sc.warnOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
-    Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = bg, contentColor = fg),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(if (unprotected) R.string.manual_unprotected_title else R.string.manual_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                stringResource(if (unprotected) R.string.manual_unprotected_text else R.string.manual_text),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Button(
-                onClick = onAuto,
-                colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
-            ) { Text(stringResource(R.string.action_back_to_auto)) }
-        }
+private fun LogDay(dayStart: Long) {
+    val text = when {
+        DateUtils.isToday(dayStart) -> stringResource(R.string.log_today)
+        DateUtils.isToday(dayStart + DateUtils.DAY_IN_MILLIS) -> stringResource(R.string.log_yesterday)
+        else -> DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(dayStart))
     }
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+    )
+}
+
+@Composable
+private fun LogRow(e: EventLog.Entry) {
+    val sc = WgasTheme.state
+    val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.atMillis))
+    val (dot, text) = when (e) {
+        is EventLog.Entry.State -> {
+            val state = when (e.target) {
+                Target.OFF -> stringResource(R.string.status_title_off)
+                Target.BLOCK -> stringResource(R.string.status_title_block)
+                Target.ON -> stringResource(R.string.status_title_on, e.tunnel.orEmpty())
+            }
+            val colour = when (e.target) {
+                Target.OFF -> sc.offDot
+                Target.BLOCK -> sc.block
+                Target.ON -> sc.on
+            }
+            colour to "$state · ${stringResource(causeText(e.cause))}"
+        }
+        is EventLog.Entry.Error -> sc.block to listOfNotNull(stringResource(e.code.label()), e.detail).joinToString(" – ")
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            time,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.widthIn(min = 44.dp),
+        )
+        Box(Modifier.padding(top = 6.dp).size(9.dp).background(dot, CircleShape))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (e is EventLog.Entry.Error) sc.warnOnSurface else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+/** Local midnight of the day containing [millis]. */
+private fun dayStart(millis: Long): Long = Calendar.getInstance().run {
+    timeInMillis = millis
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+    timeInMillis
 }
 
 @Composable

@@ -2,10 +2,12 @@ package ch.wgautoswitch.android.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -102,14 +104,18 @@ fun MainScreen(state: UiState, actions: MainActions) {
 
     Scaffold(
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                for ((tab, label, icon) in TABS) {
-                    NavigationBarItem(
-                        selected = state.tab == tab,
-                        onClick = { actions.selectTab(tab) },
-                        icon = { Icon(icon, contentDescription = null) },
-                        label = { Text(stringResource(label)) },
-                    )
+            // Hairline above the bar: in the dark look the bar would otherwise merge with the content
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    for ((tab, label, icon) in TABS) {
+                        NavigationBarItem(
+                            selected = state.tab == tab,
+                            onClick = { actions.selectTab(tab) },
+                            icon = { Icon(icon, contentDescription = null) },
+                            label = { Text(stringResource(label)) },
+                        )
+                    }
                 }
             }
         },
