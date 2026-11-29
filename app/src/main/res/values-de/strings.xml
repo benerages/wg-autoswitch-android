@@ -217,4 +217,6 @@
     <string name="action_source_code">Quellcode auf GitHub</string>
     <string name="action_details">Details</string>
     <string name="action_less">Weniger</string>
+    <string name="about_support">Gefällt dir die App? Ein Kaffee hilft, sie weiter zu pflegen.</string>
+    <string name="action_buy_me_a_coffee">Spendier mir einen Kaffee</string>
 </resources>

@@ -1,5 +1,11 @@
 package ch.wgautoswitch.android.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +60,24 @@ fun LazyListScope.settingsScreen(themeMode: ThemeMode, version: String, actions:
                 )
                 OutlinedButton(onClick = actions::openSourceCode) { Text(stringResource(R.string.action_source_code)) }
             }
+        }
+    }
+    item(key = "support") {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+            Text(
+                stringResource(R.string.about_support),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // Official Buy Me a Coffee button (545 × 153 px), opens the page in the browser
+            Image(
+                painter = painterResource(R.drawable.bmc_button),
+                contentDescription = stringResource(R.string.action_buy_me_a_coffee),
+                modifier = Modifier
+                    .height(48.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClick = actions::openSupport),
+            )
         }
     }
 }

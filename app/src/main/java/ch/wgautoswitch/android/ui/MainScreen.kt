@@ -64,6 +64,7 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun closeEditor()
     fun closeSettings()
     fun openSourceCode()
+    fun openSupport()
 }
 
 @Composable

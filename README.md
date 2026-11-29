@@ -107,6 +107,8 @@ sha256sum -c SHA256SUMS.txt     # file hashes, published with every release
 
 - [benerages](https://github.com/benerages)
 
+Like the app? [Buy me a coffee](https://buymeacoffee.com/benerages).
+
 ## License
 
 MIT (see `LICENSE.txt`). Bundled: WireGuard tunnel library (Apache 2.0).

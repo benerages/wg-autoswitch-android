@@ -340,9 +340,13 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun closeSettings() = update { it.copy(settings = false) }
 
     /** Opens the repository in the browser; the app itself makes no network connection. */
-    override fun openSourceCode() {
+    override fun openSourceCode() = openInBrowser(SOURCE_URL)
+    override fun openSupport() = openInBrowser(SUPPORT_URL)
+
+    /** Hands a fixed https link to the browser; the app itself makes no network connection. */
+    private fun openInBrowser(url: String) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, SOURCE_URL.toUri()))
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
         } catch (_: ActivityNotFoundException) {
             // no browser installed: nothing to do
         }
@@ -508,6 +512,7 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private companion object {
         const val SOURCE_URL = "https://github.com/benerages/wg-autoswitch-android"
+        const val SUPPORT_URL = "https://buymeacoffee.com/benerages"
         /** Same scrims as androidx' defaults; only visible with 3-button navigation. */
         val LIGHT_NAV_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_NAV_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
