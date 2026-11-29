@@ -40,22 +40,38 @@ jobs:
       - name: Lint
         run: ./gradlew :app:lintRelease
 
+      # APK (GitHub, sideload) is signed with the app signing key. The App Bundle for Google
+      # Play is signed with the separate upload key when its secrets exist, else also with
+      # the app signing key.
       - name: Build release APK and App Bundle (R8)
         env:
           WGAS_KEYSTORE_B64: ${{ secrets.WGAS_KEYSTORE_B64 }}
           WGAS_KEYSTORE_PASSWORD: ${{ secrets.WGAS_KEYSTORE_PASSWORD }}
           WGAS_KEY_ALIAS: ${{ secrets.WGAS_KEY_ALIAS }}
           WGAS_KEY_PASSWORD: ${{ secrets.WGAS_KEY_PASSWORD }}
+          UPLOAD_B64: ${{ secrets.WGAS_UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.WGAS_UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_ALIAS: ${{ secrets.WGAS_UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.WGAS_UPLOAD_KEY_PASSWORD }}
         run: |
-          SIGN=""
-          if [ -n "$WGAS_KEYSTORE_B64" ]; then
-            echo "$WGAS_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            SIGN="-Pwgas.signing.store=$RUNNER_TEMP/release.jks"
-          else
-            echo "::notice::No signing secrets – release APK stays unsigned"
+          BUILD="-Pwgas.build=${{ github.run_number }}"
+          if [ -z "$WGAS_KEYSTORE_B64" ]; then
+            echo "::notice::No signing secrets – release APK and bundle stay unsigned"
+            ./gradlew :app:assembleRelease :app:bundleRelease $BUILD
+            exit 0
           fi
-          ./gradlew :app:assembleRelease :app:bundleRelease -Pwgas.build=${{ github.run_number }} $SIGN
-          rm -f "$RUNNER_TEMP/release.jks"
+          echo "$WGAS_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          if [ -n "$UPLOAD_B64" ]; then
+            ./gradlew :app:assembleRelease $BUILD -Pwgas.signing.store="$RUNNER_TEMP/release.jks"
+            echo "$UPLOAD_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            WGAS_KEYSTORE_PASSWORD="$UPLOAD_STORE_PASSWORD" WGAS_KEY_ALIAS="$UPLOAD_ALIAS" WGAS_KEY_PASSWORD="$UPLOAD_KEY_PASSWORD" \
+              ./gradlew :app:bundleRelease $BUILD -Pwgas.signing.store="$RUNNER_TEMP/upload.jks"
+            echo "App Bundle signed with the upload key"
+          else
+            ./gradlew :app:assembleRelease :app:bundleRelease $BUILD -Pwgas.signing.store="$RUNNER_TEMP/release.jks"
+            echo "::notice::No upload key secrets – App Bundle signed with the app signing key"
+          fi
+          rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/upload.jks"
 
       - name: Security gate (manifest, APK)
         run: python3 scripts/check_apk.py app
@@ -69,6 +85,7 @@ jobs:
           "$BT/apksigner" verify --verbose --print-certs "$APK" | grep -E "Verified using v[23] |certificate (SHA-256 digest|DN)"
           # The App Bundle for Google Play is signed with the same key (upload key)
           AAB=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify -verbose -certs "$AAB" | grep -m1 -E "X.509, " || true
           jarsigner -verify "$AAB" | grep -q "jar verified" && echo "App Bundle signature verified"
 
       - name: Name and hash APK and App Bundle
