@@ -1,6 +1,7 @@
 package ch.wgautoswitch.android
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -16,6 +17,7 @@ import android.os.Looper
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.net.toUri
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -111,7 +113,7 @@ class MainActivity : ComponentActivity(), MainActions {
         super.onCreate(savedInstanceState)
         rulesStore = RulesStore(this)
         tunnelStore = TunnelStore(this)
-        update { it.copy(themeMode = themePreference.mode) }
+        update { it.copy(themeMode = themePreference.mode, appVersion = appVersion()) }
         watcher = NetworkWatcher(this, main) { list ->
             ifaces = list
             refresh()
@@ -334,6 +336,24 @@ class MainActivity : ComponentActivity(), MainActions {
 
     override fun closeEditor() = update { it.copy(editor = null) }
 
+    override fun openSettings() = update { it.copy(settings = true, message = null) }
+    override fun closeSettings() = update { it.copy(settings = false) }
+
+    /** Opens the repository in the browser; the app itself makes no network connection. */
+    override fun openSourceCode() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, SOURCE_URL.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // no browser installed: nothing to do
+        }
+    }
+
+    private fun appVersion(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+    } catch (_: PackageManager.NameNotFoundException) {
+        ""
+    }
+
     /** Same checks as an import; a new name renames the tunnel and every reference to it. */
     override fun saveTunnel(oldName: String, newName: String, text: String) {
         val editor = ui.value.editor ?: return
@@ -487,6 +507,7 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     private companion object {
+        const val SOURCE_URL = "https://github.com/benerages/wg-autoswitch-android"
         /** Same scrims as androidx' defaults; only visible with 3-button navigation. */
         val LIGHT_NAV_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_NAV_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)

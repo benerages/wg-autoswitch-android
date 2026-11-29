@@ -1,6 +1,24 @@
 package ch.wgautoswitch.android.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import android.text.format.DateUtils
+import android.text.format.Formatter
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
+import ch.wgautoswitch.android.service.TunnelStats
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,40 +59,43 @@ interface StatusActions {
     fun pause(minutes: Int)
     fun resume()
     fun manual(on: Boolean)
+    fun openSettings()
     /** End manual switching. */
     fun auto()
     fun portalLogin()
 }
 
-/** Status block in the fixed state colours (design "A · Clear") plus the actions that fit. */
-fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, locationHint: LocationHint?, actions: StatusActions) {
-    item(key = "status") {
-        val sc = WgasTheme.state
-        val res = LocalResources.current
-        val (bg, fg) = when (s?.current) {
-            null, Target.OFF -> sc.offSurface to sc.offOnSurface
-            Target.BLOCK -> sc.block to sc.onBlock
-            Target.ON -> sc.on to sc.onOn
-        }
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = bg, contentColor = fg),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stateTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    if (s == null) stringResource(R.string.status_not_running_hint) else stringResource(causeText(s.cause)),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                if (s?.strict == true) Text(stringResource(R.string.status_strict), style = MaterialTheme.typography.bodyMedium)
-                s?.lastError?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodyMedium) }
-                s?.pausedForMs?.let {
-                    val min = ((it + 59_999) / 60_000).toInt()
-                    Text(res.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
-                }
+/**
+ * Status tab (design "1 · status card"): one coloured card with state, reason, the
+ * counters of a running tunnel and exactly one main action; rarely used actions (pause,
+ * stop protection) sit below in a quiet list. [stats] is only fetched while visible.
+ */
+fun LazyListScope.statusSection(
+    s: Engine.Snapshot?,
+    hasTunnel: Boolean,
+    locationHint: LocationHint?,
+    stats: TunnelStats?,
+    actions: StatusActions,
+) {
+    item(key = "status-header") {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(R.string.tab_status),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f).padding(start = 4.dp),
+            )
+            IconButton(onClick = actions::openSettings) {
+                Icon(SETTINGS_ICON, contentDescription = stringResource(R.string.settings_title))
             }
         }
+    }
+    item(key = "status") { StatusCard(s, stats, actions) }
+    if (s == null && !hasTunnel) {
+        item(key = "status-no-tunnel") { Hint(stringResource(R.string.hint_no_tunnel), warn = true) }
+    }
+    if (s?.manual != null) {
+        item(key = "status-manual") { ManualBanner(s, actions::auto) }
     }
     if (locationHint != null) {
         item(key = "status-location") {
@@ -87,57 +108,143 @@ fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, locatio
             }
         }
     }
-    if (s?.manual != null) {
-        item(key = "status-manual") { ManualBanner(s, actions::auto) }
+    if (s != null) {
+        item(key = "status-more") { MoreActions(s, actions) }
     }
-    item(key = "status-actions") {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            when {
-                s == null -> {
-                    Button(onClick = actions::start, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.action_start))
-                    }
-                    if (!hasTunnel) Hint(stringResource(R.string.hint_no_tunnel), warn = true)
-                }
-                else -> {
-                    if (s.captive && !s.portalLoginActive && !s.strict) {
-                        Button(onClick = actions::portalLogin, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.action_portal_login))
-                        }
-                    }
-                    if (!s.strict) {
-                        if (s.pausedForMs != null) {
-                            Button(onClick = actions::resume, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.action_resume))
-                            }
-                        } else {
-                            Text(stringResource(R.string.pause_label), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                for ((m, label) in listOf(15 to R.string.pause_15min, 60 to R.string.pause_1h, 480 to R.string.pause_8h)) {
-                                    OutlinedButton(onClick = { actions.pause(m) }, modifier = Modifier.weight(1f)) {
-                                        Text(stringResource(label))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        if (s.current == Target.OFF) {
-                            OutlinedButton(onClick = { actions.manual(true) }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.action_manual_on))
-                            }
-                        } else if (!s.strict) {
-                            OutlinedButton(onClick = { actions.manual(false) }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.action_manual_off))
-                            }
-                        }
-                        TextButton(onClick = actions::stop, modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.action_stop))
-                        }
-                    }
+}
+
+@Composable
+private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: StatusActions) {
+    val sc = WgasTheme.state
+    val res = LocalResources.current
+    val ctx = LocalContext.current
+    val (bg, fg) = when (s?.current) {
+        null, Target.OFF -> sc.offSurface to sc.offOnSurface
+        Target.BLOCK -> sc.block to sc.onBlock
+        Target.ON -> sc.on to sc.onOn
+    }
+    // Exactly one main action, the one that fits the state
+    val main: Pair<Int, () -> Unit>? = when {
+        s == null -> R.string.action_start to actions::start
+        s.pausedForMs != null && !s.strict -> R.string.action_resume to actions::resume
+        s.captive && !s.portalLoginActive && !s.strict -> R.string.action_portal_login to actions::portalLogin
+        s.current == Target.OFF -> R.string.action_switch_on_anyway to { actions.manual(true) }
+        s.current == Target.ON && !s.strict -> R.string.action_switch_off_tunnel to { actions.manual(false) }
+        else -> null
+    }
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = bg, contentColor = fg),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Icon(SHIELD_ICON, contentDescription = null, modifier = Modifier.size(36.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stateTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (s == null) stringResource(R.string.status_not_running_hint) else stringResource(causeText(s.cause)),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
             }
+            if (s?.strict == true) Text(stringResource(R.string.status_strict), style = MaterialTheme.typography.bodyMedium)
+            s?.lastError?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodyMedium) }
+            s?.pausedForMs?.let {
+                val min = ((it + 59_999) / 60_000).toInt()
+                Text(res.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
+            }
+            val running = stats?.takeIf { s?.current == Target.ON && it.tunnel == s.tunnel }
+            if (running != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    CardStat(stringResource(R.string.stats_received), Formatter.formatShortFileSize(ctx, running.rxBytes), Modifier.weight(1f))
+                    CardStat(stringResource(R.string.stats_sent), Formatter.formatShortFileSize(ctx, running.txBytes), Modifier.weight(1f))
+                    CardStat(
+                        stringResource(R.string.stats_handshake),
+                        running.lastHandshakeMillis?.let {
+                            DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
+                        } ?: stringResource(R.string.stats_handshake_never),
+                        Modifier.weight(1f),
+                    )
+                }
+            }
+            if (main != null) {
+                Button(
+                    onClick = main.second,
+                    colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) { Text(stringResource(main.first), fontWeight = FontWeight.Bold) }
+            }
         }
+    }
+}
+
+@Composable
+private fun CardStat(label: String, value: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.bodySmall)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Quiet list below the card: pause (folds open) and stopping protection (asks first). */
+@Composable
+private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
+    var pauseOpen by rememberSaveable { mutableStateOf(false) }
+    var confirmStop by remember { mutableStateOf(false) }
+    val sc = WgasTheme.state
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            if (!s.strict && s.pausedForMs == null) {
+                TextButton(
+                    onClick = { pauseOpen = !pauseOpen },
+                    shape = RectangleShape,
+                    contentPadding = PaddingValues(horizontal = 18.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) {
+                    Text(stringResource(R.string.pause_label), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    Text(if (pauseOpen) "–" else "›", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (pauseOpen) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
+                    ) {
+                        for ((m, label) in listOf(15 to R.string.pause_15min, 60 to R.string.pause_1h, 480 to R.string.pause_8h)) {
+                            OutlinedButton(onClick = { pauseOpen = false; actions.pause(m) }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(label))
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            TextButton(
+                onClick = { confirmStop = true },
+                shape = RectangleShape,
+                contentPadding = PaddingValues(horizontal = 18.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) {
+                Text(stringResource(R.string.action_stop_ellipsis), color = sc.warnOnSurface, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+    if (confirmStop) {
+        AlertDialog(
+            onDismissRequest = { confirmStop = false },
+            title = { Text(stringResource(R.string.confirm_stop_title)) },
+            text = { Text(stringResource(R.string.confirm_stop_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmStop = false; actions.stop() }) { Text(stringResource(R.string.action_stop)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
     }
 }
 

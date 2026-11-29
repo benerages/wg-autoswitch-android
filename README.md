@@ -102,6 +102,10 @@ sha256sum -c SHA256SUMS.txt     # file hashes, published with every release
 - [x] Milestone 3: `WgasVpnService` (BLOCK/ON from one instance), state machine, notification, Quick Settings tile, ring log
 - [x] Milestone 2: rules store (`rules.json`), encrypted tunnel store (Keystore AES-GCM), tunnel import checks, "Current network" screen
 
+## Contributors
+
+- [benerages](https://github.com/benerages)
+
 ## License
 
 MIT (see `LICENSE.txt`). Bundled: WireGuard tunnel library (Apache 2.0).

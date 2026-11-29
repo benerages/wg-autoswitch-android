@@ -2,6 +2,12 @@ package ch.wgautoswitch.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -134,6 +140,8 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
     val sc = WgasTheme.state
     val unknown = stringResource(R.string.value_unknown)
     val hidden = stringResource(R.string.value_hidden)
+    // Details folded by default: the verdict and the matching rule say what matters
+    var open by rememberSaveable(f.handle) { mutableStateOf(false) }
 
     Card(
         shape = MaterialTheme.shapes.medium,
@@ -141,11 +149,17 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                listOfNotNull(stringResource(f.kind.label()), f.ssid).joinToString(" · "),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    listOfNotNull(stringResource(f.kind.label()), f.ssid).joinToString(" · "),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { open = !open }) {
+                    Text(stringResource(if (open) R.string.action_less else R.string.action_details))
+                }
+            }
 
             // Verdict in the fixed state colours (never dynamic colours)
             val want = v.wantTunnel
@@ -157,26 +171,28 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
                 else -> Triple(stringResource(R.string.verdict_untrusted_no_tunnel), sc.block, sc.onBlock)
             }
             Chip(text, bg, fg)
-
-            if (f.kind == Kind.WIFI) {
-                Property(stringResource(R.string.label_ssid), f.ssid ?: hidden)
-                Property(stringResource(R.string.label_bssid), f.bssid?.toString() ?: hidden)
-                Property(stringResource(R.string.label_security), f.security?.let { stringResource(it.label()) } ?: unknown)
-            }
-            Property(stringResource(R.string.label_gateway), f.gatewayIp ?: unknown)
-            Property(stringResource(R.string.label_dns), f.dnsDomains.joinToString(", ").ifEmpty { unknown })
-            Property(stringResource(R.string.label_dhcp), f.dhcpServer ?: unknown)
-            Property(
-                stringResource(R.string.label_internet),
-                stringResource(
-                    when {
-                        f.captive && !f.validated -> R.string.internet_captive
-                        f.validated -> R.string.internet_validated
-                        else -> R.string.internet_not_validated
-                    },
-                ),
-            )
             Property(stringResource(R.string.label_rule), v.rule ?: stringResource(R.string.value_no_rule))
+
+            if (open) {
+                if (f.kind == Kind.WIFI) {
+                    Property(stringResource(R.string.label_ssid), f.ssid ?: hidden)
+                    Property(stringResource(R.string.label_bssid), f.bssid?.toString() ?: hidden)
+                    Property(stringResource(R.string.label_security), f.security?.let { stringResource(it.label()) } ?: unknown)
+                }
+                Property(stringResource(R.string.label_gateway), f.gatewayIp ?: unknown)
+                Property(stringResource(R.string.label_dns), f.dnsDomains.joinToString(", ").ifEmpty { unknown })
+                Property(stringResource(R.string.label_dhcp), f.dhcpServer ?: unknown)
+                Property(
+                    stringResource(R.string.label_internet),
+                    stringResource(
+                        when {
+                            f.captive && !f.validated -> R.string.internet_captive
+                            f.validated -> R.string.internet_validated
+                            else -> R.string.internet_not_validated
+                        },
+                    ),
+                )
+            }
             if (f.metered && f.kind == Kind.WIFI) {
                 Text(stringResource(R.string.metered_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

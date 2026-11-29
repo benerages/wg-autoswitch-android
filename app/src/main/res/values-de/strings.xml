@@ -67,8 +67,6 @@
     </plurals>
     <string name="action_start">Schutz starten</string>
     <string name="action_stop">Schutz beenden</string>
-    <string name="action_manual_on">Jetzt einschalten</string>
-    <string name="action_manual_off">Jetzt ausschalten</string>
     <string name="action_resume">Fortsetzen</string>
     <string name="action_pause_1h">Pause 1 h</string>
     <string name="action_portal_login">Portal-Anmeldung erlauben (5 min)</string>
@@ -203,4 +201,20 @@
     <string name="access_point_added">Access Point zur Regel «%1$s» hinzugefügt.</string>
     <string name="hint_new_access_point">Gleiches Netz wie Regel «%1$s», aber ein neuer Access Point oder ein anderes Frequenzband.</string>
     <string name="action_add_access_point">Zu «%1$s» hinzufügen</string>
+    <string name="action_switch_on_anyway">Tunnel trotzdem einschalten</string>
+    <string name="action_switch_off_tunnel">Tunnel ausschalten</string>
+    <string name="action_stop_ellipsis">Schutz ganz beenden …</string>
+    <string name="confirm_stop_title">Schutz beenden?</string>
+    <string name="confirm_stop_text">Die App beobachtet keine Netze mehr und schaltet den Tunnel nicht mehr, bis du den Schutz wieder startest.</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="action_back">Zurück</string>
+    <string name="about_title">Über</string>
+    <string name="about_version">Version</string>
+    <string name="about_license">Lizenz</string>
+    <string name="about_license_value">MIT, Open Source</string>
+    <string name="about_contributors">Mitwirkende</string>
+    <string name="about_no_network">Keine Telemetrie, keine Cloud: Die App selbst baut keine Netzverbindung auf.</string>
+    <string name="action_source_code">Quellcode auf GitHub</string>
+    <string name="action_details">Details</string>
+    <string name="action_less">Weniger</string>
 </resources>

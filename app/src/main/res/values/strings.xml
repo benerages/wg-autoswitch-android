@@ -69,8 +69,6 @@
     </plurals>
     <string name="action_start">Start protection</string>
     <string name="action_stop">Stop protection</string>
-    <string name="action_manual_on">Switch on now</string>
-    <string name="action_manual_off">Switch off now</string>
     <string name="action_resume">Resume</string>
     <string name="action_pause_1h">Pause 1 h</string>
     <string name="action_portal_login">Allow portal sign-in (5 min)</string>
@@ -205,4 +203,20 @@
     <string name="access_point_added">Access point added to rule “%1$s”.</string>
     <string name="hint_new_access_point">Same network as rule “%1$s”, but a new access point or frequency band.</string>
     <string name="action_add_access_point">Add to “%1$s”</string>
+    <string name="action_switch_on_anyway">Switch tunnel on anyway</string>
+    <string name="action_switch_off_tunnel">Switch tunnel off</string>
+    <string name="action_stop_ellipsis">Stop protection completely …</string>
+    <string name="confirm_stop_title">Stop protection?</string>
+    <string name="confirm_stop_text">The app stops watching networks and switching the tunnel until you start protection again.</string>
+    <string name="settings_title">Settings</string>
+    <string name="action_back">Back</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_license">Licence</string>
+    <string name="about_license_value">MIT, open source</string>
+    <string name="about_contributors">Contributors</string>
+    <string name="about_no_network">No telemetry, no cloud: the app itself makes no network connection.</string>
+    <string name="action_source_code">Source code on GitHub</string>
+    <string name="action_details">Details</string>
+    <string name="action_less">Less</string>
 </resources>
