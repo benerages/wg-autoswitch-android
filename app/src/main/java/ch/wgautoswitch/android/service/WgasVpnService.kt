@@ -99,6 +99,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 is Command.Pause -> e?.pause(c.durationMs)
                 Command.Resume -> e?.resume()
                 is Command.Manual -> e?.manual(if (c.on) Target.ON else Target.OFF, c.tunnel)
+                Command.Auto -> e?.auto()
                 Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
                 Command.Reload -> e?.reload()
             }

@@ -159,12 +159,10 @@
 
     <!-- Tunnel list -->
     <string name="tunnels_empty">No tunnel yet. Import a WireGuard configuration, e.g. a peer export from OPNsense.</string>
-    <string name="tunnel_active">Running</string>
     <string name="stats_received">Received</string>
     <string name="stats_sent">Sent</string>
     <string name="stats_handshake">Last handshake</string>
     <string name="stats_handshake_never">none yet</string>
-    <string name="action_start_tunnel">Start this tunnel</string>
     <string name="confirm_delete_tunnel_title">Delete tunnel %1$s?</string>
     <string name="confirm_delete_tunnel_text">The configuration including the private key is removed from this phone. Rules that use this tunnel then block instead.</string>
     <string name="saved_tunnel">Tunnel %1$s saved.</string>
@@ -192,4 +190,16 @@
     <string name="action_move_down">Down</string>
     <string name="confirm_delete_rule_title">Delete rule %1$s?</string>
     <string name="confirm_delete_rule_text">Networks matched by this rule are then treated like any other network.</string>
+    <string name="tunnel_running_manual">Running · started by you</string>
+    <string name="tunnel_running_auto">Running · switched automatically</string>
+    <string name="tunnel_starting">Starting …</string>
+    <string name="tunnel_off">Off</string>
+    <string name="tunnel_switch_desc">Tunnel %1$s on or off</string>
+    <string name="action_more">More actions for %1$s</string>
+    <string name="action_delete_ellipsis">Delete …</string>
+    <string name="action_back_to_auto">Back to automatic</string>
+    <string name="manual_title">Switched manually</string>
+    <string name="manual_text">This holds until the next network change. Then automatic switching takes over again.</string>
+    <string name="manual_unprotected_title">Off manually – unprotected</string>
+    <string name="manual_unprotected_text">This network is not trusted. Traffic flows without the tunnel until the next network change.</string>
 </resources>

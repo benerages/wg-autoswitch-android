@@ -157,12 +157,10 @@
 
     <!-- Tunnelliste -->
     <string name="tunnels_empty">Noch kein Tunnel. Importiere eine WireGuard-Konfiguration, z. B. einen Peer-Export aus OPNsense.</string>
-    <string name="tunnel_active">Läuft</string>
     <string name="stats_received">Empfangen</string>
     <string name="stats_sent">Gesendet</string>
     <string name="stats_handshake">Letzter Handshake</string>
     <string name="stats_handshake_never">noch keiner</string>
-    <string name="action_start_tunnel">Diesen Tunnel starten</string>
     <string name="confirm_delete_tunnel_title">Tunnel %1$s löschen?</string>
     <string name="confirm_delete_tunnel_text">Die Konfiguration samt privatem Schlüssel wird von diesem Telefon entfernt. Regeln, die diesen Tunnel nutzen, sperren dann stattdessen.</string>
     <string name="saved_tunnel">Tunnel %1$s gespeichert.</string>
@@ -190,4 +188,16 @@
     <string name="action_move_down">Runter</string>
     <string name="confirm_delete_rule_title">Regel %1$s löschen?</string>
     <string name="confirm_delete_rule_text">Netze, auf die diese Regel passt, werden danach wie jedes andere Netz behandelt.</string>
+    <string name="tunnel_running_manual">Läuft · von dir gestartet</string>
+    <string name="tunnel_running_auto">Läuft · von der Automatik</string>
+    <string name="tunnel_starting">Wird gestartet …</string>
+    <string name="tunnel_off">Aus</string>
+    <string name="tunnel_switch_desc">Tunnel %1$s ein oder aus</string>
+    <string name="action_more">Weitere Aktionen für %1$s</string>
+    <string name="action_delete_ellipsis">Löschen …</string>
+    <string name="action_back_to_auto">Zurück zur Automatik</string>
+    <string name="manual_title">Manuell geschaltet</string>
+    <string name="manual_text">Gilt bis zum nächsten Netzwechsel. Danach entscheidet wieder die Automatik.</string>
+    <string name="manual_unprotected_title">Manuell aus – ungeschützt</string>
+    <string name="manual_unprotected_text">Dieses Netz ist nicht vertraut. Der Verkehr läuft ohne Tunnel bis zum nächsten Netzwechsel.</string>
 </resources>

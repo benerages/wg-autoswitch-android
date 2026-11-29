@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +41,8 @@ interface StatusActions {
     fun pause(minutes: Int)
     fun resume()
     fun manual(on: Boolean)
+    /** End manual switching. */
+    fun auto()
     fun portalLogin()
 }
 
@@ -83,6 +86,9 @@ fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, locatio
                 OutlinedButton(onClick = { actions.fixLocation(locationHint) }) { Text(stringResource(button)) }
             }
         }
+    }
+    if (s?.manual != null) {
+        item(key = "status-manual") { ManualBanner(s, actions::auto) }
     }
     item(key = "status-actions") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -181,6 +187,40 @@ fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
                 style = MaterialTheme.typography.bodySmall,
                 color = if (e is EventLog.Entry.Error) WgasTheme.state.warnOnSurface else MaterialTheme.colorScheme.onSurface,
             )
+        }
+    }
+}
+
+/**
+ * Shown while the user switched manually: it lasts until the next network change, and one
+ * tap returns to automatic now. Turned off on a network the automation would protect, it
+ * says plainly that traffic flows unprotected.
+ */
+@Composable
+internal fun ManualBanner(s: Engine.Snapshot, onAuto: () -> Unit) {
+    val sc = WgasTheme.state
+    val unprotected = s.current == Target.OFF && s.decision?.target?.let { it != Target.OFF } == true
+    val bg = if (unprotected) sc.warnSurface else MaterialTheme.colorScheme.primaryContainer
+    val fg = if (unprotected) sc.warnOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = bg, contentColor = fg),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(if (unprotected) R.string.manual_unprotected_title else R.string.manual_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                stringResource(if (unprotected) R.string.manual_unprotected_text else R.string.manual_text),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Button(
+                onClick = onAuto,
+                colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
+            ) { Text(stringResource(R.string.action_back_to_auto)) }
         }
     }
 }

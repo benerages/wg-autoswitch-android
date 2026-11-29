@@ -187,7 +187,10 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun manual(on: Boolean) = WgasVpnService.send(this, Command.Manual(on))
     override fun portalLogin() = WgasVpnService.send(this, Command.PortalLogin)
 
-    override fun startTunnel(name: String) = WgasVpnService.send(this, Command.Manual(on = true, tunnel = name))
+    override fun auto() = WgasVpnService.send(this, Command.Auto)
+
+    override fun switchTunnel(name: String, on: Boolean) =
+        WgasVpnService.send(this, if (on) Command.Manual(on = true, tunnel = name) else Command.Manual(on = false))
 
     override fun requestStats() {
         WgasVpnService.instance?.statistics { s -> update { it.copy(stats = s) } }

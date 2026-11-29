@@ -48,6 +48,8 @@ sealed interface Command {
     data object Resume : Command
     /** [tunnel]: start this tunnel instead of the default (only with on = true). */
     data class Manual(val on: Boolean, val tunnel: String? = null) : Command
+    /** End manual switching: automatic decisions apply again at once. */
+    data object Auto : Command
     data object PortalLogin : Command
     /** Rules or tunnels changed. */
     data object Reload : Command

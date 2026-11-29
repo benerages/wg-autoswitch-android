@@ -157,6 +157,17 @@ class Engine(
         apply(desired())
     }
 
+    /**
+     * Ends manual switching now instead of at the next network change. The network is
+     * already known and stable, so the automatic decision applies at once (no debounce).
+     */
+    fun auto() {
+        if (manual == null) return
+        manual = null
+        manualTunnel = null
+        apply(desired())
+    }
+
     fun allowPortalLogin(durationMs: Long) {
         portalUntil = clock() + durationMs
         fx.schedule(Timer.PORTAL_END, durationMs)

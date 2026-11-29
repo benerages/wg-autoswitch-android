@@ -198,6 +198,36 @@ class EngineTest {
         assertNull(state.manualTunnel)
     }
 
+    @Test fun backToAutomaticAtHomeTurnsOff() {
+        startedAt(listOf(HOME))
+        engine.manual(Target.ON, "wg-office")
+        assertEquals(Target.ON, state.current)
+        engine.auto()
+        assertEquals(Target.OFF, state.current)                    // trusted network: automatic says OFF
+        assertNull(state.manual)
+        assertNull(state.manualTunnel)
+        assertEquals(Cause.Decided(Reason.TRUSTED), state.cause)
+        assertTrue(Timer.DEBOUNCE !in fx.timers)
+    }
+
+    @Test fun backToAutomaticOnUntrustedNetworkProtectsAtOnce() {
+        startedAt(listOf(MOBILE))
+        engine.manual(Target.OFF)
+        assertEquals(Target.OFF, state.current)
+        fx.calls.clear()
+        engine.auto()
+        assertEquals(listOf("block", "on:wg-home"), fx.calls)      // gapless through BLOCK
+        assertEquals(Target.ON, state.current)
+        assertNull(state.manual)
+    }
+
+    @Test fun backToAutomaticWithoutManualDoesNothing() {
+        startedAt(listOf(MOBILE))
+        fx.calls.clear()
+        engine.auto()
+        assertTrue(fx.calls.isEmpty())
+    }
+
     @Test fun manualStartOfAMissingTunnelBlocks() {
         startedAt(listOf(HOME))
         engine.manual(Target.ON, "gone")

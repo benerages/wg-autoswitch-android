@@ -3,6 +3,7 @@ package ch.wgautoswitch.android.ui
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +13,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,9 +27,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
@@ -35,15 +48,19 @@ import ch.wgautoswitch.decide.Target
 interface TunnelActions {
     fun importFile()
     fun importClipboard()
-    fun startTunnel(name: String)
+    /** Manual switch of one tunnel: on = start this tunnel, off = no tunnel. */
+    fun switchTunnel(name: String, on: Boolean)
+    /** End manual switching. */
+    fun auto()
     fun makeDefault(name: String)
     fun edit(name: String)
     fun delete(name: String)
 }
 
 /**
- * Tunnel list (A11): state, counters of the running tunnel (only fetched while this tab
- * is visible), start this tunnel, default, edit, delete, import.
+ * Tunnel list (A11, design variant A): one switch per tunnel that shows and sets whether
+ * this tunnel runs; rarely used actions sit in the ⋮ menu. Counters of the running tunnel
+ * are only fetched while this tab is visible.
  */
 fun LazyListScope.tunnelsTab(
     names: Set<String>,
@@ -53,17 +70,26 @@ fun LazyListScope.tunnelsTab(
     actions: TunnelActions,
 ) {
     item(key = "tunnels-title") { SectionTitle(stringResource(R.string.tunnels_title)) }
+    if (snapshot?.manual != null) {
+        item(key = "tunnels-manual") { ManualBanner(snapshot, actions::auto) }
+    }
     if (names.isEmpty()) {
         item(key = "tunnels-empty") { Hint(stringResource(R.string.tunnels_empty), warn = false) }
     }
     items(names.toList(), key = { "tunnel-$it" }) { name ->
-        val active = snapshot?.current == Target.ON && snapshot.tunnel == name
+        val running = snapshot?.current == Target.ON && snapshot.tunnel == name
+        // Manually started, BLOCK holds until WireGuard is up: show the switch as on already
+        val starting = !running && snapshot?.manual == Target.ON &&
+            (snapshot.manualTunnel ?: defaultTunnel) == name
         TunnelCard(
             name = name,
             isDefault = name == defaultTunnel,
-            active = active,
-            canStart = snapshot != null && !active,
-            stats = stats?.takeIf { active && it.tunnel == name },
+            running = running,
+            starting = starting,
+            byUser = snapshot?.manual == Target.ON,
+            // No service: nothing to switch. Strict mode: a running tunnel cannot be switched off.
+            switchEnabled = snapshot != null && !(snapshot.strict && running),
+            stats = stats?.takeIf { running && it.tunnel == name },
             actions = actions,
         )
     }
@@ -83,49 +109,84 @@ fun LazyListScope.tunnelsTab(
 private fun TunnelCard(
     name: String,
     isDefault: Boolean,
-    active: Boolean,
-    canStart: Boolean,
+    running: Boolean,
+    starting: Boolean,
+    byUser: Boolean,
+    switchEnabled: Boolean,
     stats: TunnelStats?,
     actions: TunnelActions,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val sc = WgasTheme.state
     val ctx = LocalContext.current
+    val switchDesc = stringResource(R.string.tunnel_switch_desc, name)
 
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (active) Chip(stringResource(R.string.tunnel_active), sc.on, sc.onOn)
-                if (isDefault) Chip(stringResource(R.string.tunnel_default), sc.offSurface, sc.offOnSurface)
+        Column(Modifier.padding(start = 18.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        if (isDefault) Chip(stringResource(R.string.tunnel_default), sc.offSurface, sc.offOnSurface)
+                    }
+                    Text(
+                        stringResource(
+                            when {
+                                running && byUser -> R.string.tunnel_running_manual
+                                running -> R.string.tunnel_running_auto
+                                starting -> R.string.tunnel_starting
+                                else -> R.string.tunnel_off
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = running || starting,
+                    onCheckedChange = { on -> actions.switchTunnel(name, on) },
+                    enabled = switchEnabled,
+                    modifier = Modifier.semantics { contentDescription = switchDesc },
+                )
+                Box {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(MORE_VERT, contentDescription = stringResource(R.string.action_more, name))
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        if (!isDefault) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_make_default)) },
+                                onClick = { menuOpen = false; actions.makeDefault(name) },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_edit)) },
+                            onClick = { menuOpen = false; actions.edit(name) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_delete_ellipsis), color = sc.warnOnSurface) },
+                            onClick = { menuOpen = false; confirmDelete = true },
+                        )
+                    }
+                }
             }
             if (stats != null) {
-                Property(stringResource(R.string.stats_received), Formatter.formatShortFileSize(ctx, stats.rxBytes))
-                Property(stringResource(R.string.stats_sent), Formatter.formatShortFileSize(ctx, stats.txBytes))
-                Property(
-                    stringResource(R.string.stats_handshake),
-                    stats.lastHandshakeMillis?.let {
-                        DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
-                    } ?: stringResource(R.string.stats_handshake_never),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-                if (canStart) {
-                    TextButton(onClick = { actions.startTunnel(name) }) { Text(stringResource(R.string.action_start_tunnel)) }
+                Row(Modifier.fillMaxWidth().padding(end = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatCell(stringResource(R.string.stats_received), Formatter.formatShortFileSize(ctx, stats.rxBytes), Modifier.weight(1f))
+                    StatCell(stringResource(R.string.stats_sent), Formatter.formatShortFileSize(ctx, stats.txBytes), Modifier.weight(1f))
+                    StatCell(
+                        stringResource(R.string.stats_handshake),
+                        stats.lastHandshakeMillis?.let {
+                            DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
+                        } ?: stringResource(R.string.stats_handshake_never),
+                        Modifier.weight(1f),
+                    )
                 }
-                if (!isDefault) {
-                    TextButton(onClick = { actions.makeDefault(name) }) { Text(stringResource(R.string.action_make_default)) }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { actions.edit(name) }) { Text(stringResource(R.string.action_edit)) }
-                TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete)) }
             }
         }
     }
@@ -147,3 +208,22 @@ private fun TunnelCard(
         )
     }
 }
+
+@Composable
+private fun StatCell(label: String, value: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Three filled dots (⋮); own vector instead of the large material-icons dependency. */
+private val MORE_VERT: ImageVector =
+    ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        .addPath(
+            pathData = addPathNodes(
+                "M12,3 a2,2 0 1 1 0,4 a2,2 0 1 1 0,-4 Z M12,10 a2,2 0 1 1 0,4 a2,2 0 1 1 0,-4 Z M12,17 a2,2 0 1 1 0,4 a2,2 0 1 1 0,-4 Z",
+            ),
+            fill = SolidColor(Color.Black),
+        )
+        .build()
