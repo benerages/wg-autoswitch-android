@@ -61,6 +61,8 @@ class Engine(
         /** Remaining pause in ms, or null. */
         val pausedForMs: Long?,
         val manual: Target?,
+        /** Tunnel the user started explicitly, or null for the default tunnel. */
+        val manualTunnel: String?,
         /** A captive portal holds the tunnel back; the user may allow sign-in. */
         val captive: Boolean,
         val portalLoginActive: Boolean,
@@ -74,6 +76,7 @@ class Engine(
     private var ifaces: List<Iface> = emptyList()
     private var fingerprint: Long? = null
     private var manual: Target? = null
+    private var manualTunnel: String? = null
     private var pausedUntil: Long? = null
     private var portalUntil: Long? = null
     private var backoffAttempt = 0
@@ -115,6 +118,7 @@ class Engine(
         if (changed) {
             fingerprint = fp
             manual = null              // manual switching holds until the next real network change
+            manualTunnel = null
             portalUntil = null
             fx.cancel(Timer.PORTAL_END)
             backoffAttempt = 0
@@ -146,8 +150,10 @@ class Engine(
         evaluate(networkChanged = false)
     }
 
-    fun manual(target: Target) {
+    /** [tunnel]: start this tunnel instead of the default one (only with [Target.ON]). */
+    fun manual(target: Target, tunnel: String? = null) {
         manual = target
+        manualTunnel = if (target == Target.ON) tunnel else null
         apply(desired())
     }
 
@@ -181,7 +187,7 @@ class Engine(
             pausedUntil != null && !strict -> Desired(Target.OFF, null, Cause.Paused, delay)
             m == Target.OFF && !strict -> Desired(Target.OFF, null, Cause.Manual, delay)
             m == Target.ON -> {
-                val t = inp.settings.defaultTunnel?.takeIf { it in inp.settings.tunnels }
+                val t = (manualTunnel ?: inp.settings.defaultTunnel)?.takeIf { it in inp.settings.tunnels }
                 Desired(if (t != null) Target.ON else Target.BLOCK, t, Cause.Manual, delay)
             }
             else -> Desired(d.target, d.tunnel, Cause.Decided(d.reason), delay)
@@ -264,6 +270,7 @@ class Engine(
                 current = current, tunnel = tunnel, cause = cause, strict = strict,
                 pausedForMs = pausedUntil?.let { (it - now).coerceAtLeast(0) },
                 manual = manual,
+                manualTunnel = manualTunnel,
                 captive = lastDecision?.captiveHold == true,
                 portalLoginActive = portalUntil != null,
                 lastError = lastError,

@@ -135,50 +135,6 @@ fun LazyListScope.statusSection(s: Engine.Snapshot?, hasTunnel: Boolean, locatio
     }
 }
 
-interface TunnelActions {
-    fun importFile()
-    fun importClipboard()
-    fun makeDefault(name: String)
-    fun delete(name: String)
-}
-
-fun LazyListScope.tunnelSection(names: Set<String>, defaultTunnel: String?, actions: TunnelActions) {
-    item(key = "tunnels-title") { SectionTitle(stringResource(R.string.tunnels_title)) }
-    items(names.toList(), key = { "tunnel-$it" }) { name ->
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                Modifier.padding(horizontal = 18.dp, vertical = 10.dp).fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(Modifier.weight(1f).padding(top = 10.dp)) {
-                    Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    if (name == defaultTunnel) {
-                        Text(stringResource(R.string.tunnel_default), color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                if (name != defaultTunnel) {
-                    TextButton(onClick = { actions.makeDefault(name) }) { Text(stringResource(R.string.action_make_default)) }
-                }
-                TextButton(onClick = { actions.delete(name) }) { Text(stringResource(R.string.action_delete)) }
-            }
-        }
-    }
-    item(key = "tunnels-actions") {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = actions::importFile, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.action_import_file))
-            }
-            OutlinedButton(onClick = actions::importClipboard, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.action_import_clipboard))
-            }
-        }
-    }
-}
-
 /** Light / dark / follow the system. The selected choice is a filled button. */
 fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
     item(key = "appearance-title") { SectionTitle(stringResource(R.string.appearance_title)) }
@@ -230,7 +186,7 @@ fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleLarge,

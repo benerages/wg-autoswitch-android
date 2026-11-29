@@ -186,6 +186,24 @@ class EngineTest {
         assertEquals(Cause.Manual, state.cause)
     }
 
+    @Test fun manualStartOfASpecificTunnel() {
+        startedAt(listOf(MOBILE))                                  // ON with wg-home
+        engine.manual(Target.ON, "wg-office")
+        assertEquals(listOf("block", "on:wg-office"), fx.calls)   // switch goes through BLOCK
+        assertEquals("wg-office", state.tunnel)
+        assertEquals("wg-office", state.manualTunnel)
+        engine.onNetworks(listOf(HOTEL))                           // real change: automatic again
+        fire(Timer.DEBOUNCE)
+        assertEquals("wg-home", state.tunnel)
+        assertNull(state.manualTunnel)
+    }
+
+    @Test fun manualStartOfAMissingTunnelBlocks() {
+        startedAt(listOf(HOME))
+        engine.manual(Target.ON, "gone")
+        assertEquals(Target.BLOCK, state.current)
+    }
+
     @Test fun strictModeIgnoresPauseAndManualOff() {
         settings = settings.copy(mode = Mode.STRICT)
         startedAt(listOf(HOME))

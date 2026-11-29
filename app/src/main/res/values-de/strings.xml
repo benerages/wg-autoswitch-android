@@ -146,4 +146,48 @@
     <string name="hint_location_off">Der Standort ist ausgeschaltet. Android verbirgt dann WLAN-Namen, WLAN-Regeln können nicht greifen und der Tunnel bleibt an.</string>
     <string name="action_location_settings">Standort-Einstellungen öffnen</string>
     <string name="error_wifi_hidden">WLAN-Name für den Dienst verborgen («Immer zulassen» fehlt oder Standort aus) – WLAN gilt als unbekannt.</string>
+    <!-- Tabs -->
+    <string name="tab_status">Status</string>
+    <string name="tab_tunnels">Tunnel</string>
+    <string name="tab_rules">Regeln</string>
+    <string name="tab_log">Protokoll</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_edit">Bearbeiten</string>
+
+    <!-- Tunnelliste -->
+    <string name="tunnels_empty">Noch kein Tunnel. Importiere eine WireGuard-Konfiguration, z. B. einen Peer-Export aus OPNsense.</string>
+    <string name="tunnel_active">Läuft</string>
+    <string name="stats_received">Empfangen</string>
+    <string name="stats_sent">Gesendet</string>
+    <string name="stats_handshake">Letzter Handshake</string>
+    <string name="stats_handshake_never">noch keiner</string>
+    <string name="action_start_tunnel">Diesen Tunnel starten</string>
+    <string name="confirm_delete_tunnel_title">Tunnel %1$s löschen?</string>
+    <string name="confirm_delete_tunnel_text">Die Konfiguration samt privatem Schlüssel wird von diesem Telefon entfernt. Regeln, die diesen Tunnel nutzen, sperren dann stattdessen.</string>
+    <string name="saved_tunnel">Tunnel %1$s gespeichert.</string>
+
+    <!-- Tunnel-Editor -->
+    <string name="editor_title">Tunnel bearbeiten</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_name_rules">1–15 Zeichen: Buchstaben, Ziffern, _ = + . -</string>
+    <string name="editor_name_invalid">Ungültiger oder bereits vergebener Name.</string>
+    <string name="editor_config">WireGuard-Konfiguration</string>
+    <string name="editor_show_key">Privaten Schlüssel anzeigen</string>
+    <string name="editor_hide_key">Privaten Schlüssel verbergen</string>
+    <string name="editor_hint">Beim Speichern wird die Konfiguration wie beim Import geprüft. Solange der Editor offen ist, sind Bildschirmfotos gesperrt.</string>
+
+    <!-- Regeln -->
+    <string name="rules_title">Regeln</string>
+    <string name="rules_order_hint">Von oben nach unten geprüft – die erste passende Regel gewinnt.</string>
+    <string name="rules_empty">Noch keine Regeln. Speichere dein Heimnetz im Tab Status als vertraut.</string>
+    <string name="rules_rest_title">Alle anderen Netze</string>
+    <string name="rules_rest_text">Mobilfunk, Hotspots, offene WLANs und jedes unbekannte Netz.</string>
+    <string name="rule_uses_tunnel">Tunnel %1$s</string>
+    <string name="rule_too_weak">Zu schwach, um den Tunnel auszuschalten – diese Regel wird ignoriert.</string>
+    <string name="label_tls_pin">TLS-Pin</string>
+    <string name="action_move_up">Hoch</string>
+    <string name="action_move_down">Runter</string>
+    <string name="confirm_delete_rule_title">Regel %1$s löschen?</string>
+    <string name="confirm_delete_rule_text">Netze, auf die diese Regel passt, werden danach wie jedes andere Netz behandelt.</string>
 </resources>

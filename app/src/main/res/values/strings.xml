@@ -148,4 +148,48 @@
     <string name="hint_location_off">Location is switched off. Android then hides Wi-Fi names, so Wi-Fi rules cannot match and the tunnel stays on.</string>
     <string name="action_location_settings">Open location settings</string>
     <string name="error_wifi_hidden">Wi-Fi name hidden from the service (location “Allow all the time” missing or location off) – Wi-Fi counts as unknown.</string>
+    <!-- Tabs -->
+    <string name="tab_status">Status</string>
+    <string name="tab_tunnels">Tunnels</string>
+    <string name="tab_rules">Rules</string>
+    <string name="tab_log">Log</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+
+    <!-- Tunnel list -->
+    <string name="tunnels_empty">No tunnel yet. Import a WireGuard configuration, e.g. a peer export from OPNsense.</string>
+    <string name="tunnel_active">Running</string>
+    <string name="stats_received">Received</string>
+    <string name="stats_sent">Sent</string>
+    <string name="stats_handshake">Last handshake</string>
+    <string name="stats_handshake_never">none yet</string>
+    <string name="action_start_tunnel">Start this tunnel</string>
+    <string name="confirm_delete_tunnel_title">Delete tunnel %1$s?</string>
+    <string name="confirm_delete_tunnel_text">The configuration including the private key is removed from this phone. Rules that use this tunnel then block instead.</string>
+    <string name="saved_tunnel">Tunnel %1$s saved.</string>
+
+    <!-- Tunnel editor -->
+    <string name="editor_title">Edit tunnel</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_name_rules">1–15 characters: letters, digits, _ = + . -</string>
+    <string name="editor_name_invalid">Invalid or already used name.</string>
+    <string name="editor_config">WireGuard configuration</string>
+    <string name="editor_show_key">Show private key</string>
+    <string name="editor_hide_key">Hide private key</string>
+    <string name="editor_hint">Saving checks the configuration like an import. Screenshots are blocked while the editor is open.</string>
+
+    <!-- Rules -->
+    <string name="rules_title">Rules</string>
+    <string name="rules_order_hint">Checked from top to bottom – the first matching rule wins.</string>
+    <string name="rules_empty">No rules yet. Save your home network as trusted on the Status tab.</string>
+    <string name="rules_rest_title">All other networks</string>
+    <string name="rules_rest_text">Mobile data, hotspots, open Wi-Fi and every unknown network.</string>
+    <string name="rule_uses_tunnel">Tunnel %1$s</string>
+    <string name="rule_too_weak">Too weak to switch the tunnel off – this rule is ignored.</string>
+    <string name="label_tls_pin">TLS pin</string>
+    <string name="action_move_up">Up</string>
+    <string name="action_move_down">Down</string>
+    <string name="confirm_delete_rule_title">Delete rule %1$s?</string>
+    <string name="confirm_delete_rule_text">Networks matched by this rule are then treated like any other network.</string>
 </resources>

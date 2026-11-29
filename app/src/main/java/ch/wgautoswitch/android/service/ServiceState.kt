@@ -37,13 +37,17 @@ object ServiceState {
     }
 }
 
+/** Counters of the running tunnel; [lastHandshakeMillis] is epoch millis or null if none yet. */
+data class TunnelStats(val tunnel: String, val rxBytes: Long, val txBytes: Long, val lastHandshakeMillis: Long?)
+
 /** Commands from the UI, the tile and notification actions. */
 sealed interface Command {
     data object Start : Command
     data object Stop : Command
     data class Pause(val durationMs: Long) : Command
     data object Resume : Command
-    data class Manual(val on: Boolean) : Command
+    /** [tunnel]: start this tunnel instead of the default (only with on = true). */
+    data class Manual(val on: Boolean, val tunnel: String? = null) : Command
     data object PortalLogin : Command
     /** Rules or tunnels changed. */
     data object Reload : Command

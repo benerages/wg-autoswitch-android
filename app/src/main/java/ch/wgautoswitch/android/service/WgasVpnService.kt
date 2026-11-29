@@ -58,6 +58,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private var wifiHidden = false
     private var lastNotified: Engine.Snapshot? = null
     private val timers = EnumMap<Timer, Runnable>(Timer::class.java)
+    private val mainHandler = Handler(android.os.Looper.getMainLooper())
 
     override fun onCreate() {
         super.onCreate()                       // completes GoBackend's service future with this instance
@@ -97,10 +98,31 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 Command.Stop -> { e?.stop(); shutdown() }
                 is Command.Pause -> e?.pause(c.durationMs)
                 Command.Resume -> e?.resume()
-                is Command.Manual -> e?.manual(if (c.on) Target.ON else Target.OFF)
+                is Command.Manual -> e?.manual(if (c.on) Target.ON else Target.OFF, c.tunnel)
                 Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
                 Command.Reload -> e?.reload()
             }
+        }
+    }
+
+    /**
+     * Byte counters and last handshake of the running tunnel, delivered on the main thread.
+     * Only called by the UI while the tunnel list is visible (guideline: frugal).
+     */
+    fun statistics(onResult: (TunnelStats?) -> Unit) {
+        handler.post {
+            val t = wgTunnel
+            val result = t?.let {
+                try {
+                    val s = backend.getStatistics(it)
+                    val handshake = s.peers().mapNotNull { k -> s.peer(k)?.latestHandshakeEpochMillis() }
+                        .filter { ms -> ms > 0 }.maxOrNull()
+                    TunnelStats(it.name, s.totalRx(), s.totalTx(), handshake)
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            mainHandler.post { onResult(result) }
         }
     }
 

@@ -3,11 +3,9 @@ package ch.wgautoswitch.android.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -41,7 +39,6 @@ data class CurrentNetworkState(
     val locationGranted: Boolean = false,
     /** false on Android 10/11: the Wi-Fi security type cannot be read. */
     val securityReadable: Boolean = true,
-    val message: Message? = null,
 )
 
 data class NetworkItem(val verdict: Verdict, val suggestion: Suggestion)
@@ -52,66 +49,51 @@ sealed interface Message {
     data class Imported(val tunnel: String, val warnings: List<TunnelImport.Warning>) : Message
     data class ImportFailed(val failure: TunnelImport.Failure, val detail: String?) : Message
     data class Deleted(val tunnel: String) : Message
+    data class TunnelSaved(val tunnel: String, val warnings: List<TunnelImport.Warning>) : Message
 }
 
 /**
  * Replaces `wgas check` of the Windows version (A12): shows every property of every
  * connected network, the matching rule and the verdict, and creates a trust rule with
- * one tap.
+ * one tap. Part of the Status tab.
  */
-@Composable
-fun CurrentNetworkScreen(
+fun LazyListScope.networkSection(
     state: CurrentNetworkState,
     onSaveTrusted: (Rule) -> Unit,
     onGrantLocation: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** Sections above and below the networks (status, tunnels, log). */
-    header: LazyListScope.() -> Unit = {},
-    footer: LazyListScope.() -> Unit = {},
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        header()
-        item {
-            Text(
-                stringResource(R.string.current_network_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
-            )
-        }
-        state.rulesError?.let { (code, path) ->
-            item { Hint(stringResource(R.string.rules_damaged, code, path), warn = true) }
-        }
-        state.message?.let { m ->
-            item { MessageHint(m) }
-        }
-        val hasWifi = state.networks.any { it.verdict.iface.kind == Kind.WIFI }
-        if (hasWifi && !state.locationGranted) {
-            item {
-                Hint(stringResource(R.string.hint_location), warn = true) {
-                    OutlinedButton(onClick = onGrantLocation) { Text(stringResource(R.string.action_grant_location)) }
-                }
+    item(key = "net-title") {
+        Text(
+            stringResource(R.string.current_network_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 4.dp, top = 12.dp),
+        )
+    }
+    state.rulesError?.let { (code, path) ->
+        item(key = "net-rules-error") { Hint(stringResource(R.string.rules_damaged, code, path), warn = true) }
+    }
+    val hasWifi = state.networks.any { it.verdict.iface.kind == Kind.WIFI }
+    if (hasWifi && !state.locationGranted) {
+        item(key = "net-location") {
+            Hint(stringResource(R.string.hint_location), warn = true) {
+                OutlinedButton(onClick = onGrantLocation) { Text(stringResource(R.string.action_grant_location)) }
             }
         }
-        if (hasWifi && !state.securityReadable) {
-            item { Hint(stringResource(R.string.hint_security_api), warn = true) }
-        }
-        if (state.networks.isEmpty()) {
-            item { Hint(stringResource(R.string.current_network_none), warn = false) }
-        }
-        items(state.networks, key = { it.verdict.iface.handle }) { item ->
-            NetworkCard(item, state.tunnels, canSave = state.rulesError == null, onSaveTrusted = onSaveTrusted)
-        }
-        footer()
+    }
+    if (hasWifi && !state.securityReadable) {
+        item(key = "net-api") { Hint(stringResource(R.string.hint_security_api), warn = true) }
+    }
+    if (state.networks.isEmpty()) {
+        item(key = "net-none") { Hint(stringResource(R.string.current_network_none), warn = false) }
+    }
+    items(state.networks, key = { "net-${it.verdict.iface.handle}" }) { item ->
+        NetworkCard(item, state.tunnels, canSave = state.rulesError == null, onSaveTrusted = onSaveTrusted)
     }
 }
 
 @Composable
-private fun MessageHint(m: Message) {
+internal fun MessageHint(m: Message) {
     val text = when (m) {
         is Message.Saved -> stringResource(R.string.saved_as_rule, m.ruleName)
         Message.SaveFailed -> stringResource(R.string.save_failed)
@@ -119,8 +101,11 @@ private fun MessageHint(m: Message) {
             .joinToString("\n• ")
         is Message.ImportFailed -> listOfNotNull(stringResource(m.failure.label()), m.detail).joinToString(" – ")
         is Message.Deleted -> stringResource(R.string.deleted_tunnel, m.tunnel)
+        is Message.TunnelSaved -> (listOf(stringResource(R.string.saved_tunnel, m.tunnel)) + m.warnings.map { warningText(it) })
+            .joinToString("\n• ")
     }
-    val warn = m is Message.SaveFailed || m is Message.ImportFailed || (m is Message.Imported && m.warnings.isNotEmpty())
+    val warn = m is Message.SaveFailed || m is Message.ImportFailed ||
+        (m is Message.Imported && m.warnings.isNotEmpty()) || (m is Message.TunnelSaved && m.warnings.isNotEmpty())
     Hint(text, warn = warn)
 }
 
@@ -211,7 +196,7 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
 }
 
 @Composable
-private fun Property(label: String, value: String) {
+internal fun Property(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         Text(value, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
@@ -219,7 +204,7 @@ private fun Property(label: String, value: String) {
 }
 
 @Composable
-private fun Chip(text: String, bg: Color, fg: Color) {
+internal fun Chip(text: String, bg: Color, fg: Color) {
     Text(
         text,
         color = fg,
