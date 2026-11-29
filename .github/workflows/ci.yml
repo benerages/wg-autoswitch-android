@@ -54,7 +54,7 @@ jobs:
           else
             echo "::notice::No signing secrets – release APK stays unsigned"
           fi
-          ./gradlew :app:assembleRelease $SIGN
+          ./gradlew :app:assembleRelease -Pwgas.build=${{ github.run_number }} $SIGN
           rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Security gate (manifest, APK)
@@ -86,17 +86,6 @@ jobs:
           name: wg-autoswitch-release-${{ github.sha }}
           path: out/
           retention-days: 30
-
-      # Debug APK: same code without R8, for logcat-friendly testing.
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: wg-autoswitch-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

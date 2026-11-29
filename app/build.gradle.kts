@@ -6,8 +6,11 @@ plugins {
 }
 
 val wgasVersion = providers.gradleProperty("wgas.version").get()
+// Build number from CI (-Pwgas.build=<run number>, 0 locally): every CI build gets a higher
+// versionCode, so it installs as an update over the previous one.
+val wgasBuild = providers.gradleProperty("wgas.build").orNull?.toIntOrNull()?.coerceIn(0, 99_999) ?: 0
 val wgasVersionCode = wgasVersion.split(".").map { it.toInt() }
-    .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
+    .let { (major, minor, patch) -> (major * 10000 + minor * 100 + patch) * 100_000 + wgasBuild }
 
 android {
     namespace = "ch.wgautoswitch.android"

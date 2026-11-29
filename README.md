@@ -41,7 +41,7 @@ The version lives only in `gradle.properties` (`wgas.version`).
 or bumping a dependency, regenerate and review the diff:
 
 ```sh
-./gradlew --write-verification-metadata sha256 :decide:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:assembleDebug
+./gradlew --write-verification-metadata sha256 :decide:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
 ```
 
 ### Signing a release
@@ -60,7 +60,8 @@ In GitHub Actions: secrets `WGAS_KEYSTORE_B64`, `WGAS_KEYSTORE_PASSWORD`, `WGAS_
 ## Testing on a device
 
 Step-by-step guide incl. the milestone 1 spike checks: [docs/TESTING.md](docs/TESTING.md).
-Every CI run offers a debug APK under **Actions → run → Artifacts**.
+Every CI run offers the signed release APK under **Actions → run → Artifacts**
+(`wg-autoswitch-release-…`). It installs as an update over the previous build.
 
 ## Security
 

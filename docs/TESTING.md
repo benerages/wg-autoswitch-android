@@ -19,12 +19,14 @@ Pick one of three ways.
 ### A – APK from GitHub, no computer tools needed
 
 1. Open the latest successful run under **Actions** in this repository
-   (signed in to GitHub), scroll to **Artifacts**, download `wg-autoswitch-debug-…`.
+   (signed in to GitHub), scroll to **Artifacts**, download `wg-autoswitch-release-…`.
 2. The download is a ZIP. Unpack it (on the phone: Files app → tap the ZIP → Extract).
-3. Tap `app-debug.apk`, allow "Install unknown apps" for the Files app when asked, install.
+3. Tap `wg-autoswitch-<version>-<commit>.apk`, allow "Install unknown apps" for the Files
+   app when asked, install.
 
-Each CI build is signed with a throw-away debug key. To install a newer build,
-**uninstall the old one first** (this deletes imported tunnels and rules – re-import them).
+Every CI build is signed with the same release key and gets a higher version code, so a
+newer build installs as an **update** and keeps tunnels and rules. Only when switching from
+a build signed with another key (e.g. an old `app-debug.apk`) uninstall once first.
 
 ### B – APK with adb from the computer
 
