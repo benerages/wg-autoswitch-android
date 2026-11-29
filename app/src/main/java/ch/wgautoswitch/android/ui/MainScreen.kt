@@ -136,8 +136,9 @@ fun MainScreen(state: UiState, actions: MainActions) {
 }
 
 internal val SHIELD_ICON = outlineIcon("M12,3 L19,6 L19,11 C19,15.5 16,19.5 12,21 C8,19.5 5,15.5 5,11 L5,6 Z")
+/** Gear with teeth (Android settings symbol); the old ray version read as a sun. */
 internal val SETTINGS_ICON = outlineIcon(
-    "M12,9 a3,3 0 1 0 0.001,0 Z M12,2 v3 M12,19 v3 M2,12 h3 M19,12 h3 M4.9,4.9 l2.1,2.1 M17,17 l2.1,2.1 M4.9,19.1 L7,17 M17,7 l2.1,-2.1",
+    "M19.15,10.55 L21.42,10.77 L21.42,13.23 L19.15,13.45 L18.08,16.03 L19.53,17.79 L17.79,19.53 L16.03,18.08 L13.45,19.15 L13.23,21.42 L10.77,21.42 L10.55,19.15 L7.97,18.08 L6.21,19.53 L4.47,17.79 L5.92,16.03 L4.85,13.45 L2.58,13.23 L2.58,10.77 L4.85,10.55 L5.92,7.97 L4.47,6.21 L6.21,4.47 L7.97,5.92 L10.55,4.85 L10.77,2.58 L13.23,2.58 L13.45,4.85 L16.03,5.92 L17.79,4.47 L19.53,6.21 L18.08,7.97 Z M12,9 a3,3 0 1 0 0.001,0 Z",
 )
 internal val BACK_ICON = outlineIcon("M15,5 L8,12 L15,19")
 
