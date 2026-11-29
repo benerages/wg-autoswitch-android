@@ -4,8 +4,52 @@ title: WG-AutoSwitch for Android
 
 # WG-AutoSwitch for Android
 
-Automatic WireGuard switching with its own kill switch: tunnel off on your trusted
-networks, on everywhere else.
+**Your WireGuard® tunnel, switched for you: off on your trusted networks, on everywhere
+else – with its own kill switch.** No account, no cloud, no ads, no tracking.
 
+<style>
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;margin:24px 0}
+.shots figure{margin:0}
+.shots img{width:100%;height:auto;border-radius:16px;border:1px solid #d0d7de}
+.shots figcaption{font-size:14px;line-height:1.45;margin-top:8px}
+</style>
+
+<div class="shots">
+<figure>
+<img src="images/status-protected.png" alt="Status screen: protected by tunnel wg-fiji, with received and sent data and the last handshake">
+<figcaption><b>Protected on the move.</b> On mobile data, hotspots or unknown Wi-Fi the tunnel is on – with live traffic and handshake.</figcaption>
+</figure>
+<figure>
+<img src="images/status-off.png" alt="Status screen: tunnel off on the trusted Wi-Fi Nordlicht, button to switch it on anyway">
+<figcaption><b>No detour at home.</b> On your trusted Wi-Fi the tunnel stays off. One tap switches it on anyway, until the next network change.</figcaption>
+</figure>
+<figure>
+<img src="images/tunnels.png" alt="Tunnel list with switches and import from QR code, file or clipboard">
+<figcaption><b>Several tunnels, one tap.</b> Import from a QR code, a file or the clipboard; switch any tunnel by hand.</figcaption>
+</figure>
+<figure>
+<img src="images/rules.png" alt="Rule list: Wi-Fi rule with SSID, BSSID prefix for all bands, security WPA3 and gateway">
+<figcaption><b>Strict trust rules.</b> A Wi-Fi is trusted only by name, access point and protected security type – all bands of an access point in one rule.</figcaption>
+</figure>
+<figure>
+<img src="images/log.png" alt="Log grouped by day: blocked, protected and off with a coloured dot per state">
+<figcaption><b>Kill switch on record.</b> Every network change blocks traffic first, then decides. The local log shows each step – nothing leaves the device.</figcaption>
+</figure>
+</div>
+
+## Features
+
+- Automatic switching on Wi-Fi, mobile data and Ethernet (USB-C dock), event-driven – no polling, no wake-ups
+- Kill switch: more protection at once, less protection only after a short, positive check
+- Captive portals (hotel, train): allow sign-in for 5 minutes, then protected again
+- Official WireGuard implementation; private keys encrypted in the Android Keystore
+- Light and dark look, English and German
+- Open source under the MIT licence
+
+## Links
+
+- [Source code and releases](https://github.com/benerages/wg-autoswitch-android)
 - [Privacy policy / Datenschutzerklärung](privacy.html)
-- [Source code](https://github.com/benerages/wg-autoswitch-android)
+- [Buy me a coffee](https://buymeacoffee.com/benerages)
+
+<small>WireGuard is a registered trademark of Jason A. Donenfeld. WG-AutoSwitch is an independent project.</small>

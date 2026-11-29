@@ -4,6 +4,13 @@ Native app with embedded WireGuard that switches the tunnel on and off automatic
 depending on the connected network, with its own kill switch.
 Guidelines, in this order: **secure → frugal (battery) → small → simple**.
 
+<p>
+<img src="docs/images/status-protected.png" width="200" alt="Protected">
+<img src="docs/images/tunnels.png" width="200" alt="Tunnels">
+<img src="docs/images/rules.png" width="200" alt="Rules">
+</p>
+
+
 The Windows version lives in [benerages/wg-autoswitch](https://github.com/benerages/wg-autoswitch).
 The decision rules are the same; `decide` is ported from its `src/decide.h`.
 
