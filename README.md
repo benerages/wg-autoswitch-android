@@ -117,7 +117,7 @@ No data collection, no analytics, no network use by the app itself:
 
 ## Contributors
 
-- [benerages](https://github.com/benerages)
+- [benerages](https://github.com/benerages) – author and maintainer
 
 Like the app? [Buy me a coffee](https://buymeacoffee.com/benerages).
 
