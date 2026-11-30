@@ -46,6 +46,21 @@ else – with its own kill switch.** No account, no cloud, no ads, no tracking.
 - Light and dark look, English and German
 - Open source under the MIT licence
 
+## About
+
+WG-AutoSwitch started as a small Windows tool that switches WireGuard on and off by network.
+The Android app brings the same decision rules to the phone, rebuilt from scratch as a native
+Kotlin app: secure first, then frugal with the battery, then small, then simple.
+
+The app has no account, no cloud and no telemetry, and it makes no network connection of its own –
+only the WireGuard tunnel you configure. Rules, tunnels and the log stay on your device.
+The source code is open under the MIT licence; every release is signed with the project key and
+published with SHA-256 checksums.
+
+### Contributors
+
+- [benerages](https://github.com/benerages) – author and maintainer
+
 ## Links
 
 - [Source code and releases](https://github.com/benerages/wg-autoswitch-android)
