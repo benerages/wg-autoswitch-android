@@ -1,5 +1,7 @@
 package ch.wgautoswitch.android.ui
 
+import android.provider.Settings
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -14,12 +16,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ch.wgautoswitch.android.R
 
 /*
  * Layout pieces that hold up on small screens (320 dp wide, "display size" at maximum)
@@ -84,14 +90,14 @@ internal fun StatsBlock(
                 for ((label, value) in stats) {
                     Column(Modifier.weight(1f)) {
                         Text(label, color = labelColor, style = labelStyle)
-                        Text(value, style = valueStyle, fontWeight = valueWeight)
+                        Text(value, style = valueStyle.tabular(), fontWeight = valueWeight)
                     }
                 }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 for ((label, value) in stats) {
-                    LabelValue(label, value, labelColor, MaterialTheme.typography.bodyMedium, valueStyle, valueWeight)
+                    LabelValue(label, value, labelColor, MaterialTheme.typography.bodyMedium, valueStyle.tabular(), valueWeight)
                 }
             }
         }
@@ -108,4 +114,31 @@ private val MIN_STAT_COLUMN = 84.dp
 @Composable
 internal fun DialogText(text: String) {
     Text(text, modifier = Modifier.verticalScroll(rememberScrollState()))
+}
+
+/** Digits of equal width ("tnum"): counters that change every second do not jitter. */
+internal fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
+
+/**
+ * true when the user turned animations off ("Remove animations" sets the animator
+ * duration scale to 0): motion then jumps to its end state.
+ */
+@Composable
+internal fun rememberReduceMotion(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    return remember(resolver) {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+}
+
+/** "just now" for the first 10 s (instead of "0 seconds ago"), then Android's relative time. */
+@Composable
+internal fun handshakeText(lastHandshakeMillis: Long?): String {
+    if (lastHandshakeMillis == null) return stringResource(R.string.stats_handshake_never)
+    val now = System.currentTimeMillis()
+    return if (now - lastHandshakeMillis < 10_000) {
+        stringResource(R.string.stats_handshake_just_now)
+    } else {
+        DateUtils.getRelativeTimeSpanString(lastHandshakeMillis, now, DateUtils.SECOND_IN_MILLIS).toString()
+    }
 }

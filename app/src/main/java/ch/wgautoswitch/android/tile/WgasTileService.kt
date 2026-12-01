@@ -2,6 +2,7 @@ package ch.wgautoswitch.android.tile
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -9,6 +10,7 @@ import ch.wgautoswitch.android.MainActivity
 import ch.wgautoswitch.android.service.Command
 import ch.wgautoswitch.android.service.ServiceState
 import ch.wgautoswitch.android.service.WgasVpnService
+import ch.wgautoswitch.android.ui.stateIcon
 import ch.wgautoswitch.android.ui.stateTitle
 import ch.wgautoswitch.decide.Target
 
@@ -43,6 +45,7 @@ class WgasTileService : TileService() {
             Target.BLOCK, Target.ON -> Tile.STATE_ACTIVE
         }
         tile.subtitle = stateTitle(s)
+        tile.icon = Icon.createWithResource(this, stateIcon(s?.current))
         tile.updateTile()
     }
 

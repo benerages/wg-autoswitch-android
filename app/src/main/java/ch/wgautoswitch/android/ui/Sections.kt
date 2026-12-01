@@ -1,10 +1,10 @@
 package ch.wgautoswitch.android.ui
 
-import android.provider.Settings
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -41,11 +41,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -140,9 +144,7 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
     }
     // The one deliberate motion of the app: the card fades into the new state colour, so a
     // switch is noticed. "Remove animations" (animator duration scale 0) makes it jump.
-    val reduceMotion = remember {
-        Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
+    val reduceMotion = rememberReduceMotion()
     val spec: AnimationSpec<Color> = if (reduceMotion) snap() else tween(durationMillis = 250)
     val bg by animateColorAsState(bgTarget, spec, label = "status-bg")
     val fg by animateColorAsState(fgTarget, spec, label = "status-fg")
@@ -175,9 +177,21 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
     ) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // Shield beside the title only; the reason runs the full width below
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Live region: TalkBack announces a new state even while the user is elsewhere on screen
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            ) {
                 StateShield(s?.current, fg, bg, Modifier.size(32.dp))
-                Text(stateTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Column {
+                    // "Protected" alone as the title; the tunnel goes below, so the state stays the
+                    // biggest word and the title wraps well with large text
+                    Text(cardTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    if (s?.current == Target.ON && s.tunnel != null) {
+                        Text(stringResource(R.string.status_via_tunnel, s.tunnel), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
             }
             Text(
                 if (s == null) stringResource(R.string.status_not_running_hint) else stringResource(causeText(s.cause)),
@@ -195,11 +209,7 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
                     listOf(
                         stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, running.rxBytes),
                         stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, running.txBytes),
-                        stringResource(R.string.stats_handshake) to (
-                            running.lastHandshakeMillis?.let {
-                                DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
-                            } ?: stringResource(R.string.stats_handshake_never)
-                            ),
+                        stringResource(R.string.stats_handshake) to handshakeText(running.lastHandshakeMillis),
                     ),
                     labelColor = Color.Unspecified,     // card's content colour
                     labelStyle = MaterialTheme.typography.bodySmall,
@@ -230,6 +240,11 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
 private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
     var pauseOpen by rememberSaveable { mutableStateOf(false) }
     var confirmStop by remember { mutableStateOf(false) }
+    val chevronTurn by animateFloatAsState(
+        targetValue = if (pauseOpen) 180f else 0f,
+        animationSpec = if (rememberReduceMotion()) snap() else tween(durationMillis = 200),
+        label = "pause-chevron",
+    )
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -245,7 +260,14 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) {
                     Text(stringResource(R.string.pause_label), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-                    Text(if (pauseOpen) "–" else "›", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // Chevron down that turns up when open: this folds open in place, it does not
+                    // lead to another screen (which a "›" would promise)
+                    Icon(
+                        CHEVRON_DOWN,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(chevronTurn),
+                    )
                 }
                 if (pauseOpen) {
                     Box(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) {
@@ -320,13 +342,13 @@ fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
         item(key = "log-empty") { Hint(stringResource(R.string.log_empty), warn = false) }
     }
     var lastDay: Long? = null
-    entries.asReversed().forEachIndexed { i, e ->
-        val day = dayStart(e.atMillis)
+    logLines(entries).asReversed().forEachIndexed { i, line ->
+        val day = dayStart(line.atMillis)
         if (day != lastDay) {
             lastDay = day
             item(key = "log-day-$day") { LogDay(day) }
         }
-        item(key = "log-$i-${e.atMillis}") { LogRow(e) }
+        item(key = "log-$i-${line.atMillis}") { LogRow(line) }
     }
 }
 
@@ -347,27 +369,25 @@ private fun LogDay(dayStart: Long) {
 }
 
 @Composable
-private fun LogRow(e: EventLog.Entry) {
+private fun LogRow(line: LogLine) {
     val sc = WgasTheme.state
-    val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.atMillis))
+    val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(line.atMillis))
     // First line: what happened and where; second line, quieter: why
-    val (dot, head, why) = when (e) {
-        is EventLog.Entry.State -> {
-            val state = when (e.target) {
-                Target.OFF -> stringResource(R.string.status_title_off)
-                Target.BLOCK -> stringResource(R.string.status_title_block)
-                Target.ON -> stringResource(R.string.status_title_on, e.tunnel.orEmpty())
-            }
+    val (dot, head, why) = when (line) {
+        is LogLine.State -> {
+            val e = line.to
             val colour = when (e.target) {
                 Target.OFF -> sc.offDot
                 Target.BLOCK -> sc.block
                 Target.ON -> sc.on
             }
+            // A network change in one line: "Blocked → Protected – wg-fiji"
+            val state = listOfNotNull(line.from?.let { logStateText(it) }, logStateText(e)).joinToString(" → ")
             val where = e.nets.map { netText(it) }.joinToString(", ")
             Triple(colour, if (where.isEmpty()) state else "$state · $where", stringResource(causeText(e.cause)))
         }
         // Errors in the error colour, never in the BLOCK colour: blocked is a safe state
-        is EventLog.Entry.Error -> Triple(MaterialTheme.colorScheme.error, stringResource(e.code.label()), e.detail)
+        is LogLine.Error -> Triple(MaterialTheme.colorScheme.error, stringResource(line.entry.code.label()), line.entry.detail)
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -385,13 +405,20 @@ private fun LogRow(e: EventLog.Entry) {
             Text(
                 head,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (e is EventLog.Entry.Error) sc.warnOnSurface else MaterialTheme.colorScheme.onSurface,
+                color = if (line is LogLine.Error) sc.warnOnSurface else MaterialTheme.colorScheme.onSurface,
             )
             if (why != null) {
                 Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
+}
+
+@Composable
+private fun logStateText(e: EventLog.Entry.State): String = when (e.target) {
+    Target.OFF -> stringResource(R.string.status_title_off)
+    Target.BLOCK -> stringResource(R.string.status_title_block)
+    Target.ON -> stringResource(R.string.status_title_on, e.tunnel.orEmpty())
 }
 
 /** "Nordlicht" for Wi-Fi, "Ethernet (home.lan)", "Mobile data"; the kind alone if no name is known. */
@@ -466,11 +493,13 @@ internal fun SectionTitle(text: String) {
     )
 }
 
-/** Composable twin of Context.stateTitle(), reading through stringResource. */
+/** Title of the status card: the state alone; the tunnel name is shown below it. */
 @Composable
-private fun stateTitleText(s: Engine.Snapshot?): String = when (s?.current) {
-    null -> stringResource(R.string.status_title_not_running)
-    Target.OFF -> stringResource(R.string.status_title_off)
-    Target.BLOCK -> stringResource(R.string.status_title_block)
-    Target.ON -> stringResource(R.string.status_title_on, s.tunnel.orEmpty())
-}
+private fun cardTitleText(s: Engine.Snapshot?): String = stringResource(
+    when (s?.current) {
+        null -> R.string.status_title_not_running
+        Target.OFF -> R.string.status_title_off
+        Target.BLOCK -> R.string.status_title_block
+        Target.ON -> R.string.status_title_protected
+    },
+)

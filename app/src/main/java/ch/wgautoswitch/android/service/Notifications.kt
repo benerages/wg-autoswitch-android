@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import ch.wgautoswitch.android.MainActivity
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.causeText
+import ch.wgautoswitch.android.ui.stateIcon
 import ch.wgautoswitch.android.ui.stateTitle
 
 /**
@@ -33,7 +34,7 @@ internal object Notifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_shield)
+            .setSmallIcon(stateIcon(s?.current))
             .setContentTitle(context.stateTitle(s))
             .setContentIntent(open)
             .setOngoing(true)

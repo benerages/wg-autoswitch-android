@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Monochrome shield for the status bar and the Quick Settings tile -->
+<!-- OFF / not running: outlined shield (status bar, Quick Settings tile); BLOCK and ON
+     have their own shapes, as on the status card -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

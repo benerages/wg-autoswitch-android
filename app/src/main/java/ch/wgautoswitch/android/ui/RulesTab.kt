@@ -1,14 +1,19 @@
 package ch.wgautoswitch.android.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,6 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,9 +76,36 @@ fun LazyListScope.rulesTab(
     if (rules.isEmpty() && damaged == null) {
         item(key = "rules-empty") { Hint(stringResource(R.string.rules_empty), warn = false) }
     }
+    // The rules and the fixed last entry form one chain (checked top to bottom): a line in the
+    // left gutter links the numbered markers, so the order is visible, not just described
     itemsIndexed(rules, key = { _, r -> "rule-${r.name}" }) { i, r ->
-        RuleCard(i, r, isFirst = i == 0, isLast = i == rules.lastIndex, editable = damaged == null, actions = actions)
+        ChainStep(first = i == 0, last = false, marker = { NumberMarker(i + 1) }) {
+            RuleCard(i, r, isFirst = i == 0, isLast = i == rules.lastIndex, editable = damaged == null, actions = actions)
+        }
     }
+    item(key = "rules-rest") {
+        val sc = WgasTheme.state
+        val dot = if (defaultTunnel != null) sc.on else sc.block
+        ChainStep(first = rules.isEmpty(), last = true, marker = { EndMarker(dot) }) {
+            Card(
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.rules_rest_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.rules_rest_text), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (defaultTunnel != null) {
+                        Chip(stringResource(R.string.verdict_untrusted, defaultTunnel), sc.on, sc.onOn)
+                    } else {
+                        Chip(stringResource(R.string.verdict_untrusted_no_tunnel), sc.block, sc.onBlock)
+                    }
+                }
+            }
+        }
+    }
+    // Below the chain: a new rule is appended after the last rule, before "all other networks"
     if (damaged == null && rules.size < MAX_RULES) {
         item(key = "rules-new") {
             OutlinedButton(onClick = actions::newRule, modifier = Modifier.fillMaxWidth()) {
@@ -78,24 +113,51 @@ fun LazyListScope.rulesTab(
             }
         }
     }
-    item(key = "rules-rest") {
-        val sc = WgasTheme.state
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.rules_rest_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.rules_rest_text), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (defaultTunnel != null) {
-                    Chip(stringResource(R.string.verdict_untrusted, defaultTunnel), sc.on, sc.onOn)
-                } else {
-                    Chip(stringResource(R.string.verdict_untrusted_no_tunnel), sc.block, sc.onBlock)
-                }
-            }
-        }
+}
+
+/** Gutter width, top of the marker (level with the card title) and the list's item spacing. */
+private val GUTTER = 36.dp
+private val MARKER_TOP = 16.dp
+private val MARKER = 26.dp
+private val ITEM_GAP = 12.dp
+
+/**
+ * One link of the chain: marker in the left gutter, card beside it. The line runs from the
+ * previous item (across the list's gap) through the marker to the next item.
+ */
+@Composable
+private fun ChainStep(first: Boolean, last: Boolean, marker: @Composable () -> Unit, content: @Composable () -> Unit) {
+    val line = MaterialTheme.colorScheme.outlineVariant
+    Row(
+        Modifier.fillMaxWidth().drawBehind {
+            val x = GUTTER.toPx() / 2
+            val centre = (MARKER_TOP + MARKER / 2).toPx()
+            val top = if (first) centre else -ITEM_GAP.toPx()
+            val bottom = if (last) centre else size.height
+            if (bottom > top) drawLine(line, Offset(x, top), Offset(x, bottom), strokeWidth = 2.dp.toPx())
+        },
+    ) {
+        Box(Modifier.width(GUTTER).padding(top = MARKER_TOP), contentAlignment = Alignment.TopCenter) { marker() }
+        Box(Modifier.weight(1f)) { content() }
+    }
+}
+
+@Composable
+private fun NumberMarker(n: Int) {
+    val sc = WgasTheme.state
+    Box(
+        Modifier.sizeIn(minWidth = MARKER, minHeight = MARKER).background(sc.offSurface, CircleShape).padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("$n", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = sc.offOnSurface)
+    }
+}
+
+/** End of the chain: a dot in the colour of what every other network gets. */
+@Composable
+private fun EndMarker(colour: Color) {
+    Box(Modifier.size(MARKER), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(14.dp).background(colour, CircleShape))
     }
 }
 
@@ -115,7 +177,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${index + 1}. ${r.name} · ${stringResource(r.kind.label())}",
+                    "${r.name} · ${stringResource(r.kind.label())}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),

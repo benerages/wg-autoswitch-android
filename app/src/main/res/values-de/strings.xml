@@ -102,7 +102,6 @@
 
     <!-- Tunnel -->
     <string name="tunnels_title">Tunnel</string>
-    <string name="tunnel_default">Standardtunnel</string>
     <string name="action_make_default">Als Standard</string>
     <string name="action_delete">Löschen</string>
     <string name="action_import_file">Datei importieren</string>
@@ -189,7 +188,6 @@
     <string name="tunnel_running_manual">Läuft · von dir gestartet</string>
     <string name="tunnel_running_auto">Läuft · von der Automatik</string>
     <string name="tunnel_starting">Wird gestartet …</string>
-    <string name="tunnel_off">Aus</string>
     <string name="tunnel_switch_desc">Tunnel %1$s ein oder aus</string>
     <string name="action_more">Weitere Aktionen für %1$s</string>
     <string name="action_delete_ellipsis">Löschen …</string>
@@ -251,4 +249,8 @@
     <string name="location_disclosure_text">WG-AutoSwitch erfasst Standortdaten, um Namen (SSID) und Kennung (BSSID) des verbundenen WLANs zu lesen – auch wenn die App geschlossen ist oder nicht verwendet wird. Nur so erkennt sie deine vertrauten Netze und schaltet den Tunnel zu Hause automatisch aus und überall sonst wieder ein.\n\nAndroid behandelt diese WLAN-Angaben als Standortdaten. Die App ermittelt nicht, wo du bist. Die Angaben bleiben auf diesem Gerät und werden nie übertragen.\n\nDamit die Regeln auch im Hintergrund wirken, braucht es zum Schluss «Immer zulassen».</string>
     <string name="action_continue">Weiter</string>
     <string name="action_not_now">Nicht jetzt</string>
+    <string name="status_title_protected">Geschützt</string>
+    <string name="status_via_tunnel">über %1$s</string>
+    <string name="stats_handshake_just_now">gerade eben</string>
+    <string name="tunnel_default_hint">Standard · für nicht vertraute Netze</string>
 </resources>

@@ -1,6 +1,7 @@
 package ch.wgautoswitch.android.ui
 
 import android.content.Context
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.service.Engine
@@ -15,6 +16,14 @@ import ch.wgautoswitch.decide.Target
  * Maps decide's language-neutral enums to string resources (English default, German in
  * values-de). Kept in one place so a new enum value fails to compile here, not at runtime.
  */
+
+/** Status bar and tile icon: the shield shape of the status card (outline / bar / filled with check). */
+@DrawableRes
+internal fun stateIcon(target: Target?): Int = when (target) {
+    null, Target.OFF -> R.drawable.ic_stat_shield
+    Target.BLOCK -> R.drawable.ic_stat_shield_block
+    Target.ON -> R.drawable.ic_stat_shield_on
+}
 
 @StringRes
 internal fun Kind.label(): Int = when (this) {

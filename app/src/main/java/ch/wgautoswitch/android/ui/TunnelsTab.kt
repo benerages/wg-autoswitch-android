@@ -1,12 +1,10 @@
 package ch.wgautoswitch.android.ui
 
-import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -140,36 +138,25 @@ private fun TunnelCard(
         Column(Modifier.padding(start = 18.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    // Name and "default" chip side by side while they fit; otherwise the chip
-                    // goes below (in a Row a long name would squeeze the chip to nothing)
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.align(Alignment.CenterVertically),
-                        )
-                        if (isDefault) {
-                            Box(Modifier.align(Alignment.CenterVertically)) {
-                                Chip(stringResource(R.string.tunnel_default), sc.offSurface, sc.offOnSurface)
-                            }
-                        }
+                    Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    // Subline only when it says something: running / starting, and what "default"
+                    // means. "Off" under every idle tunnel was noise.
+                    val status = when {
+                        running && byUser -> R.string.tunnel_running_manual
+                        running -> R.string.tunnel_running_auto
+                        starting -> R.string.tunnel_starting
+                        else -> null
                     }
-                    Text(
-                        stringResource(
-                            when {
-                                running && byUser -> R.string.tunnel_running_manual
-                                running -> R.string.tunnel_running_auto
-                                starting -> R.string.tunnel_starting
-                                else -> R.string.tunnel_off
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (status != null) {
+                        Text(stringResource(status), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                    if (isDefault) {
+                        Text(
+                            stringResource(R.string.tunnel_default_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 Switch(
                     checked = running || starting,
@@ -204,11 +191,7 @@ private fun TunnelCard(
                     listOf(
                         stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, stats.rxBytes),
                         stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, stats.txBytes),
-                        stringResource(R.string.stats_handshake) to (
-                            stats.lastHandshakeMillis?.let {
-                                DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
-                            } ?: stringResource(R.string.stats_handshake_never)
-                            ),
+                        stringResource(R.string.stats_handshake) to handshakeText(stats.lastHandshakeMillis),
                     ),
                     labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     labelStyle = MaterialTheme.typography.bodySmall,
