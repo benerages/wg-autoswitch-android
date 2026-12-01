@@ -18,10 +18,10 @@
     <string name="label_dns">DNS search domain</string>
     <string name="label_dhcp">DHCP server</string>
     <string name="label_internet">Internet</string>
-    <string name="label_rule">Matching rule</string>
     <string name="value_unknown">unknown</string>
     <string name="value_hidden">hidden</string>
     <string name="value_no_rule">no rule</string>
+    <string name="network_rule_short">rule %1$s</string>
 
     <string name="internet_validated">validated</string>
     <string name="internet_captive">captive portal – sign-in needed</string>

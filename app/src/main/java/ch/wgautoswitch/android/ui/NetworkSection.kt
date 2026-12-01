@@ -3,12 +3,15 @@ package ch.wgautoswitch.android.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -150,10 +153,10 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    listOfNotNull(stringResource(f.kind.label()), f.ssid).joinToString(" · "),
+                    listOfNotNull(f.ssid, stringResource(f.kind.label())).joinToString(" · "),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
@@ -163,17 +166,20 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
                 }
             }
 
-            // Verdict in the fixed state colours (never dynamic colours)
+            // One quiet line instead of a chip and a rule row: the status card above already
+            // shows the state; here only what this network gets and why. Dot in the fixed state colour.
             val want = v.wantTunnel
-            val (text, bg, fg) = when {
-                !f.carriesTraffic -> Triple(stringResource(R.string.internet_backup), sc.offSurface, sc.offOnSurface)
-                v.trusted -> Triple(stringResource(R.string.verdict_trusted), sc.offSurface, sc.offOnSurface)
-                want != null && want in tunnels ->
-                    Triple(stringResource(R.string.verdict_untrusted, want), sc.on, sc.onOn)
-                else -> Triple(stringResource(R.string.verdict_untrusted_no_tunnel), sc.block, sc.onBlock)
+            val (text, dot) = when {
+                !f.carriesTraffic -> stringResource(R.string.internet_backup) to sc.offDot
+                v.trusted -> stringResource(R.string.verdict_trusted) to sc.offDot
+                want != null && want in tunnels -> stringResource(R.string.verdict_untrusted, want) to sc.on
+                else -> stringResource(R.string.verdict_untrusted_no_tunnel) to sc.block
             }
-            Chip(text, bg, fg)
-            Property(stringResource(R.string.label_rule), v.rule ?: stringResource(R.string.value_no_rule))
+            val rule = v.rule?.let { stringResource(R.string.network_rule_short, it) } ?: stringResource(R.string.value_no_rule)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(end = 10.dp)) {
+                Box(Modifier.padding(top = 6.dp).size(9.dp).background(dot, CircleShape))
+                Text("$text · $rule", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
 
             if (open) {
                 if (f.kind == Kind.WIFI) {

@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
  * Principle: the three state colours are fixed per look and NEVER depend on dynamic
  * system colours (Material You) – the security signal must not change with the
  * wallpaper. In both looks OFF / BLOCK / ON also differ in lightness, not only in hue.
+ * The BLOCK hue (orange / amber) is used for BLOCK only; warnings and errors are rose,
+ * so "blocked – you are protected" never looks like "something is wrong".
  * Font: system font (no bundled font, guideline "small").
  */
 
@@ -51,8 +53,8 @@ private val ClearStateColors = StateColors(
     onBlock = Color(0xFFFFFFFF),
     on = Color(0xFF1D4ED8),         // white on it ≈ 6.7:1
     onOn = Color(0xFFFFFFFF),
-    warnSurface = Color(0xFFFFF7ED),
-    warnOnSurface = Color(0xFF7C2D12),
+    warnSurface = Color(0xFFFFF1F2),    // rose, not orange: orange means BLOCK
+    warnOnSurface = Color(0xFF9F1239),  // ≈ 7.3:1 on warnSurface
 )
 
 private val ClearColorScheme = lightColorScheme(
@@ -73,7 +75,7 @@ private val ClearColorScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE5E7EB),  // track of a switch that is off
     outline = Color(0xFF6B7280),            // switch thumb and border when off
     outlineVariant = Color(0xFFD9DDE3),     // borders of cards and outlined buttons, dividers
-    error = Color(0xFFC2410C),
+    error = Color(0xFFBE123C),              // rose ≈ 6.3:1 on white; distinct from BLOCK orange
     onError = Color(0xFFFFFFFF),
 )
 
@@ -87,8 +89,8 @@ private val NightStateColors = StateColors(
     onBlock = Color(0xFF000000),
     on = Color(0xFF4C8DFF),             // black on it ≈ 6.6:1; darker than BLOCK (1.75:1) – same blue idea as Clear
     onOn = Color(0xFF000000),
-    warnSurface = Color(0xFF2B1D08),
-    warnOnSurface = Color(0xFFFFD48A),  // ≈ 11:1
+    warnSurface = Color(0xFF2A0F17),    // rose, not amber: amber means BLOCK
+    warnOnSurface = Color(0xFFFFB3C1),  // ≈ 10.6:1
 )
 
 private val NightColorScheme = darkColorScheme(
@@ -110,7 +112,7 @@ private val NightColorScheme = darkColorScheme(
     surfaceContainerHighest = Color(0xFF22252B),  // track of a switch that is off
     outline = Color(0xFF8A919C),            // switch thumb and border when off
     outlineVariant = Color(0xFF363A42),     // borders of cards and outlined buttons, dividers
-    error = Color(0xFFFFB020),
+    error = Color(0xFFFF8FA3),              // rose ≈ 8.2:1 on surface; distinct from BLOCK amber
     onError = Color(0xFF000000),
 )
 

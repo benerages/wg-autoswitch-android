@@ -5,6 +5,7 @@ import ch.wgautoswitch.android.service.EventLog.Entry
 import ch.wgautoswitch.android.service.EventLog.ErrorCode
 import ch.wgautoswitch.decide.Decision
 import ch.wgautoswitch.decide.Iface
+import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Mode
 import ch.wgautoswitch.decide.Reason
 import ch.wgautoswitch.decide.Rule
@@ -105,7 +106,7 @@ class Engine(
             transition(Target.OFF, null, cause)
         } else {
             this.cause = cause                       // already OFF (e.g. paused): record why it stays off
-            log.add(Entry.State(wall(), Target.OFF, null, cause))
+            log.add(Entry.State(wall(), Target.OFF, null, cause, logNets()))
         }
         started = false
         publish()
@@ -266,7 +267,19 @@ class Engine(
         current = target
         tunnel = name
         cause = c
-        log.add(Entry.State(wall(), target, name, c))
+        log.add(Entry.State(wall(), target, name, c, logNets()))
+    }
+
+    /** Networks carrying traffic, for the log: Wi-Fi by SSID, Ethernet by its DNS domain. */
+    private fun logNets(): List<EventLog.Net> = ifaces.filter { it.carriesTraffic }.map { i ->
+        EventLog.Net(
+            i.kind,
+            when (i.kind) {
+                Kind.WIFI -> i.ssid
+                Kind.ETHERNET -> i.dnsDomains.firstOrNull()
+                else -> null
+            },
+        )
     }
 
     private fun error(f: Failure) {

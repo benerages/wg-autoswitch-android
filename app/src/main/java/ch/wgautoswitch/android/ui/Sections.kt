@@ -1,7 +1,12 @@
 package ch.wgautoswitch.android.ui
 
+import android.provider.Settings
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.service.Engine
@@ -49,6 +55,7 @@ import ch.wgautoswitch.android.service.EventLog
 import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.android.ui.theme.WgasTheme
+import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Target
 import java.text.DateFormat
 import java.util.Calendar
@@ -100,8 +107,10 @@ fun LazyListScope.statusSection(
     if (s == null && !hasTunnel) {
         item(key = "status-no-tunnel") { Hint(stringResource(R.string.hint_no_tunnel), warn = true) }
     }
-    if (s?.manual != null) {
-        item(key = "status-manual") { ManualBanner(s, actions::auto) }
+    // Manual switching itself is shown in the card (one main action "Back to automatic");
+    // a separate card only for the dangerous case: switched off where protection is due
+    if (s != null && s.manual != null && isUnprotectedManual(s)) {
+        item(key = "status-manual") { ManualBanner(s, onAuto = null) }
     }
     if (locationHint != null) {
         item(key = "status-location") {
@@ -124,19 +133,40 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
     val sc = WgasTheme.state
     val res = LocalResources.current
     val ctx = LocalContext.current
-    val (bg, fg) = when (s?.current) {
+    val (bgTarget, fgTarget) = when (s?.current) {
         null, Target.OFF -> sc.offSurface to sc.offOnSurface
         Target.BLOCK -> sc.block to sc.onBlock
         Target.ON -> sc.on to sc.onOn
     }
-    // Exactly one main action, the one that fits the state
-    val main: Pair<Int, () -> Unit>? = when {
-        s == null -> R.string.action_start to actions::start
-        s.pausedForMs != null && !s.strict -> R.string.action_resume to actions::resume
-        s.captive && !s.portalLoginActive && !s.strict -> R.string.action_portal_login to actions::portalLogin
-        s.current == Target.OFF -> R.string.action_switch_on_anyway to { actions.manual(true) }
-        s.current == Target.ON && !s.strict -> R.string.action_switch_off_tunnel to { actions.manual(false) }
-        else -> null
+    // The one deliberate motion of the app: the card fades into the new state colour, so a
+    // switch is noticed. "Remove animations" (animator duration scale 0) makes it jump.
+    val reduceMotion = remember {
+        Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+    val spec: AnimationSpec<Color> = if (reduceMotion) snap() else tween(durationMillis = 250)
+    val bg by animateColorAsState(bgTarget, spec, label = "status-bg")
+    val fg by animateColorAsState(fgTarget, spec, label = "status-fg")
+    // Exactly one main action, the one that fits the state; manual switching may add a quiet
+    // second one (the opposite switch), so "Back to automatic" stays the obvious way out
+    val main: Pair<Int, () -> Unit>?
+    var second: Pair<Int, () -> Unit>? = null
+    when {
+        s == null -> main = R.string.action_start to actions::start
+        s.pausedForMs != null && !s.strict -> main = R.string.action_resume to actions::resume
+        s.captive && !s.portalLoginActive && !s.strict -> main = R.string.action_portal_login to actions::portalLogin
+        s.manual != null -> {
+            main = R.string.action_back_to_auto to actions::auto
+            if (!s.strict) {
+                second = if (s.manual == Target.ON) {
+                    R.string.action_switch_off_tunnel to { actions.manual(false) }
+                } else {
+                    R.string.action_switch_on_anyway to { actions.manual(true) }
+                }
+            }
+        }
+        s.current == Target.OFF -> main = R.string.action_switch_on_anyway to { actions.manual(true) }
+        s.current == Target.ON && !s.strict -> main = R.string.action_switch_off_tunnel to { actions.manual(false) }
+        else -> main = null
     }
     Card(
         shape = MaterialTheme.shapes.large,
@@ -146,7 +176,7 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // Shield beside the title only; the reason runs the full width below
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(SHIELD_ICON, contentDescription = null, modifier = Modifier.size(32.dp))
+                StateShield(s?.current, fg, bg, Modifier.size(32.dp))
                 Text(stateTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
             Text(
@@ -184,6 +214,13 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) { Text(stringResource(main.first), fontWeight = FontWeight.Bold) }
             }
+            second?.let { (label, onClick) ->
+                TextButton(
+                    onClick = onClick,
+                    colors = ButtonDefaults.textButtonColors(contentColor = fg),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(label), textDecoration = TextDecoration.Underline) }
+            }
         }
     }
 }
@@ -193,7 +230,6 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
 private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
     var pauseOpen by rememberSaveable { mutableStateOf(false) }
     var confirmStop by remember { mutableStateOf(false) }
-    val sc = WgasTheme.state
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -232,7 +268,9 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
                 contentPadding = PaddingValues(horizontal = 18.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) {
-                Text(stringResource(R.string.action_stop_ellipsis), color = sc.warnOnSurface, modifier = Modifier.weight(1f))
+                // Neutral, not in a warning colour: the confirmation protects, and orange/amber
+                // belongs to BLOCK alone
+                Text(stringResource(R.string.action_stop_ellipsis), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -312,7 +350,8 @@ private fun LogDay(dayStart: Long) {
 private fun LogRow(e: EventLog.Entry) {
     val sc = WgasTheme.state
     val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.atMillis))
-    val (dot, text) = when (e) {
+    // First line: what happened and where; second line, quieter: why
+    val (dot, head, why) = when (e) {
         is EventLog.Entry.State -> {
             val state = when (e.target) {
                 Target.OFF -> stringResource(R.string.status_title_off)
@@ -324,9 +363,11 @@ private fun LogRow(e: EventLog.Entry) {
                 Target.BLOCK -> sc.block
                 Target.ON -> sc.on
             }
-            colour to "$state · ${stringResource(causeText(e.cause))}"
+            val where = e.nets.map { netText(it) }.joinToString(", ")
+            Triple(colour, if (where.isEmpty()) state else "$state · $where", stringResource(causeText(e.cause)))
         }
-        is EventLog.Entry.Error -> sc.block to listOfNotNull(stringResource(e.code.label()), e.detail).joinToString(" – ")
+        // Errors in the error colour, never in the BLOCK colour: blocked is a safe state
+        is EventLog.Entry.Error -> Triple(MaterialTheme.colorScheme.error, stringResource(e.code.label()), e.detail)
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -340,11 +381,27 @@ private fun LogRow(e: EventLog.Entry) {
             modifier = Modifier.widthIn(min = 44.dp),
         )
         Box(Modifier.padding(top = 6.dp).size(9.dp).background(dot, CircleShape))
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (e is EventLog.Entry.Error) sc.warnOnSurface else MaterialTheme.colorScheme.onSurface,
-        )
+        Column {
+            Text(
+                head,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (e is EventLog.Entry.Error) sc.warnOnSurface else MaterialTheme.colorScheme.onSurface,
+            )
+            if (why != null) {
+                Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** "Nordlicht" for Wi-Fi, "Ethernet (home.lan)", "Mobile data"; the kind alone if no name is known. */
+@Composable
+private fun netText(n: EventLog.Net): String {
+    val kind = stringResource(n.kind.label())
+    return when {
+        n.name == null -> kind
+        n.kind == Kind.WIFI -> n.name
+        else -> "$kind (${n.name})"
     }
 }
 
@@ -364,9 +421,9 @@ private fun dayStart(millis: Long): Long = Calendar.getInstance().run {
  * says plainly that traffic flows unprotected.
  */
 @Composable
-internal fun ManualBanner(s: Engine.Snapshot, onAuto: () -> Unit) {
+internal fun ManualBanner(s: Engine.Snapshot, onAuto: (() -> Unit)?) {
     val sc = WgasTheme.state
-    val unprotected = s.current == Target.OFF && s.decision?.target?.let { it != Target.OFF } == true
+    val unprotected = isUnprotectedManual(s)
     val bg = if (unprotected) sc.warnSurface else MaterialTheme.colorScheme.primaryContainer
     val fg = if (unprotected) sc.warnOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
     Card(
@@ -384,13 +441,20 @@ internal fun ManualBanner(s: Engine.Snapshot, onAuto: () -> Unit) {
                 stringResource(if (unprotected) R.string.manual_unprotected_text else R.string.manual_text),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(
-                onClick = onAuto,
-                colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
-            ) { Text(stringResource(R.string.action_back_to_auto)) }
+            // On the status tab the card above carries "Back to automatic"; no second button
+            if (onAuto != null) {
+                Button(
+                    onClick = onAuto,
+                    colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
+                ) { Text(stringResource(R.string.action_back_to_auto)) }
+            }
         }
     }
 }
+
+/** Switched off by hand on a network the automation would protect: traffic flows unprotected. */
+internal fun isUnprotectedManual(s: Engine.Snapshot): Boolean =
+    s.current == Target.OFF && s.decision?.target?.let { it != Target.OFF } == true
 
 @Composable
 internal fun SectionTitle(text: String) {

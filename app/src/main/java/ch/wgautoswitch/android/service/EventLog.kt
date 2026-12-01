@@ -1,5 +1,6 @@
 package ch.wgautoswitch.android.service
 
+import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Reason
 import ch.wgautoswitch.decide.Target
 import java.io.File
@@ -17,11 +18,23 @@ class EventLog(private val file: File?) {
     sealed interface Entry {
         val atMillis: Long
 
-        /** The applied state changed. [cause] is decide's reason or a user override. */
-        data class State(override val atMillis: Long, val target: Target, val tunnel: String?, val cause: Cause) : Entry
+        /**
+         * The applied state changed. [cause] is decide's reason or a user override; [nets]
+         * are the networks that carried traffic at that moment (stays on the device).
+         */
+        data class State(
+            override val atMillis: Long,
+            val target: Target,
+            val tunnel: String?,
+            val cause: Cause,
+            val nets: List<Net> = emptyList(),
+        ) : Entry
 
         data class Error(override val atMillis: Long, val code: ErrorCode, val detail: String?) : Entry
     }
+
+    /** A network as the log shows it: its kind and name (SSID; DNS domain for Ethernet), if known. */
+    data class Net(val kind: Kind, val name: String?)
 
     /** Why a state was applied: decide's own reason, or a user action that overrides it. */
     sealed interface Cause {
@@ -85,9 +98,17 @@ class EventLog(private val file: File?) {
     companion object {
         const val CAPACITY = 200
 
-        // Line format: millis \t S \t target \t tunnel \t cause   or   millis \t E \t code \t detail
+        // Line format: millis \t S \t target \t tunnel \t cause \t nets   or   millis \t E \t code \t detail
+        // nets: KIND US name, joined by RS (ASCII unit/record separators; names are cleaned of
+        // control characters). Lines without nets (written before nets existed) still decode.
+        private const val US = '\u001F'
+        private const val RS = '\u001E'
+
         internal fun encode(e: Entry): String = when (e) {
-            is Entry.State -> listOf(e.atMillis, "S", e.target.name, e.tunnel.orEmpty(), causeName(e.cause)).joinToString("\t")
+            is Entry.State -> listOf(
+                e.atMillis, "S", e.target.name, e.tunnel.orEmpty(), causeName(e.cause),
+                e.nets.joinToString(RS.toString()) { it.kind.name + US + clean(it.name.orEmpty()).take(MAX_NAME) },
+            ).joinToString("\t")
             is Entry.Error -> listOf(e.atMillis, "E", e.code.name, clean(e.detail.orEmpty())).joinToString("\t")
         }
 
@@ -95,10 +116,10 @@ class EventLog(private val file: File?) {
             val p = line.split('\t')
             val at = p.getOrNull(0)?.toLongOrNull() ?: return null
             return when (p.getOrNull(1)) {
-                "S" -> if (p.size != 5) null else {
+                "S" -> if (p.size != 5 && p.size != 6) null else {
                     val target = Target.entries.firstOrNull { it.name == p[2] } ?: return null
                     val cause = causeOf(p[4]) ?: return null
-                    Entry.State(at, target, p[3].ifEmpty { null }, cause)
+                    Entry.State(at, target, p[3].ifEmpty { null }, cause, netsOf(p.getOrNull(5).orEmpty()))
                 }
                 "E" -> if (p.size != 4) null else {
                     val code = ErrorCode.entries.firstOrNull { it.name == p[2] } ?: return null
@@ -125,7 +146,16 @@ class EventLog(private val file: File?) {
             else -> null
         }
 
-        /** Details are short technical texts; keep them single-line and bounded. */
-        private fun clean(s: String) = s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').take(200)
+        private fun netsOf(s: String): List<Net> =
+            if (s.isEmpty()) emptyList() else s.split(RS).mapNotNull { part ->
+                val kind = Kind.entries.firstOrNull { it.name == part.substringBefore(US) } ?: return@mapNotNull null
+                Net(kind, part.substringAfter(US, "").ifEmpty { null })
+            }
+
+        /** An SSID has at most 32 bytes; a DNS domain is longer but only shown as a hint. */
+        private const val MAX_NAME = 64
+
+        /** Texts stay single-line and bounded; control characters (incl. the separators) become spaces. */
+        private fun clean(s: String) = s.map { if (it.isISOControl()) ' ' else it }.joinToString("").take(200)
     }
 }

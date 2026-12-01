@@ -3,6 +3,7 @@ package ch.wgautoswitch.android.service
 import ch.wgautoswitch.android.service.EventLog.Cause
 import ch.wgautoswitch.android.service.EventLog.Entry
 import ch.wgautoswitch.android.service.EventLog.ErrorCode
+import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Reason
 import ch.wgautoswitch.decide.Target
 import java.io.File
@@ -44,6 +45,25 @@ class EventLogTest {
         val f = tmpFile()
         f.writeText("garbage\n12\tS\tON\twg\tR:UNTRUSTED\n13\tS\tMAYBE\t\tR:TRUSTED\n14\tE\tNOPE\t\n15\tS\tOFF\t\tR:WHAT")
         assertEquals(listOf<Entry>(Entry.State(12, Target.ON, "wg", Cause.Decided(Reason.UNTRUSTED))), EventLog(f).all())
+    }
+
+    @Test fun networksSurviveRestartAndSeparatorsInNamesAreNeutralised() {
+        val f = tmpFile()
+        EventLog(f).add(
+            Entry.State(
+                7, Target.ON, "wg", Cause.Decided(Reason.UNTRUSTED),
+                listOf(EventLog.Net(Kind.WIFI, "Café\tA\u001FB\u001EC"), EventLog.Net(Kind.ETHERNET, null), EventLog.Net(Kind.MOBILE, null)),
+            ),
+        )
+        val nets = (EventLog(f).all().single() as Entry.State).nets
+        assertEquals(
+            listOf(EventLog.Net(Kind.WIFI, "Café A B C"), EventLog.Net(Kind.ETHERNET, null), EventLog.Net(Kind.MOBILE, null)),
+            nets,
+        )
+    }
+
+    @Test fun linesWithoutNetworksStillDecode() {
+        assertEquals(Entry.State(9, Target.OFF, null, Cause.Decided(Reason.TRUSTED)), EventLog.decode("9\tS\tOFF\t\tR:TRUSTED"))
     }
 
     @Test fun decodeRejectsWrongFieldCount() {

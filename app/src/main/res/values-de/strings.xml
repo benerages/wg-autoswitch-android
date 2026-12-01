@@ -16,10 +16,10 @@
     <string name="label_dns">DNS-Suchdomäne</string>
     <string name="label_dhcp">DHCP-Server</string>
     <string name="label_internet">Internet</string>
-    <string name="label_rule">Passende Regel</string>
     <string name="value_unknown">unbekannt</string>
     <string name="value_hidden">verborgen</string>
     <string name="value_no_rule">keine Regel</string>
+    <string name="network_rule_short">Regel %1$s</string>
 
     <string name="internet_validated">geprüft</string>
     <string name="internet_captive">Captive Portal – Anmeldung nötig</string>

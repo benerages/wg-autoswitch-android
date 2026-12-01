@@ -304,4 +304,11 @@ class EngineTest {
         val states = log.all().filterIsInstance<EventLog.Entry.State>().map { it.target }
         assertEquals(listOf(Target.BLOCK, Target.ON), states)
     }
+
+    @Test fun logNamesTheNetworksThatCarryTraffic() {
+        startedAt(listOf(HOME, MOBILE.copy(carriesTraffic = false)))
+        val last = log.all().filterIsInstance<EventLog.Entry.State>().last()
+        assertEquals(Target.OFF, last.target)
+        assertEquals(listOf(EventLog.Net(Kind.WIFI, "MyWiFi")), last.nets)   // backup mobile data is left out
+    }
 }

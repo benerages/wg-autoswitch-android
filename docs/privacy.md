@@ -15,8 +15,8 @@ or to third parties, and contains no analytics, advertising or tracking.**
 |---|---|---|
 | WireGuard tunnel configurations (including private keys) | to set up the tunnels you imported | on the device, encrypted with AES-256-GCM, key in the Android Keystore; excluded from backups |
 | Rules (network names, BSSIDs, gateway addresses, DNS domains) | to recognise trusted networks | on the device; excluded from backups |
-| Name (SSID) and identifier (BSSID) of the connected Wi-Fi, security type, gateway, DNS domain | to decide whether a network is trusted | read when the network changes, kept in memory only; written to a rule only when you save one |
-| Event log (state changes and errors, at most 200 entries) | to show you what the app did | on the device |
+| Name (SSID) and identifier (BSSID) of the connected Wi-Fi, security type, gateway, DNS domain | to decide whether a network is trusted | read when the network changes, kept in memory; written to a rule only when you save one, and the Wi-Fi name (not the BSSID) to the event log |
+| Event log (state changes with the network name – Wi-Fi SSID or Ethernet DNS domain – and errors, at most 200 entries) | to show you what the app did and where | on the device; excluded from backups; deleted with the app |
 
 ### Location permission
 
@@ -71,8 +71,8 @@ Entwickler oder an Dritte und enthält weder Analyse noch Werbung noch Tracking.
 |---|---|---|
 | WireGuard-Tunnelkonfigurationen (inkl. privater Schlüssel) | um die importierten Tunnel aufzubauen | auf dem Gerät, verschlüsselt mit AES-256-GCM, Schlüssel im Android Keystore; von Sicherungen ausgenommen |
 | Regeln (Netznamen, BSSIDs, Gateway-Adressen, DNS-Domänen) | um vertraute Netze zu erkennen | auf dem Gerät; von Sicherungen ausgenommen |
-| Name (SSID) und Kennung (BSSID) des verbundenen WLANs, Sicherheitstyp, Gateway, DNS-Domäne | um zu entscheiden, ob ein Netz vertraut ist | bei einem Netzwechsel gelesen, nur im Arbeitsspeicher; in eine Regel nur, wenn du sie speicherst |
-| Ereignisprotokoll (Zustandswechsel und Fehler, höchstens 200 Einträge) | um dir zu zeigen, was die App getan hat | auf dem Gerät |
+| Name (SSID) und Kennung (BSSID) des verbundenen WLANs, Sicherheitstyp, Gateway, DNS-Domäne | um zu entscheiden, ob ein Netz vertraut ist | bei einem Netzwechsel gelesen, im Arbeitsspeicher; in eine Regel nur, wenn du sie speicherst, und der WLAN-Name (nicht die BSSID) ins Ereignisprotokoll |
+| Ereignisprotokoll (Zustandswechsel mit Netzname – WLAN-SSID oder DNS-Domäne bei Ethernet – und Fehler, höchstens 200 Einträge) | um dir zu zeigen, was die App wo getan hat | auf dem Gerät; von Sicherungen ausgenommen; wird mit der App gelöscht |
 
 ### Standortberechtigung
 
