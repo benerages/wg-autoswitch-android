@@ -49,7 +49,10 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <!-- adjustResize: the keyboard is reported as an inset (safeDrawing), so the
+                 editors scroll their last fields and the save button above it -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

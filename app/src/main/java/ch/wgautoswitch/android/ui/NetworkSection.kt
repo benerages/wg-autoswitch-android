@@ -226,12 +226,7 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
 }
 
 @Composable
-internal fun Property(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Text(value, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
-    }
-}
+internal fun Property(label: String, value: String) = LabelValue(label, value)
 
 @Composable
 internal fun Chip(text: String, bg: Color, fg: Color) {

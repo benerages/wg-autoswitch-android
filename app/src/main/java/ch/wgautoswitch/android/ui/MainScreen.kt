@@ -4,7 +4,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.AlertDialog
@@ -26,6 +28,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.service.Engine
@@ -88,21 +91,21 @@ fun MainScreen(state: UiState, actions: MainActions) {
     }
     val editor = state.editor
     if (editor != null) {
-        Scaffold { inner ->
+        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
             TunnelEditor(editor, actions::saveTunnel, actions::closeEditor, Modifier.padding(inner))
         }
         return
     }
     val ruleEditor = state.ruleEditor
     if (ruleEditor != null) {
-        Scaffold { inner ->
+        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
             RuleEditor(ruleEditor, actions::saveRule, actions::closeRuleEditor, Modifier.padding(inner))
         }
         return
     }
     if (state.settings) {
         BackHandler(onBack = actions::closeSettings)
-        Scaffold { inner ->
+        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
             LazyColumn(
                 modifier = Modifier.padding(inner),
                 contentPadding = PaddingValues(16.dp),
@@ -115,6 +118,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             // Hairline above the bar: in the dark look the bar would otherwise merge with the content
             Column {
@@ -125,7 +129,8 @@ fun MainScreen(state: UiState, actions: MainActions) {
                             selected = state.tab == tab,
                             onClick = { actions.selectTab(tab) },
                             icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(stringResource(label)) },
+                            // One line: the bar has a fixed height, a second line would be cut off
+                            label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         )
                     }
                 }
@@ -200,7 +205,7 @@ private fun LocationDisclosureDialog(onAccept: () -> Unit, onDismiss: () -> Unit
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.location_disclosure_title)) },
-        text = { Text(stringResource(R.string.location_disclosure_text)) },
+        text = { DialogText(stringResource(R.string.location_disclosure_text)) },
         confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.action_continue)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_not_now)) } },
     )

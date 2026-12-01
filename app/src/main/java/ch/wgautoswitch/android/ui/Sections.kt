@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -160,17 +161,21 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
             }
             val running = stats?.takeIf { s?.current == Target.ON && it.tunnel == s.tunnel }
             if (running != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    CardStat(stringResource(R.string.stats_received), Formatter.formatShortFileSize(ctx, running.rxBytes), Modifier.weight(1f))
-                    CardStat(stringResource(R.string.stats_sent), Formatter.formatShortFileSize(ctx, running.txBytes), Modifier.weight(1f))
-                    CardStat(
-                        stringResource(R.string.stats_handshake),
-                        running.lastHandshakeMillis?.let {
-                            DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
-                        } ?: stringResource(R.string.stats_handshake_never),
-                        Modifier.weight(1f),
-                    )
-                }
+                StatsBlock(
+                    listOf(
+                        stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, running.rxBytes),
+                        stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, running.txBytes),
+                        stringResource(R.string.stats_handshake) to (
+                            running.lastHandshakeMillis?.let {
+                                DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
+                            } ?: stringResource(R.string.stats_handshake_never)
+                            ),
+                    ),
+                    labelColor = Color.Unspecified,     // card's content colour
+                    labelStyle = MaterialTheme.typography.bodySmall,
+                    valueStyle = MaterialTheme.typography.titleMedium,
+                    valueWeight = FontWeight.Bold,
+                )
             }
             if (main != null) {
                 Button(
@@ -180,14 +185,6 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
                 ) { Text(stringResource(main.first), fontWeight = FontWeight.Bold) }
             }
         }
-    }
-}
-
-@Composable
-private fun CardStat(label: String, value: String, modifier: Modifier) {
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.bodySmall)
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -215,13 +212,14 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
                     Text(if (pauseOpen) "–" else "›", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (pauseOpen) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
-                    ) {
-                        for ((m, label) in listOf(15 to R.string.pause_15min, 60 to R.string.pause_1h, 480 to R.string.pause_8h)) {
-                            OutlinedButton(onClick = { pauseOpen = false; actions.pause(m) }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(label))
+                    Box(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) {
+                        ButtonFlow {
+                            for ((m, label) in listOf(15 to R.string.pause_15min, 60 to R.string.pause_1h, 480 to R.string.pause_8h)) {
+                                OutlinedButton(
+                                    onClick = { pauseOpen = false; actions.pause(m) },
+                                    contentPadding = CompactButtonPadding,
+                                    modifier = Modifier.weight(1f),
+                                ) { Text(stringResource(label)) }
                             }
                         }
                     }
@@ -242,7 +240,7 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
         AlertDialog(
             onDismissRequest = { confirmStop = false },
             title = { Text(stringResource(R.string.confirm_stop_title)) },
-            text = { Text(stringResource(R.string.confirm_stop_text)) },
+            text = { DialogText(stringResource(R.string.confirm_stop_text)) },
             confirmButton = {
                 TextButton(onClick = { confirmStop = false; actions.stop() }) { Text(stringResource(R.string.action_stop)) }
             },
@@ -257,16 +255,20 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
 fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
     item(key = "appearance-title") { SectionTitle(stringResource(R.string.appearance_title)) }
     item(key = "appearance") {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        ButtonFlow {
             for ((m, label) in listOf(
                 ThemeMode.SYSTEM to R.string.theme_system,
                 ThemeMode.LIGHT to R.string.theme_light,
                 ThemeMode.DARK to R.string.theme_dark,
             )) {
                 if (m == mode) {
-                    Button(onClick = { onChange(m) }, modifier = Modifier.weight(1f)) { Text(stringResource(label)) }
+                    Button(onClick = { onChange(m) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(label))
+                    }
                 } else {
-                    OutlinedButton(onClick = { onChange(m) }, modifier = Modifier.weight(1f)) { Text(stringResource(label)) }
+                    OutlinedButton(onClick = { onChange(m) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(label))
+                    }
                 }
             }
         }

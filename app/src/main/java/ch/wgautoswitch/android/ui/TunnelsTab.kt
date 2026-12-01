@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -102,11 +103,11 @@ fun LazyListScope.tunnelsTab(
         }
     }
     item(key = "tunnels-actions") {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = actions::importFile, modifier = Modifier.weight(1f)) {
+        ButtonFlow {
+            OutlinedButton(onClick = actions::importFile, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.action_import_file))
             }
-            OutlinedButton(onClick = actions::importClipboard, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = actions::importClipboard, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.action_import_clipboard))
             }
         }
@@ -139,9 +140,23 @@ private fun TunnelCard(
         Column(Modifier.padding(start = 18.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        if (isDefault) Chip(stringResource(R.string.tunnel_default), sc.offSurface, sc.offOnSurface)
+                    // Name and "default" chip side by side while they fit; otherwise the chip
+                    // goes below (in a Row a long name would squeeze the chip to nothing)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.align(Alignment.CenterVertically),
+                        )
+                        if (isDefault) {
+                            Box(Modifier.align(Alignment.CenterVertically)) {
+                                Chip(stringResource(R.string.tunnel_default), sc.offSurface, sc.offOnSurface)
+                            }
+                        }
                     }
                     Text(
                         stringResource(
@@ -185,17 +200,22 @@ private fun TunnelCard(
                 }
             }
             if (stats != null) {
-                Row(Modifier.fillMaxWidth().padding(end = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatCell(stringResource(R.string.stats_received), Formatter.formatShortFileSize(ctx, stats.rxBytes), Modifier.weight(1f))
-                    StatCell(stringResource(R.string.stats_sent), Formatter.formatShortFileSize(ctx, stats.txBytes), Modifier.weight(1f))
-                    StatCell(
-                        stringResource(R.string.stats_handshake),
-                        stats.lastHandshakeMillis?.let {
-                            DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
-                        } ?: stringResource(R.string.stats_handshake_never),
-                        Modifier.weight(1f),
-                    )
-                }
+                StatsBlock(
+                    listOf(
+                        stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, stats.rxBytes),
+                        stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, stats.txBytes),
+                        stringResource(R.string.stats_handshake) to (
+                            stats.lastHandshakeMillis?.let {
+                                DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
+                            } ?: stringResource(R.string.stats_handshake_never)
+                            ),
+                    ),
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    labelStyle = MaterialTheme.typography.bodySmall,
+                    valueStyle = MaterialTheme.typography.bodyMedium,
+                    valueWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(end = 14.dp),
+                )
             }
         }
     }
@@ -204,7 +224,7 @@ private fun TunnelCard(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.confirm_delete_tunnel_title, name)) },
-            text = { Text(stringResource(R.string.confirm_delete_tunnel_text)) },
+            text = { DialogText(stringResource(R.string.confirm_delete_tunnel_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -215,14 +235,6 @@ private fun TunnelCard(
                 TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
-    }
-}
-
-@Composable
-private fun StatCell(label: String, value: String, modifier: Modifier) {
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 

@@ -174,7 +174,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.confirm_delete_rule_title, r.name)) },
-            text = { Text(stringResource(R.string.confirm_delete_rule_text)) },
+            text = { DialogText(stringResource(R.string.confirm_delete_rule_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false

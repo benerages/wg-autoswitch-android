@@ -94,6 +94,27 @@ phone's IP. During network changes and failed tunnel starts only these may appea
 tunnel: WireGuard UDP to the endpoint, DNS lookup of the endpoint (if it is a hostname), and
 Android's own connectivity checks and NTP (a known platform limit).
 
+## 6a. Small screen and large text
+
+No device needed beyond your own: emulate a small, low-resolution phone with adb and
+turn the text up. Reset afterwards with `adb shell wm size reset && adb shell wm density reset`.
+
+```sh
+adb shell wm size 720x1280      # small, low-resolution screen
+adb shell wm density 360        # ≈ 320 dp wide, the narrowest Android supports
+adb shell settings put system font_scale 2.0   # largest font size (Android 14+); reset: 1.0
+```
+
+Check in English **and** German (German labels are longer), light and dark:
+
+- [ ] No text cut off mid-word, no label or value squeezed to an empty column (rule and network details, tunnel counters)
+- [ ] Button rows (pause 15 min / 1 h / 8 h, appearance, import, rule editor) move buttons to the next line instead of breaking words
+- [ ] Tunnel name and "Default tunnel" chip both visible
+- [ ] Tab labels stay on one line (shortened with "…" if needed), icons visible
+- [ ] Location disclosure and confirm dialogs: whole text readable by scrolling, both buttons visible
+- [ ] Rule editor with keyboard open: every field and "Save" reachable by scrolling
+- [ ] Landscape: nothing under the camera cutout or the navigation bar
+
 ## 7. What to send back
 
 - Results of S1–S6 (works / does not work, what you saw)

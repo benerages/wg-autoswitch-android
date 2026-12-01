@@ -96,12 +96,16 @@ fun RuleEditor(
         )
 
         GroupTitle(stringResource(R.string.rule_field_kind))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        ButtonFlow {
             for ((k, label) in listOf(Kind.WIFI to R.string.kind_wifi, Kind.ETHERNET to R.string.kind_ethernet)) {
                 if (f.kind == k) {
-                    Button(onClick = {}, modifier = Modifier.weight(1f)) { Text(stringResource(label)) }
+                    Button(onClick = {}, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(label))
+                    }
                 } else {
-                    OutlinedButton(onClick = { f = f.copy(kind = k) }, modifier = Modifier.weight(1f)) { Text(stringResource(label)) }
+                    OutlinedButton(onClick = { f = f.copy(kind = k) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(label))
+                    }
                 }
             }
         }
@@ -165,9 +169,13 @@ fun RuleEditor(
         Field(stringResource(R.string.label_dhcp), f.dhcpServer, { f = f.copy(dhcpServer = it) }, errors.messageFor(Field.DHCP), keyboard = ascii)
 
         errors.messageFor(Field.STRENGTH)?.let { ErrorText(it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_cancel)) }
-            Button(onClick = { onSave(state.index, f) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_save)) }
+        ButtonFlow {
+            TextButton(onClick = onCancel, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+            Button(onClick = { onSave(state.index, f) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.action_save))
+            }
         }
     }
 }
