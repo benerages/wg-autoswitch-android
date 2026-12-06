@@ -256,7 +256,13 @@
     <string name="stats_handshake_just_now">just now</string>
     <string name="tunnel_default_hint">Default · used on untrusted networks</string>
     <string name="import_read_failed">The file could not be read.</string>
-    <string name="error_too_many_tunnels">At most %1$d tunnels are supported.</string>
-    <string name="error_too_many_rules">At most %1$d rules are supported.</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="one">At most %1$d tunnel is supported.</item>
+        <item quantity="other">At most %1$d tunnels are supported.</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="one">At most %1$d rule is supported.</item>
+        <item quantity="other">At most %1$d rules are supported.</item>
+    </plurals>
     <string name="tunnel_start_failed">Start failed · blocked, retrying …</string>
 </resources>

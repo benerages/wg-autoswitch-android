@@ -117,8 +117,16 @@ internal fun MessageHint(m: Message) {
         is Message.Deleted -> stringResource(R.string.deleted_tunnel, m.tunnel)
         is Message.TunnelSaved -> (listOf(stringResource(R.string.saved_tunnel, m.tunnel)) + m.warnings.map { warningText(it) })
             .joinToString("\n• ")
-        Message.TooManyTunnels -> stringResource(R.string.error_too_many_tunnels, ch.wgautoswitch.decide.MAX_TUNNELS)
-        Message.TooManyRules -> stringResource(R.string.error_too_many_rules, ch.wgautoswitch.decide.MAX_RULES)
+        Message.TooManyTunnels -> LocalResources.current.getQuantityString(
+            R.plurals.error_too_many_tunnels,
+            ch.wgautoswitch.decide.MAX_TUNNELS,
+            ch.wgautoswitch.decide.MAX_TUNNELS,
+        )
+        Message.TooManyRules -> LocalResources.current.getQuantityString(
+            R.plurals.error_too_many_rules,
+            ch.wgautoswitch.decide.MAX_RULES,
+            ch.wgautoswitch.decide.MAX_RULES,
+        )
     }
     val warn = m is Message.SaveFailed || m is Message.ImportFailed ||
         m is Message.TooManyTunnels || m is Message.TooManyRules ||
