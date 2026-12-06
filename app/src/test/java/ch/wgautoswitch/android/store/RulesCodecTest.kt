@@ -49,7 +49,7 @@ class RulesCodecTest {
     @Test fun roundTrip() {
         val f = ok(EXAMPLE).let {
             it.copy(
-                noNetworkOn = true, mode = Mode.STRICT, defaultTunnel = null,
+                noNetworkOn = true, mode = Mode.STRICT, autoPortalLogin = true, defaultTunnel = null,
                 rules = it.rules + Rule("mesh", Kind.WIFI, "wg-home", ssid = "Mesh",
                     bssids = listOfNotNull(Mac.parse("00:11:22:33:44", true), Mac.parse("aa:bb:cc:dd:ee:ff")),
                     dhcpServer = "fe80::1", tlsPin = "pin1"),
@@ -102,5 +102,14 @@ class RulesCodecTest {
         val f = ok(EXAMPLE.replace("\"00:11:22:33:44:55\"", "[\"00:11:22:33:44:55\", \"00:11:22:33:44\"]"))
         assertEquals(2, f.rules[0].bssids.size)
         assertEquals(Code.INVALID_VALUE, failed(EXAMPLE.replace("\"00:11:22:33:44:55\"", "[]")).code)
+    }
+
+    @Test fun autoPortalLoginRequiresBoolean() {
+        assertEquals(false, ok(EXAMPLE).autoPortalLogin)
+        val enabled = ok(EXAMPLE.replace("\"mode\": \"frugal\"", "\"mode\": \"frugal\", \"auto_portal_login\": true"))
+        assertEquals(true, enabled.autoPortalLogin)
+        val bad = failed(EXAMPLE.replace("\"mode\": \"frugal\"", "\"mode\": \"frugal\", \"auto_portal_login\": \"yes\""))
+        assertEquals(Code.WRONG_TYPE, bad.code)
+        assertEquals("general.auto_portal_login", bad.path)
     }
 }

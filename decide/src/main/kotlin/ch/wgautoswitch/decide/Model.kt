@@ -142,9 +142,10 @@ data class Rule(
 /**
  * General settings (corresponds to Config or "general").
  *
- * @param tunnels      names of all existing, valid tunnels
- * @param noNetworkOn  no_network = on: keep the tunnel up even without a network
- * @param mode         becomes STRICT automatically when isLockdownEnabled() is true
+ * @param tunnels         names of all existing, valid tunnels
+ * @param noNetworkOn     no_network = on: keep the tunnel up even without a network
+ * @param mode            becomes STRICT automatically when isLockdownEnabled() is true
+ * @param autoPortalLogin briefly pause protection (FRUGAL + unlocked device only) when a captive portal is detected
  */
 data class Settings(
     val defaultTunnel: String?,
@@ -152,6 +153,7 @@ data class Settings(
     val noNetworkOn: Boolean = false,
     val mode: Mode = Mode.FRUGAL,
     val debounceMs: Long = DEFAULT_DEBOUNCE_MS,
+    val autoPortalLogin: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_DEBOUNCE_MS = 2500L

@@ -302,4 +302,15 @@
     <string name="tls_error_no_network">Geen passend actief netwerk verbonden.</string>
     <string name="tls_error_unreachable">Host kon op dit netwerk niet worden bereikt.</string>
     <string name="tls_error_failed">TLS-handshake mislukt – controleer host en poort.</string>
+
+    <!-- Captive portal-afhandeling -->
+    <string name="notif_portal_channel">Captive portal</string>
+    <string name="notif_portal_channel_description">Meldt wanneer een Wi-Fi-netwerk om een aanmeldpagina vraagt en biedt een snelle aanmeldknop.</string>
+    <string name="notif_portal_title">Wi-Fi-aanmelding vereist</string>
+    <string name="notif_portal_text">Verkeer is geblokkeerd. Het ingebouwde aanmeldscherm van Android kan direct verbinden, of sta aanmelden via de browser 5 min. toe.</string>
+    <string name="settings_portal_title">Captive portals</string>
+    <string name="settings_auto_portal_title">Kort pauzeren bij captive portals</string>
+    <string name="settings_auto_portal_desc">Wanneer Android een Wi-Fi-aanmeldpagina detecteert terwijl het toestel ontgrendeld is, wordt WireGuard automatisch 3 minuten gepauzeerd. Andere apps kunnen in die tijd ook onversleuteld verkeer over die Wi-Fi versturen.</string>
+    <string name="settings_auto_portal_strict">Uitgeschakeld in strenge modus (Android blokkeert verbindingen zonder VPN).</string>
+    <string name="settings_portal_default_note">Ook wanneer uitgeschakeld kan het ingebouwde Wi-Fi-aanmeldscherm van Android direct verbinden terwijl alle andere apps geblokkeerd blijven.</string>
 </resources>

@@ -302,4 +302,15 @@
     <string name="tls_error_no_network">Kein passendes aktives Netz verbunden.</string>
     <string name="tls_error_unreachable">Host ist in diesem Netz nicht erreichbar.</string>
     <string name="tls_error_failed">TLS-Handshake fehlgeschlagen – Host und Port prüfen.</string>
+
+    <!-- Captive-Portal-Umgang -->
+    <string name="notif_portal_channel">Anmeldeseite (Captive Portal)</string>
+    <string name="notif_portal_channel_description">Meldet, wenn ein WLAN eine Anmeldung verlangt, und bietet einen Button zur Portal-Anmeldung.</string>
+    <string name="notif_portal_title">WLAN-Anmeldung nötig</string>
+    <string name="notif_portal_text">Datenverkehr ist blockiert. Androids eigene Anmeldeseite kann sich direkt verbinden – oder 5 Min. Anmeldung im Browser erlauben.</string>
+    <string name="settings_portal_title">Anmeldeseiten (Captive Portal)</string>
+    <string name="settings_auto_portal_title">Bei Anmeldeseite kurz pausieren</string>
+    <string name="settings_auto_portal_desc">Wenn Android eine WLAN-Anmeldeseite erkennt und das Gerät entsperrt ist, WireGuard automatisch für 3 Minuten pausieren. In dieser Zeit können auch andere Apps ungeschützt über das WLAN senden.</string>
+    <string name="settings_auto_portal_strict">Im Modus „Strikt“ deaktiviert (Android blockiert Verbindungen ohne VPN).</string>
+    <string name="settings_portal_default_note">Auch wenn deaktiviert, kann sich Androids integrierte WLAN-Anmeldeseite direkt verbinden, während alle anderen Apps blockiert bleiben.</string>
 </resources>

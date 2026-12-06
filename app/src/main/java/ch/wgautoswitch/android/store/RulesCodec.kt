@@ -46,6 +46,7 @@ object RulesCodec {
         val debounceMs: Long = Settings.DEFAULT_DEBOUNCE_MS,
         val noNetworkOn: Boolean = false,
         val mode: Mode = Mode.FRUGAL,
+        val autoPortalLogin: Boolean = false,
         val rules: List<Rule> = emptyList(),
     ) {
         /** Settings for decide(); [tunnels] come from the tunnel store, [lockdown] from VpnService. */
@@ -55,6 +56,7 @@ object RulesCodec {
             noNetworkOn = noNetworkOn,
             mode = if (lockdown) Mode.STRICT else mode,
             debounceMs = debounceMs,
+            autoPortalLogin = autoPortalLogin,
         )
     }
 
@@ -90,7 +92,7 @@ object RulesCodec {
         if (version != VERSION) throw Fail(Code.UNSUPPORTED_VERSION, "version")
 
         val g = obj(o, "general", "") ?: JSONObject()
-        onlyKeys(g, "general", setOf("default_tunnel", "debounce_ms", "no_network", "unknown", "mode"))
+        onlyKeys(g, "general", setOf("default_tunnel", "debounce_ms", "no_network", "unknown", "mode", "auto_portal_login"))
         val noNetwork = str(g, "no_network", "general") ?: "off"
         if (noNetwork != "off" && noNetwork != "on") throw Fail(Code.INVALID_VALUE, "general.no_network")
         val unknown = str(g, "unknown", "general") ?: "on"
@@ -101,6 +103,7 @@ object RulesCodec {
             else -> throw Fail(Code.INVALID_VALUE, "general.mode")
         }
         val defaultTunnel = str(g, "default_tunnel", "general")?.takeUnless { it == "none" }
+        val autoPortalLogin = bool(g, "auto_portal_login", "general") ?: false
 
         val arr = arr(o, "rules", "") ?: JSONArray()
         val rules = (0 until arr.length()).map { i ->
@@ -113,6 +116,7 @@ object RulesCodec {
             debounceMs = (int(g, "debounce_ms", "general") ?: Settings.DEFAULT_DEBOUNCE_MS.toInt()).toLong(),
             noNetworkOn = noNetwork == "on",
             mode = mode,
+            autoPortalLogin = autoPortalLogin,
             rules = rules,
         )
     }
@@ -172,6 +176,12 @@ object RulesCodec {
         else -> throw Fail(Code.WRONG_TYPE, path(p, k))
     }
 
+    private fun bool(o: JSONObject, k: String, p: String): Boolean? = when (val v = o.opt(k)) {
+        null -> null
+        is Boolean -> v
+        else -> throw Fail(Code.WRONG_TYPE, path(p, k))
+    }
+
     private fun obj(o: JSONObject, k: String, p: String): JSONObject? = when (val v = o.opt(k)) {
         null -> null
         is JSONObject -> v
@@ -203,6 +213,7 @@ object RulesCodec {
             .put("no_network", if (f.noNetworkOn) "on" else "off")
             .put("unknown", "on")
             .put("mode", if (f.mode == Mode.STRICT) "strict" else "frugal")
+            .put("auto_portal_login", f.autoPortalLogin)
         val rules = JSONArray()
         for (r in f.rules) {
             val o = JSONObject()

@@ -311,4 +311,15 @@
     <string name="tls_error_no_network">No hay ninguna red activa coincidente conectada.</string>
     <string name="tls_error_unreachable">No se pudo alcanzar el host en esta red.</string>
     <string name="tls_error_failed">Falló el handshake TLS – comprueba el host y el puerto.</string>
+
+    <!-- Gestión de portales cautivos -->
+    <string name="notif_portal_channel">Portal cautivo</string>
+    <string name="notif_portal_channel_description">Avisa cuando una red Wi-Fi requiere iniciar sesión en un portal y ofrece un botón rápido.</string>
+    <string name="notif_portal_title">Inicio de sesión Wi-Fi necesario</string>
+    <string name="notif_portal_text">El tráfico está bloqueado. La pantalla de inicio de sesión integrada de Android puede conectarse directamente, o permite iniciar sesión en el navegador durante 5 min.</string>
+    <string name="settings_portal_title">Portales cautivos</string>
+    <string name="settings_auto_portal_title">Pausar brevemente en portales cautivos</string>
+    <string name="settings_auto_portal_desc">Cuando Android detecta una página de inicio de sesión Wi-Fi con el teléfono desbloqueado, pausa WireGuard automáticamente durante 3 minutos. Durante este tiempo otras apps también pueden enviar tráfico sin cifrar en ese Wi-Fi.</string>
+    <string name="settings_auto_portal_strict">Desactivado en modo estricto (Android bloquea las conexiones sin VPN).</string>
+    <string name="settings_portal_default_note">Incluso desactivado, la pantalla integrada de inicio de sesión Wi-Fi de Android puede conectarse directamente mientras todas las demás apps siguen bloqueadas.</string>
 </resources>

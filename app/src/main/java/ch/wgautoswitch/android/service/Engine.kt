@@ -33,6 +33,8 @@ class Engine(
     private val clock: () -> Long,
     /** Wall clock for log entries. */
     private val wall: () -> Long,
+    /** true when the screen is on and the device is unlocked (guards automatic portal login). */
+    private val deviceUnlocked: () -> Boolean = { true },
 ) {
     /** What the engine needs from storage, read fresh on every evaluation (files are tiny). */
     data class Inputs(val rules: List<Rule>, val settings: Settings, val valid: Boolean)
@@ -42,8 +44,12 @@ class Engine(
     data class Failure(val code: ErrorCode, val detail: String?)
 
     interface Effects {
-        /** Make the blocking TUN the active interface, then stop WireGuard if it runs. */
-        fun block(): Failure?
+        /**
+         * Make the blocking TUN the active interface, then stop WireGuard if it runs.
+         * When [allowPortalApp] is true, Android's system CaptivePortalLogin app bypasses BLOCK
+         * while every other app stays blocked.
+         */
+        fun block(allowPortalApp: Boolean = false): Failure?
         /** Start [tunnel]; called only while BLOCK is active, so the switch is gapless. */
         fun on(tunnel: String): Failure?
         /** Stop WireGuard and close the blocking TUN: no VPN interface left. */
@@ -69,6 +75,8 @@ class Engine(
         val portalLoginActive: Boolean,
         val lastError: ErrorCode?,
         val decision: Decision?,
+        /** true while a captive portal is waiting on device unlock for automatic portal sign-in. */
+        val autoPortalWaitingUnlock: Boolean = false,
     )
 
     private var current = Target.OFF
@@ -80,6 +88,9 @@ class Engine(
     private var manualTunnel: String? = null
     private var pausedUntil: Long? = null
     private var portalUntil: Long? = null
+    private var autoPortalUsed = false
+    private var autoPortalEnabled = false
+    private var blockAllowsPortal = false
     private var backoffAttempt = 0
     private var lastError: ErrorCode? = null
     private var lastDecision: Decision? = null
@@ -101,6 +112,9 @@ class Engine(
     /** User turns protection off completely, or the VPN permission was revoked. */
     fun stop(cause: Cause = Cause.Stopped) {
         Timer.entries.forEach(fx::cancel)
+        portalUntil = null
+        autoPortalUsed = false
+        blockAllowsPortal = false
         if (current != Target.OFF) {
             fx.off()
             transition(Target.OFF, null, cause)
@@ -121,10 +135,17 @@ class Engine(
             manual = null              // manual switching holds until the next real network change
             manualTunnel = null
             portalUntil = null
+            autoPortalUsed = false
             fx.cancel(Timer.PORTAL_END)
             backoffAttempt = 0
         }
         evaluate(changed)
+    }
+
+    /** Device was unlocked while a captive portal was held back in BLOCK. */
+    fun onDeviceUnlocked() {
+        if (!started || autoPortalUsed || lastDecision?.reason != Reason.CAPTIVE) return
+        evaluate(networkChanged = false)
     }
 
     fun onTimer(timer: Timer) {
@@ -201,6 +222,13 @@ class Engine(
     }
 
     fun allowPortalLogin(durationMs: Long) {
+        if (!started) return
+        if (inputs().settings.mode == Mode.STRICT) {
+            strict = true
+            publish()
+            return
+        }
+        autoPortalUsed = true
         portalUntil = clock() + durationMs
         fx.schedule(Timer.PORTAL_END, durationMs)
         apply(desired())
@@ -208,7 +236,13 @@ class Engine(
 
     // ------------------------------------------------------------ decision
 
-    private data class Desired(val target: Target, val tunnel: String?, val cause: Cause, val debounceMs: Long)
+    private data class Desired(
+        val target: Target,
+        val tunnel: String?,
+        val cause: Cause,
+        val debounceMs: Long,
+        val allowPortalApp: Boolean = false,
+    )
 
     private fun desired(): Desired {
         val inp = inputs()
@@ -216,10 +250,15 @@ class Engine(
         if (pausedUntil?.let { it <= now } == true) pausedUntil = null   // timers may be late in Doze
         if (portalUntil?.let { it <= now } == true) portalUntil = null
         strict = inp.settings.mode == Mode.STRICT
+        autoPortalEnabled = inp.settings.autoPortalLogin
         if (strict) {
             if (pausedUntil != null) {
                 pausedUntil = null
                 fx.cancel(Timer.PAUSE_END)
+            }
+            if (portalUntil != null) {
+                portalUntil = null
+                fx.cancel(Timer.PORTAL_END)
             }
             if (manual == Target.OFF) manual = null
         }
@@ -240,23 +279,44 @@ class Engine(
                 val t = (manualTunnel ?: inp.settings.defaultTunnel)?.takeIf { it in inp.settings.tunnels }
                 Desired(if (t != null) Target.ON else Target.BLOCK, t, Cause.Manual, delay)
             }
-            else -> Desired(d.target, d.tunnel, Cause.Decided(d.reason), delay)
+            else -> Desired(
+                target = d.target,
+                tunnel = d.tunnel,
+                cause = Cause.Decided(d.reason),
+                debounceMs = delay,
+                allowPortalApp = d.target == Target.BLOCK && d.reason == Reason.CAPTIVE && !strict,
+            )
         }
     }
 
     /** Network-driven: asymmetric rule via decide's plan(). */
     private fun evaluate(networkChanged: Boolean) {
         if (!started) return
-        val w = desired()
+        var w = desired()
+        if (w.cause == Cause.Decided(Reason.CAPTIVE) && autoPortalEnabled && !strict &&
+            manual == null && pausedUntil == null && portalUntil == null && !autoPortalUsed && deviceUnlocked()
+        ) {
+            autoPortalUsed = true
+            portalUntil = clock() + AUTO_PORTAL_LOGIN_MS
+            fx.schedule(Timer.PORTAL_END, AUTO_PORTAL_LOGIN_MS)
+            w = desired()
+        }
         val p = plan(current, w.target, networkChanged)
-        p.now?.let { if (it == Target.BLOCK) setBlock(w.cause) }
+        p.now?.let { if (it == Target.BLOCK) setBlock(w.cause, allowPortalApp = w.allowPortalApp) }
         val tunnelSwitch = w.target == Target.ON && current == Target.ON && w.tunnel != tunnel
         if (p.later != null || tunnelSwitch) {
+            if (current == Target.BLOCK && blockAllowsPortal && !w.allowPortalApp) {
+                setBlock(cause, allowPortalApp = false)
+            }
             fx.schedule(Timer.DEBOUNCE, w.debounceMs)
         } else {
             fx.cancel(Timer.DEBOUNCE)
-            // Keep cause current when already in the decided state (e.g. BLOCK(Starting) → BLOCK(CAPTIVE))
-            if (w.target == current && w.tunnel == tunnel) cause = w.cause
+            if (w.target == Target.BLOCK && current == Target.BLOCK) {
+                // Keep cause and CaptivePortalLogin bypass in sync when already in BLOCK
+                setBlock(w.cause, allowPortalApp = w.allowPortalApp)
+            } else if (w.target == current && w.tunnel == tunnel) {
+                cause = w.cause
+            }
         }
         publish()
     }
@@ -267,7 +327,7 @@ class Engine(
         fx.cancel(Timer.DEBOUNCE)
         when (w.target) {
             Target.BLOCK -> {
-                setBlock(w.cause)
+                setBlock(w.cause, allowPortalApp = w.allowPortalApp)
                 if (current == Target.BLOCK) {
                     backoffAttempt = 0
                     fx.cancel(Timer.BACKOFF)
@@ -315,21 +375,32 @@ class Engine(
         publish()
     }
 
-    private fun setBlock(c: Cause) {
-        if (current == Target.BLOCK) {
+    private fun setBlock(c: Cause, allowPortalApp: Boolean = false) {
+        if (current == Target.BLOCK && blockAllowsPortal == allowPortalApp) {
             cause = c
             return
         }
-        val failure = fx.block()
+        val failure = fx.block(allowPortalApp)
         if (failure != null) {
             error(failure)
             return
         }
-        transition(Target.BLOCK, null, c)
+        blockAllowsPortal = allowPortalApp
+        if (current == Target.BLOCK) {
+            cause = c
+        } else {
+            transition(Target.BLOCK, null, c)
+        }
     }
 
     private fun transition(target: Target, name: String?, c: Cause) {
         if (target == current && name == tunnel) return
+        if (target != Target.BLOCK) blockAllowsPortal = false
+        if (target == Target.ON || (target == Target.OFF && c != Cause.Decided(Reason.CAPTIVE_LOGIN))) {
+            portalUntil = null
+            autoPortalUsed = false
+            fx.cancel(Timer.PORTAL_END)
+        }
         current = target
         tunnel = name
         cause = c
@@ -354,16 +425,20 @@ class Engine(
     }
 
     private fun publish() {
+        val captive = lastDecision?.captiveHold == true
+        val waitingUnlock = lastDecision?.reason == Reason.CAPTIVE && autoPortalEnabled &&
+            !strict && manual == null && pausedUntil == null && portalUntil == null && !autoPortalUsed
         fx.publish(
             Snapshot(
                 current = current, tunnel = tunnel, cause = cause, strict = strict,
                 pausedUntilElapsedMs = pausedUntil?.takeIf { !strict },
                 manual = manual,
                 manualTunnel = manualTunnel,
-                captive = lastDecision?.captiveHold == true,
-                portalLoginActive = portalUntil != null,
+                captive = captive,
+                portalLoginActive = portalUntil != null && captive,
                 lastError = lastError,
                 decision = lastDecision,
+                autoPortalWaitingUnlock = waitingUnlock,
             ),
         )
     }
@@ -371,5 +446,6 @@ class Engine(
     companion object {
         const val PORTAL_STABLE_MS = 8_000L
         const val PORTAL_LOGIN_MS = 5 * 60_000L
+        const val AUTO_PORTAL_LOGIN_MS = 3 * 60_000L
     }
 }

@@ -353,6 +353,12 @@ class MainActivity : ComponentActivity(), MainActions {
         update { it.copy(themeMode = mode) }
     }
 
+    override fun setAutoPortalLogin(enabled: Boolean) {
+        updateRules { file ->
+            if (file.autoPortalLogin == enabled) null else file.copy(autoPortalLogin = enabled)
+        }
+    }
+
     private fun resolveDark(mode: ThemeMode, systemDark: Boolean) = when (mode) {
         ThemeMode.SYSTEM -> systemDark
         ThemeMode.LIGHT -> false
@@ -845,6 +851,7 @@ class MainActivity : ComponentActivity(), MainActions {
         update {
             it.copy(
                 defaultTunnel = file.defaultTunnel,
+                autoPortalLogin = file.autoPortalLogin,
                 rules = file.rules,
                 locationHint = computeLocationHint(file.rules),
                 network = CurrentNetworkState(

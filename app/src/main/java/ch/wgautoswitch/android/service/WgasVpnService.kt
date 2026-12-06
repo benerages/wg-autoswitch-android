@@ -1,15 +1,21 @@
 package ch.wgautoswitch.android.service
 
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import android.os.SystemClock
 import android.service.quicksettings.TileService
+import androidx.core.content.ContextCompat
 import ch.wgautoswitch.android.net.NetworkWatcher
 import ch.wgautoswitch.android.net.TlsProber
 import ch.wgautoswitch.android.service.Engine.Failure
@@ -64,8 +70,18 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private var lastRulesValid = true
     private var wifiHidden = false
     private var lastNotified: Engine.Snapshot? = null
+    private var portalAlertShown = false
+    @Volatile
+    private var unlockReceiverRegistered = false
     @Volatile
     private var stopping = false
+    private val unlockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (!stopping && intent?.action == Intent.ACTION_USER_PRESENT) {
+                handler.post { engine?.onDeviceUnlocked() }
+            }
+        }
+    }
     private val timers = EnumMap<Timer, Runnable>(Timer::class.java)
     private val mainHandler = Handler(android.os.Looper.getMainLooper())
     private lateinit var probeExecutor: ExecutorService
@@ -165,7 +181,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     private fun ensureStarted() {
         if (engine != null) return
-        val e = Engine(this, ::inputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis)
+        val e = Engine(this, ::inputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis, ::isDeviceUnlocked)
         engine = e
         e.start()
         watcher = NetworkWatcher(this, handler) { list ->
@@ -261,12 +277,38 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         return Engine.Inputs(file.rules, settings, valid)
     }
 
+    private fun isDeviceUnlocked(): Boolean {
+        val pm = getSystemService(PowerManager::class.java)
+        val km = getSystemService(KeyguardManager::class.java)
+        return pm.isInteractive && !km.isDeviceLocked
+    }
+
+    private fun setUnlockReceiver(active: Boolean) = synchronized(unlockReceiver) {
+        if (active == unlockReceiverRegistered) return
+        if (active) {
+            ContextCompat.registerReceiver(
+                this,
+                unlockReceiver,
+                IntentFilter(Intent.ACTION_USER_PRESENT),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            unlockReceiverRegistered = true
+        } else {
+            unlockReceiverRegistered = false
+            try {
+                unregisterReceiver(unlockReceiver)
+            } catch (_: IllegalArgumentException) {
+                // already unregistered
+            }
+        }
+    }
+
     // ------------------------------------------------------------ Engine.Effects
 
-    override fun block(): Failure? {
+    override fun block(allowPortalApp: Boolean): Failure? {
         if (android.net.VpnService.prepare(this) != null) return Failure(ErrorCode.VPN_NOT_PREPARED, null)
         val pfd = try {
-            getBuilder()
+            val builder = getBuilder()
                 .setSession(BLOCK_SESSION)
                 // Dummy addresses from the documentation ranges; routes for BOTH families
                 .addAddress("192.0.2.1", 32)
@@ -280,7 +322,18 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 // Our own app may resolve and reach the WireGuard endpoint while BLOCK is up.
                 // It sends nothing else (no telemetry); WireGuard's sockets are protected anyway.
                 .addDisallowedApplication(packageName)
-                .establish()
+            if (allowPortalApp) {
+                // Allow only Android's built-in captive-portal sign-in app through BLOCK so the
+                // user can log in without lowering the kill switch for any other app.
+                for (pkg in CAPTIVE_PORTAL_PACKAGES) {
+                    try {
+                        builder.addDisallowedApplication(pkg)
+                    } catch (_: PackageManager.NameNotFoundException) {
+                        // Not installed on this device/ROM
+                    }
+                }
+            }
+            builder.establish()
         } catch (e: Exception) {
             return Failure(ErrorCode.BLOCK_FAILED, e.javaClass.simpleName)
         } ?: return Failure(ErrorCode.VPN_NOT_PREPARED, null)
@@ -339,6 +392,12 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     override fun publish(s: Engine.Snapshot) {
         ServiceState.publish(s)
+        setUnlockReceiver(!stopping && s.autoPortalWaitingUnlock)
+        val wantAlert = !stopping && Notifications.wantsPortalAlert(s)
+        if (wantAlert != portalAlertShown) {
+            portalAlertShown = wantAlert
+            if (wantAlert) Notifications.showPortalAlert(this) else Notifications.cancelPortalAlert(this)
+        }
         if (Notifications.differs(lastNotified, s)) {
             lastNotified = s
             Notifications.update(this, s)
@@ -381,6 +440,9 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     private fun shutdown() {
         stopping = true
+        setUnlockReceiver(false)
+        portalAlertShown = false
+        Notifications.cancelPortalAlert(this)
         watcher?.stop()
         watcher = null
         engine = null
@@ -397,6 +459,9 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     override fun onDestroy() {
         stopping = true
+        setUnlockReceiver(false)
+        portalAlertShown = false
+        Notifications.cancelPortalAlert(this)
         probeExecutor.shutdownNow()
         handler.removeCallbacksAndMessages(null)
         handler.post {
@@ -452,6 +517,10 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     companion object {
         private const val BLOCK_SESSION = "WG-AutoSwitch (blocked)"
+        private val CAPTIVE_PORTAL_PACKAGES = listOf(
+            "com.google.android.captiveportallogin",
+            "com.android.captiveportallogin",
+        )
         private const val ACTION_KEEP = "ch.wgautoswitch.android.KEEP"
         const val ACTION_STOP = "ch.wgautoswitch.android.STOP"
         const val ACTION_PAUSE_1H = "ch.wgautoswitch.android.PAUSE_1H"

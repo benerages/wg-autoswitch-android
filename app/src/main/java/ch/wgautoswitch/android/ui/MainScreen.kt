@@ -53,6 +53,7 @@ data class UiState(
     val locationHint: LocationHint? = null,
     val log: List<EventLog.Entry> = emptyList(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val autoPortalLogin: Boolean = false,
     val stats: TunnelStats? = null,
     val message: Message? = null,
     val editor: EditorState? = null,
@@ -73,6 +74,7 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun saveTrusted(rule: Rule)
     fun grantLocation()
     fun setThemeMode(mode: ThemeMode)
+    fun setAutoPortalLogin(enabled: Boolean)
     fun requestStats()
     fun updateEditor(state: EditorState)
     fun saveTunnel(oldName: String, newName: String, text: String)
@@ -137,7 +139,14 @@ fun MainScreen(state: UiState, actions: MainActions) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                settingsScreen(state.themeMode, state.appVersion, actions)
+                settingsScreen(
+                    themeMode = state.themeMode,
+                    autoPortalLogin = state.autoPortalLogin,
+                    strict = state.snapshot?.strict == true,
+                    rulesDamaged = state.network.rulesError != null,
+                    version = state.appVersion,
+                    actions = actions,
+                )
             }
         }
         return

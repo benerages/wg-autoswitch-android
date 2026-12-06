@@ -304,4 +304,15 @@
     <string name="tls_error_no_network">No matching active network connected.</string>
     <string name="tls_error_unreachable">Host could not be reached on this network.</string>
     <string name="tls_error_failed">TLS handshake failed – check host and port.</string>
+
+    <!-- Captive portal handling -->
+    <string name="notif_portal_channel">Captive portal</string>
+    <string name="notif_portal_channel_description">Alerts when a Wi-Fi requires portal sign-in and offers a one-tap sign-in button.</string>
+    <string name="notif_portal_title">Wi-Fi sign-in needed</string>
+    <string name="notif_portal_text">Traffic is blocked. Android’s built-in sign-in screen can connect directly, or allow browser sign-in for 5 min.</string>
+    <string name="settings_portal_title">Captive portals</string>
+    <string name="settings_auto_portal_title">Pause briefly on captive portals</string>
+    <string name="settings_auto_portal_desc">When Android detects a Wi-Fi sign-in page while the phone is unlocked, pause WireGuard automatically for 3 minutes. Other apps can also send unencrypted traffic on that Wi-Fi during this time.</string>
+    <string name="settings_auto_portal_strict">Disabled in strict mode (Android blocks connections without VPN).</string>
+    <string name="settings_portal_default_note">Even when off, Android’s built-in Wi-Fi sign-in screen can connect directly while all other apps stay blocked.</string>
 </resources>

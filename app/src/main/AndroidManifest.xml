@@ -34,6 +34,13 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Android 11+ package visibility: allow addDisallowedApplication() to bypass only the
+         system captive-portal sign-in app while BLOCK is active on a captive portal. -->
+    <queries>
+        <package android:name="com.google.android.captiveportallogin" />
+        <package android:name="com.android.captiveportallogin" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

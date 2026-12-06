@@ -311,4 +311,15 @@
     <string name="tls_error_no_network">Nessuna rete attiva corrispondente connessa.</string>
     <string name="tls_error_unreachable">Host non raggiungibile su questa rete.</string>
     <string name="tls_error_failed">Handshake TLS non riuscito – controlla host e porta.</string>
+
+    <!-- Gestione captive portal -->
+    <string name="notif_portal_channel">Captive portal</string>
+    <string name="notif_portal_channel_description">Avvisa quando una rete Wi-Fi richiede l’accesso al portale e offre un pulsante rapido per accedere.</string>
+    <string name="notif_portal_title">Accesso al Wi-Fi richiesto</string>
+    <string name="notif_portal_text">Il traffico è bloccato. La schermata di accesso integrata di Android può connettersi direttamente, oppure consenti l’accesso dal browser per 5 min.</string>
+    <string name="settings_portal_title">Captive portal</string>
+    <string name="settings_auto_portal_title">Pausa breve sui captive portal</string>
+    <string name="settings_auto_portal_desc">Quando Android rileva una pagina di accesso Wi-Fi a telefono sbloccato, mette automaticamente in pausa WireGuard per 3 minuti. Durante questo tempo anche altre app possono inviare traffico non cifrato su quel Wi-Fi.</string>
+    <string name="settings_auto_portal_strict">Disattivato in modalità rigorosa (Android blocca le connessioni senza VPN).</string>
+    <string name="settings_portal_default_note">Anche se disattivata, la schermata di accesso Wi-Fi integrata di Android può connettersi direttamente mentre tutte le altre app restano bloccate.</string>
 </resources>

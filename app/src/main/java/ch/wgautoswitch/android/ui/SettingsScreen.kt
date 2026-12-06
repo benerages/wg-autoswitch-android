@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,16 +31,71 @@ import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 
 /**
- * Settings page behind the gear on the status tab: appearance (set once, rarely touched)
- * and "About" with version, licence and contributors.
+ * Settings page behind the gear on the status tab: captive-portal handling, appearance
+ * (set once, rarely touched) and "About" with version, licence and contributors.
  */
-fun LazyListScope.settingsScreen(themeMode: ThemeMode, version: String, actions: MainActions) {
+fun LazyListScope.settingsScreen(
+    themeMode: ThemeMode,
+    autoPortalLogin: Boolean,
+    strict: Boolean,
+    rulesDamaged: Boolean,
+    version: String,
+    actions: MainActions,
+) {
     item(key = "settings-header") {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             IconButton(onClick = actions::closeSettings) {
                 Icon(BACK_ICON, contentDescription = stringResource(R.string.action_back))
             }
             Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+    }
+    item(key = "portal-title") { SectionTitle(stringResource(R.string.settings_portal_title)) }
+    item(key = "portal") {
+        Card(
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            stringResource(R.string.settings_auto_portal_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            stringResource(R.string.settings_auto_portal_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = autoPortalLogin && !strict,
+                        onCheckedChange = actions::setAutoPortalLogin,
+                        enabled = !strict && !rulesDamaged,
+                    )
+                }
+                if (strict) {
+                    Text(
+                        stringResource(R.string.settings_auto_portal_strict),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text(
+                    stringResource(R.string.settings_portal_default_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
     appearanceSection(themeMode, actions::setThemeMode)

@@ -11,14 +11,18 @@ import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.causeText
 import ch.wgautoswitch.android.ui.stateIcon
 import ch.wgautoswitch.android.ui.stateTitle
+import ch.wgautoswitch.decide.Target
 
 /**
  * The foreground notification: current state, reason and one fitting action
  * (portal sign-in, resume or pause). Updated only when something visible changes.
+ * Also posts a separate visible alert while a captive portal is blocking traffic.
  */
 internal object Notifications {
     const val ID = 1
+    private const val PORTAL_ID = 2
     private const val CHANNEL = "protection"
+    private const val PORTAL_CHANNEL = "portal"
 
     fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -26,6 +30,15 @@ internal object Notifications {
         ch.description = context.getString(R.string.notif_channel_description)
         ch.setShowBadge(false)
         nm.createNotificationChannel(ch)
+
+        val portal = NotificationChannel(
+            PORTAL_CHANNEL,
+            context.getString(R.string.notif_portal_channel),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        )
+        portal.description = context.getString(R.string.notif_portal_channel_description)
+        portal.setShowBadge(false)
+        nm.createNotificationChannel(portal)
     }
 
     fun build(context: Context, s: Engine.Snapshot?): android.app.Notification {
@@ -59,6 +72,34 @@ internal object Notifications {
 
     fun update(context: Context, s: Engine.Snapshot) {
         context.getSystemService(NotificationManager::class.java).notify(ID, build(context, s))
+    }
+
+    /** true while a captive portal holds the tunnel in BLOCK and manual sign-in is available. */
+    fun wantsPortalAlert(s: Engine.Snapshot?): Boolean =
+        s != null && s.captive && !s.portalLoginActive && !s.strict && s.current == Target.BLOCK
+
+    fun showPortalAlert(context: Context) {
+        val open = PendingIntent.getActivity(
+            context, 1, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, PORTAL_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_block)
+            .setContentTitle(context.getString(R.string.notif_portal_title))
+            .setContentText(context.getString(R.string.notif_portal_text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notif_portal_text)))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .addAction(0, context.getString(R.string.action_portal_login), service(context, WgasVpnService.ACTION_PORTAL_LOGIN))
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(PORTAL_ID, n)
+    }
+
+    fun cancelPortalAlert(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(PORTAL_ID)
     }
 
     /** Only these fields are visible in the notification; anything else is no reason to repost. */

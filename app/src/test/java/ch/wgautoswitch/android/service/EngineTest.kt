@@ -32,8 +32,13 @@ private class FakeFx : Engine.Effects {
     var failBlock: Failure? = null
     var failOn: Failure? = null
     var last: Engine.Snapshot? = null
+    var lastBlockAllowsPortal: Boolean = false
 
-    override fun block(): Failure? { calls += "block"; return failBlock }
+    override fun block(allowPortalApp: Boolean): Failure? {
+        calls += "block"
+        lastBlockAllowsPortal = allowPortalApp
+        return failBlock
+    }
     override fun on(tunnel: String): Failure? { calls += "on:$tunnel"; return failOn }
     override fun off() { calls += "off" }
     override fun schedule(timer: Timer, delayMs: Long) { timers[timer] = delayMs }
@@ -45,9 +50,10 @@ class EngineTest {
     private val fx = FakeFx()
     private var settings = Settings(defaultTunnel = "wg-home", tunnels = setOf("wg-home", "wg-office"))
     private var valid = true
+    private var unlocked = true
     private var now = 0L
     private val log = EventLog(null)
-    private val engine = Engine(fx, { Engine.Inputs(RULES, settings, valid) }, log, { now }, { now })
+    private val engine = Engine(fx, { Engine.Inputs(RULES, settings, valid) }, log, { now }, { now }, { unlocked })
 
     private fun fire(t: Timer) {
         assertTrue(t in fx.timers, "timer $t not set: ${fx.timers}")
@@ -327,6 +333,77 @@ class EngineTest {
         engine.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
         now += Engine.PORTAL_LOGIN_MS
         fire(Timer.PORTAL_END)
+        assertEquals(Target.BLOCK, state.current)
+        assertFalse(state.portalLoginActive)
+    }
+
+    @Test fun captivePortalBlockAllowsSystemPortalAppAndRevokesOnResolve() {
+        val portal = HOTEL.copy(captive = true, validated = false)
+        startedAt(listOf(portal))
+        assertEquals(Target.BLOCK, state.current)
+        assertTrue(fx.lastBlockAllowsPortal)
+        // Once the portal is resolved, the system portal bypass is revoked before ON starts
+        engine.onNetworks(listOf(portal.copy(captive = false, validated = true)))
+        assertEquals(Target.BLOCK, state.current)
+        assertFalse(fx.lastBlockAllowsPortal)
+        assertEquals(Engine.PORTAL_STABLE_MS, fx.timers[Timer.DEBOUNCE])
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.ON, state.current)
+    }
+
+    @Test fun autoPortalLoginPausesBrieflyWhenUnlockedAndDoesNotLoop() {
+        settings = settings.copy(autoPortalLogin = true)
+        val portal = HOTEL.copy(captive = true, validated = false)
+        startedAt(listOf(MOBILE))
+        engine.onNetworks(listOf(portal))
+        assertEquals(Engine.AUTO_PORTAL_LOGIN_MS, fx.timers[Timer.PORTAL_END])
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(Cause.Decided(Reason.CAPTIVE_LOGIN), state.cause)
+        assertTrue(state.portalLoginActive)
+        // After 3 min without signing in: back to BLOCK (with portal app allowed) and no re-trigger
+        now += Engine.AUTO_PORTAL_LOGIN_MS
+        fire(Timer.PORTAL_END)
+        assertEquals(Target.BLOCK, state.current)
+        assertEquals(Cause.Decided(Reason.CAPTIVE), state.cause)
+        assertTrue(fx.lastBlockAllowsPortal)
+        assertFalse(state.portalLoginActive)
+        assertFalse(state.autoPortalWaitingUnlock)
+        assertFalse(Timer.PORTAL_END in fx.timers)
+        // Manual 5-min sign-in still works afterwards
+        engine.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(Engine.PORTAL_LOGIN_MS, fx.timers[Timer.PORTAL_END])
+    }
+
+    @Test fun autoPortalLoginWaitsUntilDeviceIsUnlocked() {
+        settings = settings.copy(autoPortalLogin = true)
+        unlocked = false
+        val portal = HOTEL.copy(captive = true, validated = false)
+        startedAt(listOf(portal))
+        assertEquals(Target.BLOCK, state.current)
+        assertTrue(state.autoPortalWaitingUnlock)
+        assertFalse(state.portalLoginActive)
+        assertFalse(Timer.PORTAL_END in fx.timers)
+        // Unlocking triggers the 3-min window
+        unlocked = true
+        engine.onDeviceUnlocked()
+        assertEquals(Engine.AUTO_PORTAL_LOGIN_MS, fx.timers[Timer.PORTAL_END])
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(Cause.Decided(Reason.CAPTIVE_LOGIN), state.cause)
+        assertFalse(state.autoPortalWaitingUnlock)
+    }
+
+    @Test fun strictModeNeverAllowsPortalBypassOrAutoLogin() {
+        settings = settings.copy(mode = Mode.STRICT, autoPortalLogin = true)
+        val portal = HOTEL.copy(captive = true, validated = false)
+        startedAt(listOf(portal))
+        assertEquals(Target.BLOCK, state.current)
+        assertFalse(fx.lastBlockAllowsPortal)
+        assertFalse(state.autoPortalWaitingUnlock)
+        assertFalse(Timer.PORTAL_END in fx.timers)
+        engine.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
         assertEquals(Target.BLOCK, state.current)
         assertFalse(state.portalLoginActive)
     }
