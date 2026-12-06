@@ -99,4 +99,5 @@ internal fun ch.wgautoswitch.android.store.TunnelImport.Failure.label(): Int = w
     ch.wgautoswitch.android.store.TunnelImport.Failure.NOT_TEXT -> R.string.import_not_text
     ch.wgautoswitch.android.store.TunnelImport.Failure.INVALID_CONFIG -> R.string.import_invalid
     ch.wgautoswitch.android.store.TunnelImport.Failure.NO_PEER -> R.string.import_no_peer
+    ch.wgautoswitch.android.store.TunnelImport.Failure.READ_FAILED -> R.string.import_read_failed
 }

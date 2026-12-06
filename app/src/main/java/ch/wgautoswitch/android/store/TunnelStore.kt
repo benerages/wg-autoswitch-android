@@ -7,6 +7,7 @@ import com.wireguard.config.BadConfigException
 import com.wireguard.config.Config
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.GeneralSecurityException
 
@@ -28,23 +29,26 @@ class TunnelStore(context: Context) {
         data object Unreadable : Loaded
     }
 
-    /** Names of all stored tunnels, sorted. */
-    fun names(): Set<String> =
+    /** Names of all stored tunnels, sorted (includes .bak left by an interrupted API 29 write). */
+    fun names(): Set<String> = synchronized(LOCK) {
         dir.list()?.asSequence()
+            ?.map { it.removeSuffix(BACKUP_SUFFIX) }
             ?.filter { it.endsWith(SUFFIX) }
             ?.map { it.removeSuffix(SUFFIX) }
             ?.filter { isValidTunnelName(it) }
             ?.toSortedSet()
             ?: sortedSetOf()
+    }
 
-    fun load(name: String): Loaded {
+    fun load(name: String): Loaded = synchronized(LOCK) {
         if (!isValidTunnelName(name)) return Loaded.Missing
         val file = fileFor(name)
-        if (!file.baseFile.exists()) return Loaded.Missing
         var plain: ByteArray? = null
         return try {
             plain = TunnelCrypto.decrypt(file.readFully(), aad(name))
             Loaded.Ok(Config.parse(ByteArrayInputStream(plain)))
+        } catch (_: FileNotFoundException) {
+            Loaded.Missing
         } catch (_: GeneralSecurityException) {
             Loaded.Unreadable
         } catch (_: BadConfigException) {
@@ -58,7 +62,7 @@ class TunnelStore(context: Context) {
 
     /** Stores [config] under [name] in canonical wg-quick form (comments are dropped). */
     @Throws(IOException::class)
-    fun save(name: String, config: Config) {
+    fun save(name: String, config: Config) = synchronized(LOCK) {
         require(isValidTunnelName(name)) { "invalid tunnel name" }
         if (!dir.isDirectory && !dir.mkdirs()) throw IOException("cannot create tunnel directory")
         val plain = config.toWgQuickString().toByteArray(Charsets.UTF_8)
@@ -80,7 +84,7 @@ class TunnelStore(context: Context) {
         }
     }
 
-    fun delete(name: String) {
+    fun delete(name: String) = synchronized(LOCK) {
         if (isValidTunnelName(name)) fileFor(name).delete()
     }
 
@@ -91,5 +95,7 @@ class TunnelStore(context: Context) {
 
     private companion object {
         const val SUFFIX = ".wg.enc"
+        const val BACKUP_SUFFIX = ".bak"
+        val LOCK = Any()
     }
 }

@@ -53,7 +53,10 @@ import ch.wgautoswitch.android.ui.theme.ThemePreference
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.Iface
 import ch.wgautoswitch.decide.Kind
+import ch.wgautoswitch.decide.MAX_RULES
+import ch.wgautoswitch.decide.MAX_TUNNELS
 import ch.wgautoswitch.decide.Rule
+import ch.wgautoswitch.decide.Security
 import ch.wgautoswitch.decide.classify
 import ch.wgautoswitch.decide.isValidTunnelName
 import ch.wgautoswitch.decide.suggestForNetwork
@@ -90,12 +93,13 @@ class MainActivity : ComponentActivity(), MainActions {
         watcher.stop()          // re-register so the callback is created again with location info
         watcher.start()
         refresh()
+        WgasVpnService.send(this, Command.RefreshNetworks)
     }
 
     /** Android 11+: opens the app's location page, where the user picks "Allow all the time". */
     private val backgroundLocationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         refresh()
-        WgasVpnService.send(this, Command.Reload)
+        WgasVpnService.send(this, Command.RefreshNetworks)
     }
 
     private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -123,7 +127,9 @@ class MainActivity : ComponentActivity(), MainActions {
         super.onCreate(savedInstanceState)
         rulesStore = RulesStore(this)
         tunnelStore = TunnelStore(this)
-        update { it.copy(themeMode = themePreference.mode, appVersion = appVersion()) }
+        val restored = savedInstanceState?.let(::restoreUiState)
+        if (savedInstanceState == null) retainedEditor = null
+        update { (restored ?: it).copy(themeMode = themePreference.mode, appVersion = appVersion()) }
         watcher = NetworkWatcher(this, main) { list ->
             ifaces = list
             refresh()
@@ -163,7 +169,75 @@ class MainActivity : ComponentActivity(), MainActions {
         super.onStop()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val s = ui.value
+        outState.putString(KEY_TAB, s.tab.name)
+        outState.putBoolean(KEY_SETTINGS, s.settings)
+        s.locationDisclosure?.let { outState.putString(KEY_DISCLOSURE, it.name) }
+        s.ruleEditor?.let { re ->
+            outState.putBoolean(KEY_RULE_EDITOR, true)
+            outState.putInt(KEY_RULE_INDEX, re.index ?: -1)
+            outState.putStringArrayList(KEY_RULE_TUNNELS, ArrayList(re.tunnels))
+            outState.putStringArrayList(KEY_RULE_ERRORS, ArrayList(re.errors.map { it.name }))
+            val f = re.form
+            outState.putString(KEY_RULE_NAME, f.name)
+            outState.putString(KEY_RULE_KIND, f.kind.name)
+            outState.putString(KEY_RULE_TUNNEL, f.tunnel)
+            outState.putString(KEY_RULE_SSID, f.ssid)
+            outState.putString(KEY_RULE_BSSIDS, f.bssids)
+            outState.putString(KEY_RULE_SECURITY, f.security?.name)
+            outState.putString(KEY_RULE_DNS, f.dnsSuffix)
+            outState.putString(KEY_RULE_GATEWAY, f.gatewayIp)
+            outState.putString(KEY_RULE_DHCP, f.dhcpServer)
+            outState.putString(KEY_RULE_TLS_PIN, f.tlsPin)
+        }
+        // Keep the tunnel editor draft in-process only (never write private keys into Binder IPC)
+        retainedEditor = s.editor
+    }
+
+    private fun restoreUiState(b: Bundle): UiState {
+        val tab = Tab.entries.firstOrNull { it.name == b.getString(KEY_TAB) } ?: Tab.STATUS
+        val disclosure = LocationRequest.entries.firstOrNull { it.name == b.getString(KEY_DISCLOSURE) }
+        val ruleEditor = if (b.getBoolean(KEY_RULE_EDITOR, false)) {
+            val idx = b.getInt(KEY_RULE_INDEX, -1).takeIf { it >= 0 }
+            val kind = Kind.entries.firstOrNull { it.name == b.getString(KEY_RULE_KIND) } ?: Kind.WIFI
+            val security = Security.entries.firstOrNull { it.name == b.getString(KEY_RULE_SECURITY) }
+            val errors = b.getStringArrayList(KEY_RULE_ERRORS)
+                ?.mapNotNull { n -> RuleForm.Error.entries.firstOrNull { it.name == n } }
+                ?.toSet()
+                .orEmpty()
+            RuleEditorState(
+                index = idx,
+                form = RuleForm(
+                    name = b.getString(KEY_RULE_NAME).orEmpty(),
+                    kind = kind,
+                    tunnel = b.getString(KEY_RULE_TUNNEL),
+                    ssid = b.getString(KEY_RULE_SSID).orEmpty(),
+                    bssids = b.getString(KEY_RULE_BSSIDS).orEmpty(),
+                    security = security,
+                    dnsSuffix = b.getString(KEY_RULE_DNS).orEmpty(),
+                    gatewayIp = b.getString(KEY_RULE_GATEWAY).orEmpty(),
+                    dhcpServer = b.getString(KEY_RULE_DHCP).orEmpty(),
+                    tlsPin = b.getString(KEY_RULE_TLS_PIN),
+                ),
+                tunnels = b.getStringArrayList(KEY_RULE_TUNNELS).orEmpty(),
+                errors = errors,
+            )
+        } else {
+            null
+        }
+        return UiState(
+            tab = tab,
+            settings = b.getBoolean(KEY_SETTINGS, false),
+            locationDisclosure = disclosure,
+            editor = retainedEditor,
+            ruleEditor = ruleEditor,
+        )
+    }
+
     override fun onDestroy() {
+        if (isFinishing) retainedEditor = null
         io.shutdown()
         super.onDestroy()
     }
@@ -295,8 +369,12 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun importClipboard() {
         val cm = getSystemService(ClipboardManager::class.java)
         val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
-        cm.clearPrimaryClip()                         // the private key must not linger in the clipboard
-        importText(text, suggested = null)
+        val parsed = TunnelImport.parse(text)
+        // Clear the clipboard only when it actually held a WireGuard config or private key
+        if (parsed is TunnelImport.Result.Ok || text.contains("PrivateKey", ignoreCase = true)) {
+            cm.clearPrimaryClip()
+        }
+        importParsed(parsed, suggested = null)
     }
 
     private fun importFrom(uri: Uri) {
@@ -305,25 +383,37 @@ class MainActivity : ComponentActivity(), MainActions {
             val text = try {
                 contentResolver.openInputStream(uri)?.use { input ->
                     String(input.readAtMost(TunnelImport.MAX_BYTES + 1), Charsets.UTF_8)
-                }.orEmpty()
+                }
             } catch (_: IOException) {
-                ""
+                null
+            } catch (_: SecurityException) {
+                null
             }
-            main.post { importText(text, name) }
+            main.post {
+                if (text == null) {
+                    show(Message.ImportFailed(TunnelImport.Failure.READ_FAILED, null))
+                } else {
+                    importText(text, name)
+                }
+            }
         }
     }
 
-    private fun importText(text: String, suggested: String?) {
-        when (val r = TunnelImport.parse(text)) {
+    private fun importText(text: String, suggested: String?) = importParsed(TunnelImport.parse(text), suggested)
+
+    private fun importParsed(r: TunnelImport.Result, suggested: String?) {
+        when (r) {
             is TunnelImport.Result.Failed -> show(Message.ImportFailed(r.failure, r.detail))
             is TunnelImport.Result.Ok -> io.execute {
-                val name = uniqueTunnelName(suggested?.let { TunnelImport.suggestName(it) } ?: "wg", tunnelStore.names())
+                val existing = tunnelStore.names()
+                if (existing.size >= MAX_TUNNELS) {
+                    main.post { show(Message.TooManyTunnels) }
+                    return@execute
+                }
+                val name = uniqueTunnelName(suggested?.let { TunnelImport.suggestName(it) } ?: "wg", existing)
                 val msg = try {
                     tunnelStore.save(name, r.config)
-                    val loaded = rulesStore.load()
-                    if (loaded is RulesCodec.Result.Ok && loaded.file.defaultTunnel == null) {
-                        rulesStore.save(loaded.file.copy(defaultTunnel = name))   // first tunnel becomes the default
-                    }
+                    rulesStore.update { f -> if (f.defaultTunnel == null) f.copy(defaultTunnel = name) else null }
                     Message.Imported(name, r.warnings)
                 } catch (_: IOException) {
                     Message.ImportFailed(TunnelImport.Failure.INVALID_CONFIG, null)
@@ -334,19 +424,17 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     override fun makeDefault(name: String) {
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
-        saveRules(loaded.file.copy(defaultTunnel = name))
+        updateRules { it.copy(defaultTunnel = name) }
     }
 
     override fun delete(name: String) {
         io.execute {
             tunnelStore.delete(name)
-            val loaded = rulesStore.load()
-            if (loaded is RulesCodec.Result.Ok && loaded.file.defaultTunnel == name) {
-                try {
-                    rulesStore.save(loaded.file.copy(defaultTunnel = tunnelStore.names().firstOrNull()))
-                } catch (_: IOException) {
+            try {
+                rulesStore.update { f ->
+                    if (f.defaultTunnel == name) f.copy(defaultTunnel = tunnelStore.names().firstOrNull()) else null
                 }
+            } catch (_: IOException) {
             }
             main.post { afterTunnelChange(Message.Deleted(name)) }
         }
@@ -357,7 +445,9 @@ class MainActivity : ComponentActivity(), MainActions {
             val loaded = tunnelStore.load(name)
             main.post {
                 if (loaded is TunnelStore.Loaded.Ok) {
-                    update { it.copy(editor = EditorState(name, loaded.config.toWgQuickString()), message = null) }
+                    val state = EditorState.open(name, loaded.config.toWgQuickString())
+                    retainedEditor = state
+                    update { it.copy(editor = state, message = null) }
                 } else {
                     show(Message.ImportFailed(TunnelImport.Failure.INVALID_CONFIG, name))
                 }
@@ -365,7 +455,15 @@ class MainActivity : ComponentActivity(), MainActions {
         }
     }
 
-    override fun closeEditor() = update { it.copy(editor = null) }
+    override fun updateEditor(state: EditorState) {
+        retainedEditor = state
+        update { it.copy(editor = state) }
+    }
+
+    override fun closeEditor() {
+        retainedEditor = null
+        update { it.copy(editor = null) }
+    }
 
     override fun openSettings() = update { it.copy(settings = true, message = null) }
     override fun closeSettings() = update { it.copy(settings = false) }
@@ -394,25 +492,21 @@ class MainActivity : ComponentActivity(), MainActions {
         val editor = ui.value.editor ?: return
         val renamed = newName != oldName
         if (!isValidTunnelName(newName) || (renamed && newName in tunnelStore.names())) {
-            update { it.copy(editor = editor.copy(nameError = true)) }
+            updateEditor(editor.copy(nameError = true))
             return
         }
         when (val r = TunnelImport.parse(text)) {
             is TunnelImport.Result.Failed ->
-                update { it.copy(editor = editor.copy(failure = r.failure, failureDetail = r.detail, nameError = false)) }
+                updateEditor(editor.copy(failure = r.failure, failureDetail = r.detail, nameError = false))
             is TunnelImport.Result.Ok -> io.execute {
                 val msg = try {
                     tunnelStore.save(newName, r.config)
                     if (renamed) {
                         tunnelStore.delete(oldName)
-                        val loaded = rulesStore.load()
-                        if (loaded is RulesCodec.Result.Ok) {
-                            val f = loaded.file
-                            rulesStore.save(
-                                f.copy(
-                                    defaultTunnel = if (f.defaultTunnel == oldName) newName else f.defaultTunnel,
-                                    rules = f.rules.map { rule -> if (rule.tunnel == oldName) rule.copy(tunnel = newName) else rule },
-                                ),
+                        rulesStore.update { f ->
+                            f.copy(
+                                defaultTunnel = if (f.defaultTunnel == oldName) newName else f.defaultTunnel,
+                                rules = f.rules.map { rule -> if (rule.tunnel == oldName) rule.copy(tunnel = newName) else rule },
                             )
                         }
                     }
@@ -422,10 +516,13 @@ class MainActivity : ComponentActivity(), MainActions {
                 }
                 main.post {
                     if (msg == null) {
-                        update { it.copy(editor = editor.copy(failure = TunnelImport.Failure.INVALID_CONFIG)) }
+                        updateEditor(editor.copy(failure = TunnelImport.Failure.INVALID_CONFIG))
                     } else {
+                        retainedEditor = null
                         update { it.copy(editor = null) }
-                        afterTunnelChange(msg)
+                        WgasVpnService.send(this, Command.TunnelChanged(oldName, newName))
+                        refresh()
+                        show(msg)
                     }
                 }
             }
@@ -442,27 +539,40 @@ class MainActivity : ComponentActivity(), MainActions {
 
     /** Appends the rule: existing rules keep their order (first match wins). */
     override fun saveTrusted(rule: Rule) {
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return   // never overwrite a damaged file
-        // Same name = an access point added to an existing rule: replace it in place, keep its position
-        val rules = loaded.file.rules
-        val at = rules.indexOfFirst { it.name.equals(rule.name, ignoreCase = true) }
-        val updated = if (at >= 0) rules.mapIndexed { i, r -> if (i == at) rule else r } else rules + rule
+        var addedAp = false
+        var tooMany = false
+        val ok = updateRules { file ->
+            val rules = file.rules
+            val at = rules.indexOfFirst { it.name.equals(rule.name, ignoreCase = true) }
+            if (at < 0 && rules.size >= MAX_RULES) {
+                tooMany = true
+                return@updateRules null
+            }
+            addedAp = at >= 0
+            val updated = if (at >= 0) rules.mapIndexed { i, r -> if (i == at) rule else r } else rules + rule
+            file.copy(rules = updated)
+        }
+        if (tooMany) {
+            show(Message.TooManyRules)
+            return
+        }
         show(
             when {
-                !saveRules(loaded.file.copy(rules = updated)) -> Message.SaveFailed
-                at >= 0 -> Message.AccessPointAdded(rule.name)
+                !ok -> Message.SaveFailed
+                addedAp -> Message.AccessPointAdded(rule.name)
                 else -> Message.Saved(rule.name)
             },
         )
     }
 
     override fun moveRule(index: Int, delta: Int) {
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
-        val rules = loaded.file.rules.toMutableList()
-        val target = index + delta
-        if (index !in rules.indices || target !in rules.indices) return
-        rules.add(target, rules.removeAt(index))
-        saveRules(loaded.file.copy(rules = rules))
+        updateRules { file ->
+            val rules = file.rules.toMutableList()
+            val target = index + delta
+            if (index !in rules.indices || target !in rules.indices) return@updateRules null
+            rules.add(target, rules.removeAt(index))
+            file.copy(rules = rules)
+        }
     }
 
     override fun editRule(index: Int) {
@@ -478,17 +588,32 @@ class MainActivity : ComponentActivity(), MainActions {
         update { it.copy(ruleEditor = RuleEditorState(null, RuleForm(name = name), tunnelStore.names().sorted()), message = null) }
     }
 
+    override fun updateRuleForm(form: RuleForm) = update {
+        val editor = it.ruleEditor ?: return@update it
+        it.copy(ruleEditor = editor.copy(form = form))
+    }
+
     override fun saveRule(index: Int?, form: RuleForm) {
         val editor = ui.value.ruleEditor ?: return
         val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return   // never overwrite a damaged file
         val rules = loaded.file.rules
         if (index != null && index !in rules.indices) return
+        if (index == null && rules.size >= MAX_RULES) {
+            show(Message.TooManyRules)
+            return
+        }
         val others = rules.filterIndexed { i, _ -> i != index }.map { it.name }
         when (val r = form.toRule(others, tunnelStore.names())) {
             is RuleForm.Result.Invalid -> update { it.copy(ruleEditor = editor.copy(form = form, errors = r.errors)) }
             is RuleForm.Result.Ok -> {
-                val updated = if (index == null) rules + r.rule else rules.mapIndexed { i, old -> if (i == index) r.rule else old }
-                if (saveRules(loaded.file.copy(rules = updated))) {
+                val ok = updateRules { file ->
+                    val current = file.rules
+                    if (index != null && index !in current.indices) return@updateRules null
+                    if (index == null && current.size >= MAX_RULES) return@updateRules null
+                    val updated = if (index == null) current + r.rule else current.mapIndexed { i, old -> if (i == index) r.rule else old }
+                    file.copy(rules = updated)
+                }
+                if (ok) {
                     update { it.copy(ruleEditor = null) }
                     show(Message.Saved(r.rule.name))
                 } else {
@@ -501,16 +626,19 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun closeRuleEditor() = update { it.copy(ruleEditor = null) }
 
     override fun deleteRule(index: Int) {
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
-        if (index !in loaded.file.rules.indices) return
-        saveRules(loaded.file.copy(rules = loaded.file.rules.filterIndexed { i, _ -> i != index }))
+        updateRules { file ->
+            if (index !in file.rules.indices) return@updateRules null
+            file.copy(rules = file.rules.filterIndexed { i, _ -> i != index })
+        }
     }
 
-    private fun saveRules(file: RulesCodec.RulesFile): Boolean = try {
-        rulesStore.save(file)
-        WgasVpnService.send(this, Command.Reload)
-        refresh()
-        true
+    private fun updateRules(transform: (RulesCodec.RulesFile) -> RulesCodec.RulesFile?): Boolean = try {
+        val changed = rulesStore.update(transform)
+        if (changed) {
+            WgasVpnService.send(this, Command.Reload)
+            refresh()
+        }
+        changed
     } catch (_: IOException) {
         false
     }
@@ -524,7 +652,6 @@ class MainActivity : ComponentActivity(), MainActions {
         val failed = loaded as? RulesCodec.Result.Failed
         val tunnels = tunnelStore.names()
         val settings = file.settings(tunnels, lockdown = false)
-        val names = file.rules.map { it.name }
         update {
             it.copy(
                 defaultTunnel = file.defaultTunnel,
@@ -582,5 +709,26 @@ class MainActivity : ComponentActivity(), MainActions {
         /** Same scrims as androidx' defaults; only visible with 3-button navigation. */
         val LIGHT_NAV_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_NAV_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
+        const val KEY_TAB = "tab"
+        const val KEY_SETTINGS = "settings"
+        const val KEY_DISCLOSURE = "disclosure"
+        const val KEY_RULE_EDITOR = "rule_editor"
+        const val KEY_RULE_INDEX = "rule_index"
+        const val KEY_RULE_TUNNELS = "rule_tunnels"
+        const val KEY_RULE_ERRORS = "rule_errors"
+        const val KEY_RULE_NAME = "rule_name"
+        const val KEY_RULE_KIND = "rule_kind"
+        const val KEY_RULE_TUNNEL = "rule_tunnel"
+        const val KEY_RULE_SSID = "rule_ssid"
+        const val KEY_RULE_BSSIDS = "rule_bssids"
+        const val KEY_RULE_SECURITY = "rule_security"
+        const val KEY_RULE_DNS = "rule_dns"
+        const val KEY_RULE_GATEWAY = "rule_gateway"
+        const val KEY_RULE_DHCP = "rule_dhcp"
+        const val KEY_RULE_TLS_PIN = "rule_tls_pin"
+
+        /** Survives configuration changes in-process without placing private keys into Binder IPC. */
+        var retainedEditor: EditorState? = null
     }
 }

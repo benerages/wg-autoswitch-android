@@ -18,6 +18,7 @@ import ch.wgautoswitch.android.store.RulesCodec
 import ch.wgautoswitch.android.store.RulesStore
 import ch.wgautoswitch.android.store.TunnelStore
 import ch.wgautoswitch.android.tile.WgasTileService
+import ch.wgautoswitch.decide.ConfigError
 import ch.wgautoswitch.decide.Iface
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Target
@@ -57,6 +58,8 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private var lastRulesValid = true
     private var wifiHidden = false
     private var lastNotified: Engine.Snapshot? = null
+    @Volatile
+    private var stopping = false
     private val timers = EnumMap<Timer, Runnable>(Timer::class.java)
     private val mainHandler = Handler(android.os.Looper.getMainLooper())
 
@@ -76,7 +79,14 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        if (intent?.action == ACTION_KEEP) return START_STICKY   // see stopWireGuard()
+        if (intent?.action == ACTION_KEEP) {
+            if (stopping) {
+                stopSelf(startId)
+                return START_NOT_STICKY
+            }
+            return START_STICKY
+        }
+        stopping = false
         goForeground()
         val command = when (intent?.action) {
             ACTION_STOP -> Command.Stop
@@ -94,14 +104,22 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         handler.post {
             val e = engine
             when (c) {
-                Command.Start -> ensureStarted()
-                Command.Stop -> { e?.stop(); shutdown() }
+                Command.Start -> { stopping = false; ensureStarted() }
+                Command.Stop -> { stopping = true; e?.stop(); shutdown() }
                 is Command.Pause -> e?.pause(c.durationMs)
                 Command.Resume -> e?.resume()
                 is Command.Manual -> e?.manual(if (c.on) Target.ON else Target.OFF, c.tunnel)
                 Command.Auto -> e?.auto()
                 Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
-                Command.Reload -> e?.reload()
+                Command.Reload -> {
+                    if (wifiHidden) watcher?.let { it.stop(); it.start() }
+                    e?.reload()
+                }
+                Command.RefreshNetworks -> {
+                    watcher?.let { it.stop(); it.start() }
+                    e?.reload()
+                }
+                is Command.TunnelChanged -> e?.tunnelChanged(c.oldName, c.newName)
             }
         }
     }
@@ -156,7 +174,11 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         val loaded = rulesStore.load()
         val file = (loaded as? RulesCodec.Result.Ok)?.file ?: RulesCodec.RulesFile()
         val settings = file.settings(tunnelStore.names(), lockdown = isLockdownEnabled)
-        val valid = loaded is RulesCodec.Result.Ok && validate(file.rules, settings).isEmpty()
+        val errors = validate(file.rules, settings)
+        // A rule referencing a deleted tunnel blocks matching networks in decide() rather than
+        // invalidating every other rule (as promised in the tunnel deletion dialog).
+        val fatal = errors.filter { it.code != ConfigError.Code.RULE_TUNNEL_MISSING }
+        val valid = loaded is RulesCodec.Result.Ok && fatal.isEmpty()
         if (!valid && lastRulesValid) {
             log.add(EventLog.Entry.Error(System.currentTimeMillis(), ErrorCode.RULES_INVALID, (loaded as? RulesCodec.Result.Failed)?.path))
         }
@@ -188,7 +210,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             return Failure(ErrorCode.BLOCK_FAILED, e.javaClass.simpleName)
         } ?: return Failure(ErrorCode.VPN_NOT_PREPARED, null)
         // The blocking interface is active now – only then stop WireGuard and drop the old TUN
-        stopWireGuard()
+        stopWireGuard(keepService = true)
         blockFd?.closeQuietly()
         blockFd = pfd
         // Nobody reads this TUN: packets queue in the kernel and are dropped. No CPU, no wakeups.
@@ -216,8 +238,16 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     }
 
     override fun off() {
+        if (stopping) {
+            stopWireGuard(keepService = false)
+            blockFd?.closeQuietly()
+            blockFd = null
+            return
+        }
         // WireGuard is only ever stopped behind BLOCK (see stopWireGuard), then BLOCK goes too
-        if (wgTunnel != null) block()
+        if (wgTunnel != null) {
+            if (block() != null) stopWireGuard(keepService = true)
+        }
         blockFd?.closeQuietly()
         blockFd = null
     }
@@ -251,7 +281,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
      * restarting ourselves right away makes it "started" again, so it also survives the
      * later switch to OFF, when no interface (and no binding) is left.
      */
-    private fun stopWireGuard() {
+    private fun stopWireGuard(keepService: Boolean) {
         val t = wgTunnel ?: return
         wgTunnel = null
         try {
@@ -259,11 +289,14 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         } catch (_: Exception) {
             // already down
         }
-        startService(Intent(this, WgasVpnService::class.java).setAction(ACTION_KEEP))
+        if (keepService && !stopping) {
+            startService(Intent(this, WgasVpnService::class.java).setAction(ACTION_KEEP))
+        }
     }
 
     /** The user disconnected the VPN in the system settings, or another VPN took over. */
     override fun onRevoke() {
+        stopping = true
         handler.post {
             log.add(EventLog.Entry.Error(System.currentTimeMillis(), ErrorCode.VPN_REVOKED, null))
             engine?.stop()
@@ -272,23 +305,38 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     }
 
     private fun shutdown() {
+        stopping = true
         watcher?.stop()
         watcher = null
         engine = null
         off()
         ServiceState.publish(null)
+        TileService.requestListeningState(this, ComponentName(this, WgasTileService::class.java))
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
+        stopping = true
         handler.removeCallbacksAndMessages(null)
+        handler.post {
+            watcher?.stop()
+            watcher = null
+            blockFd?.closeQuietly()
+            blockFd = null
+        }
+        thread.quitSafely()
+        try {
+            thread.join(500)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
         watcher?.stop()
         blockFd?.closeQuietly()
         blockFd = null
         if (instance === this) instance = null
         ServiceState.publish(null)
-        thread.quitSafely()
+        TileService.requestListeningState(this, ComponentName(this, WgasTileService::class.java))
         super.onDestroy()                      // GoBackend turns WireGuard off and resets its future
     }
 
@@ -336,7 +384,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         /** Sends [c] to the running service; starts it for [Command.Start]. Call from the foreground. */
         fun send(context: Context, c: Command) {
             val running = instance
-            if (running != null) {
+            if (running != null && !running.stopping) {
                 running.command(c)
             } else if (c == Command.Start) {
                 context.startForegroundService(Intent(context, WgasVpnService::class.java))

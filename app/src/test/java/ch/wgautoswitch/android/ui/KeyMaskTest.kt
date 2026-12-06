@@ -31,4 +31,20 @@ class KeyMaskTest {
         assertNull(KeyMask.privateKey(t))
         assertEquals(t, KeyMask.mask(t))
     }
+
+    @Test fun masksAndUnmasksPresharedKeyToo() {
+        val psk = "presharedSecretKeyValue12345678901234567890="
+        val withPsk = text + "PresharedKey = $psk\n"
+        val secrets = KeyMask.secrets(withPsk)
+        assertEquals(listOf(key, psk), secrets)
+        val masked = KeyMask.mask(withPsk)
+        assertFalse(key in masked)
+        assertFalse(psk in masked)
+        assertEquals(withPsk, KeyMask.unmask(masked, secrets))
+    }
+
+    @Test fun unmaskOnlyReplacesSecretKeyLines() {
+        val withNote = "# ${KeyMask.MASK}\nPrivateKey = ${KeyMask.MASK}\n"
+        assertEquals("# ${KeyMask.MASK}\nPrivateKey = $key\n", KeyMask.unmask(withNote, key))
+    }
 }

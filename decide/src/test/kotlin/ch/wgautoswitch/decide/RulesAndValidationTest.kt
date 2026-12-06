@@ -181,8 +181,8 @@ class ValidateTest {
     }
 
     @Test fun ipAddresses() {
-        for (ok in listOf("192.168.1.1", "0.0.0.0", "fe80::1", "::1", "2001:db8:0:0:0:0:0:1", "::")) assertTrue(isValidIp(ok), ok)
-        for (bad in listOf("", "192.168.1", "192.168.1.256", "01.2.3.4", "router.lan", "1::2::3", "12345::1", "1:2:3:4:5:6:7")) {
+        for (ok in listOf("192.168.1.1", "0.0.0.0", "fe80::1", "::1", "2001:db8:0:0:0:0:0:1", "::", "1::")) assertTrue(isValidIp(ok), ok)
+        for (bad in listOf("", "192.168.1", "192.168.1.256", "01.2.3.4", "router.lan", "1::2::3", "12345::1", "1:2:3:4:5:6:7", ":1::2", "1::2:", "1:2:3:4:5:6:7::8")) {
             assertFalse(isValidIp(bad), bad)
         }
     }

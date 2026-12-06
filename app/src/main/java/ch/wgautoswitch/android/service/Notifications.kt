@@ -49,7 +49,7 @@ internal object Notifications {
             s == null -> Unit
             s.captive && !s.portalLoginActive && !s.strict ->
                 b.addAction(0, context.getString(R.string.action_portal_login), service(context, WgasVpnService.ACTION_PORTAL_LOGIN))
-            s.pausedForMs != null ->
+            s.pausedUntilElapsedMs != null ->
                 b.addAction(0, context.getString(R.string.action_resume), service(context, WgasVpnService.ACTION_RESUME))
             !s.strict ->
                 b.addAction(0, context.getString(R.string.action_pause_1h), service(context, WgasVpnService.ACTION_PAUSE_1H))
@@ -65,7 +65,7 @@ internal object Notifications {
     fun differs(a: Engine.Snapshot?, b: Engine.Snapshot): Boolean =
         a == null || a.current != b.current || a.tunnel != b.tunnel || a.cause != b.cause ||
             a.captive != b.captive || a.portalLoginActive != b.portalLoginActive ||
-            (a.pausedForMs == null) != (b.pausedForMs == null) || a.strict != b.strict
+            (a.pausedUntilElapsedMs == null) != (b.pausedUntilElapsedMs == null) || a.strict != b.strict
 
     /** Actions go to our own, non-exported service; immutable so nobody can alter them. */
     private fun service(context: Context, action: String): PendingIntent =

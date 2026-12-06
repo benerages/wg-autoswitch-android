@@ -255,4 +255,8 @@
     <string name="status_via_tunnel">via %1$s</string>
     <string name="stats_handshake_just_now">just now</string>
     <string name="tunnel_default_hint">Default · used on untrusted networks</string>
+    <string name="import_read_failed">The file could not be read.</string>
+    <string name="error_too_many_tunnels">At most %1$d tunnels are supported.</string>
+    <string name="error_too_many_rules">At most %1$d rules are supported.</string>
+    <string name="tunnel_start_failed">Start failed · blocked, retrying …</string>
 </resources>

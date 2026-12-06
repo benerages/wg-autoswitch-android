@@ -61,6 +61,8 @@ sealed interface Message {
     data class ImportFailed(val failure: TunnelImport.Failure, val detail: String?) : Message
     data class Deleted(val tunnel: String) : Message
     data class TunnelSaved(val tunnel: String, val warnings: List<TunnelImport.Warning>) : Message
+    data object TooManyTunnels : Message
+    data object TooManyRules : Message
 }
 
 /**
@@ -115,8 +117,11 @@ internal fun MessageHint(m: Message) {
         is Message.Deleted -> stringResource(R.string.deleted_tunnel, m.tunnel)
         is Message.TunnelSaved -> (listOf(stringResource(R.string.saved_tunnel, m.tunnel)) + m.warnings.map { warningText(it) })
             .joinToString("\n• ")
+        Message.TooManyTunnels -> stringResource(R.string.error_too_many_tunnels, ch.wgautoswitch.decide.MAX_TUNNELS)
+        Message.TooManyRules -> stringResource(R.string.error_too_many_rules, ch.wgautoswitch.decide.MAX_RULES)
     }
     val warn = m is Message.SaveFailed || m is Message.ImportFailed ||
+        m is Message.TooManyTunnels || m is Message.TooManyRules ||
         (m is Message.Imported && m.warnings.isNotEmpty()) || (m is Message.TunnelSaved && m.warnings.isNotEmpty())
     Hint(text, warn = warn)
 }
@@ -126,7 +131,7 @@ private fun warningText(w: TunnelImport.Warning): String {
     val res = LocalResources.current
     return when (w) {
         is TunnelImport.Warning.KeepaliveSet -> {
-            val perHour = 3600 / w.seconds.coerceAtLeast(1)
+            val perHour = (3600 / w.seconds.coerceAtLeast(1)).coerceAtLeast(1)
             res.getQuantityString(R.plurals.warn_keepalive, perHour, w.seconds, perHour)
         }
         is TunnelImport.Warning.EndpointIsHostname -> stringResource(R.string.warn_hostname, w.host)

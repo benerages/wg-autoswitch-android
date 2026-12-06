@@ -111,4 +111,10 @@ class SuggestTest {
         assertEquals(listOf(pre), addBssid(listOf(pre), Mac.parse("22:6a:1b:5b:f9:70")!!))
         assertEquals(listOf(apA), addBssid(listOf(apA), apA))
     }
+
+    @Test fun shadowedTrustRuleAlreadyMatchingBssidIsNotSuggestedAsNewAp() {
+        val override = Rule("force-vpn", Kind.WIFI, "wg-home", ssid = "Mojo")
+        val s = suggestForNetwork(net("22:6a:1b:5b:f9:64"), listOf(override, home))
+        assertIs<Suggestion.Ok>(s)
+    }
 }

@@ -33,7 +33,11 @@ class WgasTileService : TileService() {
             openApp()
             return
         }
-        running.command(Command.Manual(on = s.current == Target.OFF))
+        when {
+            s.pausedUntilElapsedMs != null && !s.strict -> running.command(Command.Resume)
+            s.strict && s.current != Target.OFF -> Unit
+            else -> running.command(Command.Manual(on = s.current == Target.OFF))
+        }
     }
 
     private fun update() {

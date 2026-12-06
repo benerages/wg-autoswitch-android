@@ -78,7 +78,7 @@ fun LazyListScope.rulesTab(
     }
     // The rules and the fixed last entry form one chain (checked top to bottom): a line in the
     // left gutter links the numbered markers, so the order is visible, not just described
-    itemsIndexed(rules, key = { _, r -> "rule-${r.name}" }) { i, r ->
+    itemsIndexed(rules, key = { i, r -> "rule-$i-${r.name}" }) { i, r ->
         ChainStep(first = i == 0, last = false, marker = { NumberMarker(i + 1) }) {
             RuleCard(i, r, isFirst = i == 0, isLast = i == rules.lastIndex, editable = damaged == null, actions = actions)
         }

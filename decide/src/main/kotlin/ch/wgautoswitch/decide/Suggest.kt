@@ -83,6 +83,7 @@ fun suggestForNetwork(f: Iface, rules: List<Rule>): Suggestion {
     val bssid = f.bssid ?: return fresh
     val existing = rules.firstOrNull {
         it.kind == Kind.WIFI && it.tunnel == null && it.bssids.isNotEmpty() &&
+            it.bssids.none { m -> m.matches(bssid) } &&
             ruleStrongEnough(it) && ruleMatches(it.copy(bssids = emptyList()), f)
     } ?: return fresh
     return Suggestion.AddAccessPoint(existing.copy(bssids = addBssid(existing.bssids, bssid)))

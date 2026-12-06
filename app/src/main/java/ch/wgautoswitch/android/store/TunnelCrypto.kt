@@ -5,6 +5,7 @@ import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -57,6 +58,8 @@ internal object TunnelCrypto {
         return try {
             generate(strongBox = true)
         } catch (_: StrongBoxUnavailableException) {
+            generate(strongBox = false)
+        } catch (_: ProviderException) {
             generate(strongBox = false)
         }
     }

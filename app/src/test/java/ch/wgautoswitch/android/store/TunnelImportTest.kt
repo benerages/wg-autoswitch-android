@@ -63,6 +63,22 @@ class TunnelImportTest {
         assertTrue(Warning.KeepaliveSet(25) in r.warnings, r.warnings.toString())
     }
 
+    @Test fun keepaliveWarnsOnSmallestIntervalAcrossPeers() {
+        val secondPub = "aTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg="
+        val twoPeers = """
+            $GOOD
+            PersistentKeepalive = 60
+
+            [Peer]
+            PublicKey = $secondPub
+            AllowedIPs = 10.20.0.0/16
+            Endpoint = 203.0.113.11:51820
+            PersistentKeepalive = 15
+        """.trimIndent()
+        val r = ok(twoPeers)
+        assertTrue(Warning.KeepaliveSet(15) in r.warnings, r.warnings.toString())
+    }
+
     @Test fun keepaliveZeroIsNotWarned() {
         assertEquals(emptyList(), ok("$GOOD\nPersistentKeepalive = 0").warnings)
     }

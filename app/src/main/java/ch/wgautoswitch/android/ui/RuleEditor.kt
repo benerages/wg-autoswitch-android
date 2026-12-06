@@ -23,10 +23,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -62,11 +58,12 @@ data class RuleEditorState(
 @Composable
 fun RuleEditor(
     state: RuleEditorState,
+    onChange: (RuleForm) -> Unit,
     onSave: (index: Int?, form: RuleForm) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var f by remember(state.index) { mutableStateOf(state.form) }
+    val f = state.form
     val errors = state.errors
     val sc = WgasTheme.state
     BackHandler(onBack = onCancel)
@@ -90,7 +87,7 @@ fun RuleEditor(
         Field(
             label = stringResource(R.string.rule_field_name),
             value = f.name,
-            onChange = { f = f.copy(name = it) },
+            onChange = { onChange(f.copy(name = it)) },
             error = errors.messageFor(Field.NAME),
             keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
         )
@@ -103,7 +100,7 @@ fun RuleEditor(
                         Text(stringResource(label))
                     }
                 } else {
-                    OutlinedButton(onClick = { f = f.copy(kind = k) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { onChange(f.copy(kind = k)) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
                         Text(stringResource(label))
                     }
                 }
@@ -112,9 +109,9 @@ fun RuleEditor(
 
         GroupTitle(stringResource(R.string.rule_field_action))
         Column(Modifier.selectableGroup()) {
-            Choice(stringResource(R.string.verdict_trusted), f.tunnel == null) { f = f.copy(tunnel = null) }
+            Choice(stringResource(R.string.verdict_trusted), f.tunnel == null) { onChange(f.copy(tunnel = null)) }
             for (t in state.tunnels) {
-                Choice(stringResource(R.string.rule_uses_tunnel, t), f.tunnel == t) { f = f.copy(tunnel = t) }
+                Choice(stringResource(R.string.rule_uses_tunnel, t), f.tunnel == t) { onChange(f.copy(tunnel = t)) }
             }
             // A tunnel that no longer exists stays visible, so the error can be seen and fixed
             f.tunnel?.takeIf { it !in state.tunnels }?.let { t ->
@@ -139,14 +136,14 @@ fun RuleEditor(
             Field(
                 label = stringResource(R.string.label_ssid),
                 value = f.ssid,
-                onChange = { f = f.copy(ssid = it) },
+                onChange = { onChange(f.copy(ssid = it)) },
                 error = errors.messageFor(Field.SSID),
                 keyboard = KeyboardOptions(autoCorrectEnabled = false),
             )
             Field(
                 label = stringResource(R.string.rule_field_bssids),
                 value = f.bssids,
-                onChange = { f = f.copy(bssids = it) },
+                onChange = { onChange(f.copy(bssids = it)) },
                 error = errors.messageFor(Field.BSSIDS),
                 help = stringResource(R.string.rule_help_bssids),
                 singleLine = false,
@@ -155,18 +152,18 @@ fun RuleEditor(
             )
             Text(stringResource(R.string.label_security), style = MaterialTheme.typography.bodyMedium)
             Column(Modifier.selectableGroup()) {
-                Choice(stringResource(R.string.rule_security_any), f.security == null) { f = f.copy(security = null) }
+                Choice(stringResource(R.string.rule_security_any), f.security == null) { onChange(f.copy(security = null)) }
                 for (s in listOf(Security.WPA3, Security.WPA2, Security.ENTERPRISE, Security.OPEN)) {
-                    Choice(stringResource(s.label()), f.security == s) { f = f.copy(security = s) }
+                    Choice(stringResource(s.label()), f.security == s) { onChange(f.copy(security = s)) }
                 }
             }
         }
 
         GroupTitle(stringResource(R.string.rule_group_optional))
         val ascii = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
-        Field(stringResource(R.string.label_dns), f.dnsSuffix, { f = f.copy(dnsSuffix = it) }, errors.messageFor(Field.DNS), keyboard = ascii)
-        Field(stringResource(R.string.label_gateway), f.gatewayIp, { f = f.copy(gatewayIp = it) }, errors.messageFor(Field.GATEWAY), keyboard = ascii)
-        Field(stringResource(R.string.label_dhcp), f.dhcpServer, { f = f.copy(dhcpServer = it) }, errors.messageFor(Field.DHCP), keyboard = ascii)
+        Field(stringResource(R.string.label_dns), f.dnsSuffix, { onChange(f.copy(dnsSuffix = it)) }, errors.messageFor(Field.DNS), keyboard = ascii)
+        Field(stringResource(R.string.label_gateway), f.gatewayIp, { onChange(f.copy(gatewayIp = it)) }, errors.messageFor(Field.GATEWAY), keyboard = ascii)
+        Field(stringResource(R.string.label_dhcp), f.dhcpServer, { onChange(f.copy(dhcpServer = it)) }, errors.messageFor(Field.DHCP), keyboard = ascii)
 
         errors.messageFor(Field.STRENGTH)?.let { ErrorText(it) }
         ButtonFlow {

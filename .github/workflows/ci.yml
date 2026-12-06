@@ -1,6 +1,6 @@
 # CI: tests, lint, release build with security gate on every push/PR.
 # - Every push to main uploads a release APK (signed with the project key if the
-#   secrets are set – then updates keep the app's data) and a debug APK.
+#   secrets are set – then updates keep the app's data) and a release App Bundle.
 # - A tag v<version> additionally creates a draft release with APK and SHA256SUMS.txt.
 # The signing key exists ONLY as GitHub secrets, never in the repository.
 name: ci
@@ -60,6 +60,7 @@ jobs:
             ./gradlew :app:assembleRelease :app:bundleRelease $BUILD
             exit 0
           fi
+          trap 'rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/upload.jks"' EXIT
           echo "$WGAS_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           if [ -n "$UPLOAD_B64" ]; then
             ./gradlew :app:assembleRelease $BUILD -Pwgas.signing.store="$RUNNER_TEMP/release.jks"
@@ -71,7 +72,6 @@ jobs:
             ./gradlew :app:assembleRelease :app:bundleRelease $BUILD -Pwgas.signing.store="$RUNNER_TEMP/release.jks"
             echo "::notice::No upload key secrets – App Bundle signed with the app signing key"
           fi
-          rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/upload.jks"
 
       - name: Security gate (manifest, APK)
         run: python3 scripts/check_apk.py app

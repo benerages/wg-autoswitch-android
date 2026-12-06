@@ -53,4 +53,8 @@ sealed interface Command {
     data object PortalLogin : Command
     /** Rules or tunnels changed. */
     data object Reload : Command
+    /** Re-register the network watcher (e.g. after location permission was granted). */
+    data object RefreshNetworks : Command
+    /** A tunnel configuration was edited or renamed; restart if currently active. */
+    data class TunnelChanged(val oldName: String, val newName: String = oldName) : Command
 }

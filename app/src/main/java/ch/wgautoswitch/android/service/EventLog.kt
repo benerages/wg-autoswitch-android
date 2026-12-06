@@ -89,7 +89,10 @@ class EventLog(private val file: File?) {
         try {
             val tmp = File(f.path + ".tmp")
             tmp.writeText(entries.joinToString("\n", transform = ::encode))
-            if (!tmp.renameTo(f)) f.writeText(tmp.readText())
+            if (!tmp.renameTo(f)) {
+                f.writeText(tmp.readText())
+                tmp.delete()
+            }
         } catch (_: IOException) {
             // logging must never break the service
         }

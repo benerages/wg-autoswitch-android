@@ -182,7 +182,7 @@ fun netFingerprint(ifaces: List<Iface>): Long {
         mix((f.handle ushr 32).toInt()); mix(f.handle.toInt())
         mixStr(f.ssid)
         mix(f.security?.ordinal ?: -1)
-        mixStr(f.gatewayIp?.lowercase())
+        mixStr(f.gatewayIp?.let(::normIp))
         f.dnsDomains.map { normDns(it) }.sorted().forEach { mixStr(it) }
         mix(0xFE)
     }
@@ -235,6 +235,15 @@ internal fun normDns(s: String): String = s.trimEnd('.').lowercase()
 
 internal fun dnsEq(a: String, b: String): Boolean = normDns(a) == normDns(b)
 
-/** IP addresses compared textually, IPv6 case-insensitive; a missing address never matches. */
-internal fun ipEq(rule: String, actual: String?): Boolean =
-    actual != null && rule.lowercase() == actual.lowercase()
+/** Canonical form for IP comparison/fingerprinting: 8 hextets for IPv6, lowercase otherwise. */
+private fun normIp(ip: String): String =
+    parseIpv6(ip)?.joinToString(":") { it.toString(16) } ?: ip.lowercase()
+
+/** IP addresses compared canonically (compressed and expanded IPv6 match); missing never matches. */
+internal fun ipEq(rule: String, actual: String?): Boolean {
+    if (actual == null) return false
+    val a = parseIpv6(rule)
+    val b = parseIpv6(actual)
+    if (a != null && b != null) return a.contentEquals(b)
+    return rule.lowercase() == actual.lowercase()
+}

@@ -253,4 +253,8 @@
     <string name="status_via_tunnel">über %1$s</string>
     <string name="stats_handshake_just_now">gerade eben</string>
     <string name="tunnel_default_hint">Standard · für nicht vertraute Netze</string>
+    <string name="import_read_failed">Die Datei konnte nicht gelesen werden.</string>
+    <string name="error_too_many_tunnels">Es werden höchstens %1$d Tunnel unterstützt.</string>
+    <string name="error_too_many_rules">Es werden höchstens %1$d Regeln unterstützt.</string>
+    <string name="tunnel_start_failed">Start fehlgeschlagen · gesperrt, neuer Versuch …</string>
 </resources>

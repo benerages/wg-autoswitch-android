@@ -81,13 +81,15 @@ fun LazyListScope.tunnelsTab(
     items(names.toList(), key = { "tunnel-$it" }) { name ->
         val running = snapshot?.current == Target.ON && snapshot.tunnel == name
         // Manually started, BLOCK holds until WireGuard is up: show the switch as on already
-        val starting = !running && snapshot?.manual == Target.ON &&
+        val starting = !running && snapshot?.manual == Target.ON && snapshot.pausedUntilElapsedMs == null &&
             (snapshot.manualTunnel ?: defaultTunnel) == name
+        val startFailed = starting && snapshot?.lastError != null
         TunnelCard(
             name = name,
             isDefault = name == defaultTunnel,
             running = running,
             starting = starting,
+            startFailed = startFailed,
             byUser = snapshot?.manual == Target.ON,
             // No service: nothing to switch. Strict mode: a running tunnel cannot be switched off.
             switchEnabled = snapshot != null && !(snapshot.strict && running),
@@ -118,6 +120,7 @@ private fun TunnelCard(
     isDefault: Boolean,
     running: Boolean,
     starting: Boolean,
+    startFailed: Boolean,
     byUser: Boolean,
     switchEnabled: Boolean,
     stats: TunnelStats?,
@@ -144,11 +147,16 @@ private fun TunnelCard(
                     val status = when {
                         running && byUser -> R.string.tunnel_running_manual
                         running -> R.string.tunnel_running_auto
+                        startFailed -> R.string.tunnel_start_failed
                         starting -> R.string.tunnel_starting
                         else -> null
                     }
                     if (status != null) {
-                        Text(stringResource(status), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(status),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (startFailed) sc.warnOnSurface else MaterialTheme.colorScheme.primary,
+                        )
                     }
                     if (isDefault) {
                         Text(

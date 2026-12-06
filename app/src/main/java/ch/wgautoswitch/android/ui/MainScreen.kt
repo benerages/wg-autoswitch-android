@@ -70,8 +70,10 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun grantLocation()
     fun setThemeMode(mode: ThemeMode)
     fun requestStats()
+    fun updateEditor(state: EditorState)
     fun saveTunnel(oldName: String, newName: String, text: String)
     fun closeEditor()
+    fun updateRuleForm(form: RuleForm)
     fun saveRule(index: Int?, form: RuleForm)
     fun closeRuleEditor()
     fun acceptLocationDisclosure()
@@ -92,14 +94,14 @@ fun MainScreen(state: UiState, actions: MainActions) {
     val editor = state.editor
     if (editor != null) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-            TunnelEditor(editor, actions::saveTunnel, actions::closeEditor, Modifier.padding(inner))
+            TunnelEditor(editor, actions::updateEditor, actions::saveTunnel, actions::closeEditor, Modifier.padding(inner))
         }
         return
     }
     val ruleEditor = state.ruleEditor
     if (ruleEditor != null) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-            RuleEditor(ruleEditor, actions::saveRule, actions::closeRuleEditor, Modifier.padding(inner))
+            RuleEditor(ruleEditor, actions::updateRuleForm, actions::saveRule, actions::closeRuleEditor, Modifier.padding(inner))
         }
         return
     }
@@ -141,7 +143,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
             state.message?.let { m -> item(key = "message") { MessageHint(m) } }
             when (state.tab) {
                 Tab.STATUS -> {
-                    statusSection(state.snapshot, state.network.tunnels.isNotEmpty(), state.locationHint, state.stats, actions)
+                    statusSection(state.snapshot, state.network.tunnels.isNotEmpty(), state.locationHint, state.stats, state.visible, actions)
                     networkSection(state.network, actions::saveTrusted, actions::grantLocation)
                 }
                 Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, state.stats, actions)

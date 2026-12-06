@@ -1,5 +1,6 @@
 package ch.wgautoswitch.android.ui
 
+import android.os.SystemClock
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.animation.animateColorAsState
@@ -34,7 +35,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,6 +67,7 @@ import ch.wgautoswitch.decide.Target
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
+import kotlinx.coroutines.delay
 
 /** Why Wi-Fi rules cannot work for the background service right now. */
 enum class LocationHint { NEED_ALWAYS, LOCATION_OFF }
@@ -92,6 +96,7 @@ fun LazyListScope.statusSection(
     hasTunnel: Boolean,
     locationHint: LocationHint?,
     stats: TunnelStats?,
+    visible: Boolean,
     actions: StatusActions,
 ) {
     item(key = "status-header") {
@@ -107,7 +112,7 @@ fun LazyListScope.statusSection(
             }
         }
     }
-    item(key = "status") { StatusCard(s, stats, actions) }
+    item(key = "status") { StatusCard(s, stats, visible, actions) }
     if (s == null && !hasTunnel) {
         item(key = "status-no-tunnel") { Hint(stringResource(R.string.hint_no_tunnel), warn = true) }
     }
@@ -133,7 +138,7 @@ fun LazyListScope.statusSection(
 }
 
 @Composable
-private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: StatusActions) {
+private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, visible: Boolean, actions: StatusActions) {
     val sc = WgasTheme.state
     val res = LocalResources.current
     val ctx = LocalContext.current
@@ -154,7 +159,7 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
     var second: Pair<Int, () -> Unit>? = null
     when {
         s == null -> main = R.string.action_start to actions::start
-        s.pausedForMs != null && !s.strict -> main = R.string.action_resume to actions::resume
+        s.pausedUntilElapsedMs != null && !s.strict -> main = R.string.action_resume to actions::resume
         s.captive && !s.portalLoginActive && !s.strict -> main = R.string.action_portal_login to actions::portalLogin
         s.manual != null -> {
             main = R.string.action_back_to_auto to actions::auto
@@ -199,8 +204,17 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, actions: Status
             )
             if (s?.strict == true) Text(stringResource(R.string.status_strict), style = MaterialTheme.typography.bodyMedium)
             s?.lastError?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodyMedium) }
-            s?.pausedForMs?.let {
-                val min = ((it + 59_999) / 60_000).toInt()
+            val pauseDeadline = s?.pausedUntilElapsedMs?.takeIf { !s.strict }
+            var nowElapsed by remember(pauseDeadline) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+            LaunchedEffect(visible, pauseDeadline) {
+                while (visible && pauseDeadline != null) {
+                    nowElapsed = SystemClock.elapsedRealtime()
+                    delay(30_000)
+                }
+            }
+            pauseDeadline?.let { until ->
+                val rem = (until - nowElapsed).coerceAtLeast(0)
+                val min = ((rem + 59_999) / 60_000).toInt().coerceAtLeast(1)
                 Text(res.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
             }
             val running = stats?.takeIf { s?.current == Target.ON && it.tunnel == s.tunnel }
@@ -252,7 +266,7 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {
-            if (!s.strict && s.pausedForMs == null) {
+            if (!s.strict && s.pausedUntilElapsedMs == null) {
                 TextButton(
                     onClick = { pauseOpen = !pauseOpen },
                     shape = RectangleShape,
@@ -346,7 +360,7 @@ fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
         val day = dayStart(line.atMillis)
         if (day != lastDay) {
             lastDay = day
-            item(key = "log-day-$day") { LogDay(day) }
+            item(key = "log-day-$i-$day") { LogDay(day) }
         }
         item(key = "log-$i-${line.atMillis}") { LogRow(line) }
     }

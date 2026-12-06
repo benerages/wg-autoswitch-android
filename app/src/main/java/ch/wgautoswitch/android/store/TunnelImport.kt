@@ -36,6 +36,8 @@ object TunnelImport {
         INVALID_CONFIG,
         /** No [Peer] section – nothing to connect to. */
         NO_PEER,
+        /** The selected file could not be read. */
+        READ_FAILED,
     }
 
     sealed interface Warning {
@@ -83,7 +85,7 @@ object TunnelImport {
         val w = mutableListOf<Warning>()
         val iface = config.`interface`
 
-        config.peers.mapNotNull { it.persistentKeepalive.orElse(null) }.maxOrNull()?.let {
+        config.peers.mapNotNull { it.persistentKeepalive.orElse(null) }.filter { it > 0 }.minOrNull()?.let {
             w += Warning.KeepaliveSet(it)
         }
         config.peers.mapNotNull { it.endpoint.orElse(null)?.host?.removeSurrounding("[", "]") }

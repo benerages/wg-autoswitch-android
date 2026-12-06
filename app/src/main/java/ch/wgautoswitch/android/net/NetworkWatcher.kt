@@ -54,6 +54,7 @@ class NetworkWatcher(
             }
         }
 
+    @Synchronized
     fun start() {
         if (registered) return
         // Default request: INTERNET, NOT_VPN, TRUSTED, NOT_RESTRICTED – every transport
@@ -62,10 +63,15 @@ class NetworkWatcher(
         registered = true
     }
 
+    @Synchronized
     fun stop() {
         if (!registered) return
-        cm.unregisterNetworkCallback(callback)
         registered = false
+        try {
+            cm.unregisterNetworkCallback(callback)
+        } catch (_: IllegalArgumentException) {
+            // already unregistered
+        }
         // Forget all state; on the handler's own thread at once, so a quick restart starts clean
         if (Looper.myLooper() == handler.looper) networks.clear() else handler.post { networks.clear() }
     }

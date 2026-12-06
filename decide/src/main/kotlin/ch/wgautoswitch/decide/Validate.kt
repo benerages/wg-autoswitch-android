@@ -43,15 +43,44 @@ private fun isIpv4(s: String): Boolean {
     }
 }
 
-private fun isIpv6(s: String): Boolean {
-    if (s.length !in 2..39 || s.count { it == ':' } < 2) return false
-    if (!s.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' || it == ':' }) return false
-    val doubles = s.windowed(2).count { it == "::" }
-    if (doubles > 1 || s.contains(":::")) return false
-    val groups = s.split(':')
-    if (groups.any { it.length > 4 }) return false
-    val nonEmpty = groups.count { it.isNotEmpty() }
-    return if (doubles == 1) nonEmpty < 8 else groups.size == 8 && nonEmpty == 8
+private fun isIpv6(s: String): Boolean = parseIpv6(s) != null
+
+/**
+ * Parses an IPv6 literal into its 8 16-bit hextets without calling InetAddress (no DNS).
+ * Rejects malformed edge colons such as ":1::2" or "1::2:" and too many groups.
+ */
+internal fun parseIpv6(s: String): IntArray? {
+    if (s.length !in 2..39 || s.count { it == ':' } < 2) return null
+    if (!s.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' || it == ':' }) return null
+    if (s.contains(":::")) return null
+    val halves = s.split("::")
+    if (halves.size > 2) return null
+
+    fun parseGroups(part: String): List<Int>? {
+        if (part.isEmpty()) return emptyList()
+        val groups = part.split(':')
+        val out = ArrayList<Int>(groups.size)
+        for (g in groups) {
+            if (g.length !in 1..4) return null
+            out += g.toInt(16)
+        }
+        return out
+    }
+
+    return if (halves.size == 1) {
+        val groups = parseGroups(halves[0]) ?: return null
+        if (groups.size != 8) return null
+        groups.toIntArray()
+    } else {
+        val left = parseGroups(halves[0]) ?: return null
+        val right = parseGroups(halves[1]) ?: return null
+        val missing = 8 - left.size - right.size
+        if (missing < 1) return null
+        IntArray(8).also { out ->
+            for (i in left.indices) out[i] = left[i]
+            for (i in right.indices) out[left.size + missing + i] = right[i]
+        }
+    }
 }
 
 private fun Char.isAsciiAlnum(): Boolean = this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9'

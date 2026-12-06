@@ -59,8 +59,8 @@ class Engine(
         val tunnel: String?,
         val cause: Cause,
         val strict: Boolean,
-        /** Remaining pause in ms, or null. */
-        val pausedForMs: Long?,
+        /** Monotonic deadline (SystemClock.elapsedRealtime) of an active pause, or null. */
+        val pausedUntilElapsedMs: Long?,
         val manual: Target?,
         /** Tunnel the user started explicitly, or null for the default tunnel. */
         val manualTunnel: String?,
@@ -138,8 +138,29 @@ class Engine(
     /** Rules or tunnels changed in the UI. */
     fun reload() = evaluate(networkChanged = false)
 
+    /** A tunnel's config was edited or renamed; restarts the active tunnel cleanly through BLOCK. */
+    fun tunnelChanged(oldName: String, newName: String = oldName) {
+        if (!started) return
+        if (manualTunnel == oldName) manualTunnel = newName
+        if (current == Target.ON && tunnel == oldName) {
+            val w = desired()
+            if (w.target == Target.ON && w.tunnel == newName) {
+                setBlock(w.cause)
+                apply(w)
+                return
+            }
+        }
+        evaluate(networkChanged = false)
+    }
+
     /** User actions apply at once – the user asked for exactly this state. */
     fun pause(durationMs: Long) {
+        if (!started) return
+        if (inputs().settings.mode == Mode.STRICT) {
+            strict = true
+            publish()
+            return
+        }
         pausedUntil = clock() + durationMs
         fx.schedule(Timer.PAUSE_END, durationMs)
         apply(desired())
@@ -153,6 +174,16 @@ class Engine(
 
     /** [tunnel]: start this tunnel instead of the default one (only with [Target.ON]). */
     fun manual(target: Target, tunnel: String? = null) {
+        if (!started) return
+        if (target == Target.OFF && inputs().settings.mode == Mode.STRICT) {
+            strict = true
+            publish()
+            return
+        }
+        if (pausedUntil != null) {
+            pausedUntil = null
+            fx.cancel(Timer.PAUSE_END)
+        }
         manual = target
         manualTunnel = if (target == Target.ON) tunnel else null
         apply(desired())
@@ -185,6 +216,13 @@ class Engine(
         if (pausedUntil?.let { it <= now } == true) pausedUntil = null   // timers may be late in Doze
         if (portalUntil?.let { it <= now } == true) portalUntil = null
         strict = inp.settings.mode == Mode.STRICT
+        if (strict) {
+            if (pausedUntil != null) {
+                pausedUntil = null
+                fx.cancel(Timer.PAUSE_END)
+            }
+            if (manual == Target.OFF) manual = null
+        }
 
         val previous = lastDecision?.reason
         val d = decide(ifaces, inp.rules, inp.settings, stateKnown = inp.valid, portalLoginAllowed = portalUntil != null)
@@ -213,7 +251,13 @@ class Engine(
         val p = plan(current, w.target, networkChanged)
         p.now?.let { if (it == Target.BLOCK) setBlock(w.cause) }
         val tunnelSwitch = w.target == Target.ON && current == Target.ON && w.tunnel != tunnel
-        if (p.later != null || tunnelSwitch) fx.schedule(Timer.DEBOUNCE, w.debounceMs) else fx.cancel(Timer.DEBOUNCE)
+        if (p.later != null || tunnelSwitch) {
+            fx.schedule(Timer.DEBOUNCE, w.debounceMs)
+        } else {
+            fx.cancel(Timer.DEBOUNCE)
+            // Keep cause current when already in the decided state (e.g. BLOCK(Starting) → BLOCK(CAPTIVE))
+            if (w.target == current && w.tunnel == tunnel) cause = w.cause
+        }
         publish()
     }
 
@@ -222,20 +266,39 @@ class Engine(
         if (!started) return
         fx.cancel(Timer.DEBOUNCE)
         when (w.target) {
-            Target.BLOCK -> setBlock(w.cause)
+            Target.BLOCK -> {
+                setBlock(w.cause)
+                if (current == Target.BLOCK) {
+                    backoffAttempt = 0
+                    fx.cancel(Timer.BACKOFF)
+                    if (lastError == ErrorCode.BLOCK_FAILED || lastError == ErrorCode.VPN_NOT_PREPARED) lastError = null
+                } else {
+                    fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
+                }
+            }
             Target.OFF -> if (current != Target.OFF) {
                 fx.off()
                 transition(Target.OFF, null, w.cause)
+            } else {
+                cause = w.cause
             }
             Target.ON -> {
                 val name = w.tunnel ?: run {
                     setBlock(w.cause)
+                    if (current != Target.BLOCK) fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
                     return publish()
                 }
-                if (current == Target.ON && tunnel == name) return publish()
+                if (current == Target.ON && tunnel == name) {
+                    cause = w.cause
+                    return publish()
+                }
                 // Gapless: BLOCK takes over the interface before WireGuard (re)starts
                 if (current != Target.BLOCK) setBlock(w.cause)
-                if (current != Target.BLOCK) return publish()          // BLOCK failed, nothing safe to do
+                if (current != Target.BLOCK) {
+                    // BLOCK failed (e.g. transient establish() error): retry with backoff
+                    fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
+                    return publish()
+                }
                 val failure = fx.on(name)
                 if (failure == null) {
                     backoffAttempt = 0
@@ -253,7 +316,10 @@ class Engine(
     }
 
     private fun setBlock(c: Cause) {
-        if (current == Target.BLOCK) return
+        if (current == Target.BLOCK) {
+            cause = c
+            return
+        }
         val failure = fx.block()
         if (failure != null) {
             error(failure)
@@ -288,11 +354,10 @@ class Engine(
     }
 
     private fun publish() {
-        val now = clock()
         fx.publish(
             Snapshot(
                 current = current, tunnel = tunnel, cause = cause, strict = strict,
-                pausedForMs = pausedUntil?.let { (it - now).coerceAtLeast(0) },
+                pausedUntilElapsedMs = pausedUntil?.takeIf { !strict },
                 manual = manual,
                 manualTunnel = manualTunnel,
                 captive = lastDecision?.captiveHold == true,

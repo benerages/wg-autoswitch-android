@@ -29,10 +29,11 @@ private val RULES = listOf(Rule("home", Kind.WIFI, null, ssid = "MyWiFi", bssids
 private class FakeFx : Engine.Effects {
     val calls = mutableListOf<String>()
     val timers = mutableMapOf<Timer, Long>()
+    var failBlock: Failure? = null
     var failOn: Failure? = null
     var last: Engine.Snapshot? = null
 
-    override fun block(): Failure? { calls += "block"; return null }
+    override fun block(): Failure? { calls += "block"; return failBlock }
     override fun on(tunnel: String): Failure? { calls += "on:$tunnel"; return failOn }
     override fun off() { calls += "off" }
     override fun schedule(timer: Timer, delayMs: Long) { timers[timer] = delayMs }
@@ -151,7 +152,7 @@ class EngineTest {
         engine.pause(15 * 60_000L)
         assertEquals(Target.OFF, state.current)
         assertEquals(Cause.Paused, state.cause)
-        assertEquals(15 * 60_000L, state.pausedForMs)
+        assertEquals(15 * 60_000L, state.pausedUntilElapsedMs)
         now += 15 * 60_000L
         fire(Timer.PAUSE_END)
         assertEquals(Target.BLOCK, state.current)                  // protection back at once
@@ -165,7 +166,7 @@ class EngineTest {
         now += 10 * 60_000L                                        // timer delayed, but a network event comes
         engine.onNetworks(listOf(MOBILE, HOTEL))
         assertEquals(Target.BLOCK, state.current)
-        assertNull(state.pausedForMs)
+        assertNull(state.pausedUntilElapsedMs)
     }
 
     @Test fun manualHoldsUntilRealNetworkChange() {
@@ -242,7 +243,68 @@ class EngineTest {
         engine.manual(Target.OFF)
         assertEquals(Target.ON, state.current)
         assertTrue(state.strict)
+        assertNull(state.pausedUntilElapsedMs)
+        assertNull(state.manual)
         assertTrue(fx.calls.none { it == "off" })
+    }
+
+    @Test fun manualOnEndsActivePause() {
+        startedAt(listOf(MOBILE))
+        engine.pause(60_000L)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(60_000L, state.pausedUntilElapsedMs)
+        engine.manual(Target.ON, "wg-office")
+        assertEquals(Target.ON, state.current)
+        assertEquals("wg-office", state.tunnel)
+        assertNull(state.pausedUntilElapsedMs)
+        assertFalse(Timer.PAUSE_END in fx.timers)
+    }
+
+    @Test fun startOnCaptivePortalOrWithoutTunnelUpdatesCause() {
+        val portal = HOTEL.copy(captive = true, validated = false)
+        startedAt(listOf(portal))
+        assertEquals(Target.BLOCK, state.current)
+        assertEquals(Cause.Decided(Reason.CAPTIVE), state.cause)
+    }
+
+    @Test fun backToAutomaticOnSameTunnelUpdatesCause() {
+        startedAt(listOf(MOBILE))
+        engine.manual(Target.ON, "wg-home")
+        assertEquals(Cause.Manual, state.cause)
+        engine.auto()
+        assertEquals(Target.ON, state.current)
+        assertEquals("wg-home", state.tunnel)
+        assertEquals(Cause.Decided(Reason.UNTRUSTED), state.cause)
+    }
+
+    @Test fun blockFailureSchedulesBackoffAndRecovers() {
+        fx.failBlock = Failure(ErrorCode.BLOCK_FAILED, "transient")
+        engine.start()
+        engine.onNetworks(listOf(MOBILE))
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(30_000L, fx.timers[Timer.BACKOFF])
+        fx.failBlock = null
+        fire(Timer.BACKOFF)
+        assertEquals(Target.ON, state.current)
+        assertNull(state.lastError)
+        assertFalse(Timer.BACKOFF in fx.timers)
+    }
+
+    @Test fun tunnelChangedRestartsActiveTunnelAndFollowsRename() {
+        startedAt(listOf(MOBILE))
+        fx.calls.clear()
+        engine.tunnelChanged("wg-home")
+        assertEquals(listOf("block", "on:wg-home"), fx.calls)
+        assertEquals(Target.ON, state.current)
+
+        engine.manual(Target.ON, "wg-office")
+        settings = settings.copy(tunnels = setOf("wg-home", "wg-work"))
+        fx.calls.clear()
+        engine.tunnelChanged("wg-office", "wg-work")
+        assertEquals(listOf("block", "on:wg-work"), fx.calls)
+        assertEquals("wg-work", state.tunnel)
+        assertEquals("wg-work", state.manualTunnel)
     }
 
     @Test fun captivePortalBlocksThenSignInThenOnAfterStability() {

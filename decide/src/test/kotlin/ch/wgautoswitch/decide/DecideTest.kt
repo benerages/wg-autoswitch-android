@@ -105,6 +105,13 @@ class DecideTest {
         assertEquals(Target.OFF, decide(listOf(lan), RULES, SETTINGS).target)
     }
 
+    @Test fun ipv6CompareMatchesCompressedAndExpanded() {
+        val rule = RULE_HOME_LAN.copy(gatewayIp = "fe80::1")
+        val lan = homeLan().copy(gatewayIp = "fe80:0:0:0:0:0:0:1")
+        assertEquals(Target.OFF, decide(listOf(lan), listOf(rule), SETTINGS).target)
+        assertEquals(netFingerprint(listOf(lan)), netFingerprint(listOf(homeLan().copy(gatewayIp = "FE80::0001"))))
+    }
+
     @Test fun ssidCompareIsExact() {
         val wifi = homeWifi().copy(ssid = "meinwlan")
         assertEquals(Target.ON, decide(listOf(wifi), RULES, SETTINGS).target)
