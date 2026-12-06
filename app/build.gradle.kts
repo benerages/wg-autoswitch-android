@@ -29,10 +29,10 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
-    // App languages: English (default) and German. Drops library translations for
-    // other locales from the APK and lets Android 13+ offer the per-app language setting.
+    // App languages: English (default), German, French, Italian, Spanish and Dutch. Drops library
+    // translations for other locales from the APK and lets Android 13+ offer the per-app language setting.
     androidResources {
-        localeFilters += listOf("en", "de")
+        localeFilters += listOf("en", "de", "fr", "it", "es", "nl")
         generateLocaleConfig = true
     }
 

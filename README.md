@@ -18,7 +18,7 @@ States: **OFF** (trusted network, no tunnel) · **BLOCK** (everything blocked wh
 is being assessed) · **ON** (tunnel active).
 More protection applies at once; less protection only after debouncing and a positive classification.
 
-App languages: English (default), German.
+App languages: English (default), German, French, Italian, Spanish, Dutch.
 
 ## Google Play Closed Beta
 

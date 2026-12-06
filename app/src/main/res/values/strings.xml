@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- English is the default language. German translation: values-de/strings.xml -->
+<!-- English is the default language. Translations: de, fr, it, es, nl -->
 <resources>
     <string name="app_name" translatable="false">WG-AutoSwitch</string>
 

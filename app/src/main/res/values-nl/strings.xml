@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nederlandse vertaling. Elk item uit values/strings.xml moet hier staan. -->
+<resources>
+    <!-- Scherm «Huidig netwerk» -->
+    <string name="current_network_title">Huidig netwerk</string>
+    <string name="current_network_none">Geen netwerk verbonden.</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">Ethernet</string>
+    <string name="kind_mobile">Mobiele data</string>
+    <string name="kind_other">Ander netwerk</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">Beveiliging</string>
+    <string name="label_gateway">Gateway</string>
+    <string name="label_dns">DNS-zoekdomein</string>
+    <string name="label_dhcp">DHCP-server</string>
+    <string name="label_internet">Internet</string>
+    <string name="value_unknown">onbekend</string>
+    <string name="value_hidden">verborgen</string>
+    <string name="value_no_rule">geen regel</string>
+    <string name="network_rule_short">regel %1$s</string>
+
+    <string name="internet_validated">gevalideerd</string>
+    <string name="internet_captive">captive portal – inloggen vereist</string>
+    <string name="internet_not_validated">niet gevalideerd</string>
+    <string name="internet_backup">alleen back-up (niet actief)</string>
+    <string name="metered_hint">Datagebruik beperkt – waarschijnlijk een mobiele hotspot</string>
+
+    <string name="security_open">Open</string>
+    <string name="security_owe">OWE (versleuteld, niet geverifieerd)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise (EAP)</string>
+    <string name="security_unknown">Onbekend</string>
+
+    <string name="verdict_trusted">Vertrouwd – tunnel uit</string>
+    <string name="verdict_untrusted">Niet vertrouwd – tunnel %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">Niet vertrouwd – geblokkeerd, geen tunnel ingesteld</string>
+
+    <string name="action_save_trusted">Opslaan als vertrouwd</string>
+    <string name="action_grant_location">Locatie toestaan</string>
+    <string name="saved_as_rule">Opgeslagen als regel %1$s.</string>
+    <string name="save_failed">De regel kon niet worden opgeslagen.</string>
+
+    <string name="why_never_trusted_kind">Mobiele data en andere netwerken worden nooit vertrouwd.</string>
+    <string name="why_unprotected_wifi">Alleen Wi-Fi met WPA2, WPA3 of Enterprise kan worden vertrouwd.</string>
+    <string name="why_metered_wifi">Wi-Fi met datalimiet (hotspot) wordt nooit vertrouwd.</string>
+    <string name="why_wifi_identity_missing">Wi-Fi-naam of toegangspunt niet leesbaar.</string>
+    <string name="why_domain_missing">Dit netwerk heeft geen DNS-zoekdomein.</string>
+    <string name="why_gateway_missing">Dit netwerk heeft geen gateway.</string>
+
+    <string name="hint_location">Zonder locatietoestemming verbergt Android de Wi-Fi-naam en het toegangspunt. Zo’n Wi-Fi geldt als onbekend en gebruikt de tunnel.</string>
+    <string name="hint_security_api">Op Android 10 en 11 kan het Wi-Fi-beveiligingstype niet worden gelezen, waardoor Wi-Fi-netwerken daar niet vertrouwd kunnen worden.</string>
+    <string name="rules_damaged">rules.json is beschadigd (%1$s bij «%2$s»). Het bestand blijft ongewijzigd; elk netwerk krijgt de tunnel tot dit is hersteld.</string>
+    <!-- Status -->
+    <string name="status_title_not_running">Bescherming uit</string>
+    <string name="status_title_off">Uit</string>
+    <string name="status_title_block">Geblokkeerd</string>
+    <string name="status_title_on">Beschermd – %1$s</string>
+    <string name="status_not_running_hint">De app bewaakt geen netwerken. Start bescherming om automatisch te schakelen.</string>
+    <string name="status_strict">Strikte modus: Android blokkeert verbindingen zonder VPN, dus de tunnel gaat nooit uit.</string>
+    <plurals name="status_paused_for">
+        <item quantity="one">Nog %1$d minuut gepauzeerd.</item>
+        <item quantity="other">Nog %1$d minuten gepauzeerd.</item>
+    </plurals>
+    <string name="action_start">Bescherming starten</string>
+    <string name="action_stop">Bescherming stoppen</string>
+    <string name="action_resume">Hervatten</string>
+    <string name="action_pause_1h">1 uur pauzeren</string>
+    <string name="action_portal_login">Portaal-login toestaan (5 min)</string>
+    <string name="pause_label">Automatisch schakelen pauzeren</string>
+    <string name="pause_15min">15 min</string>
+    <string name="pause_1h">1 u</string>
+    <string name="pause_8h">8 u</string>
+    <string name="hint_no_tunnel">Nog geen tunnel geïmporteerd: onvertrouwde netwerken worden geblokkeerd in plaats van getunneld.</string>
+
+    <string name="reason_trusted">Vertrouwd netwerk.</string>
+    <string name="reason_untrusted">Onvertrouwd of onbekend netwerk.</string>
+    <string name="reason_no_network">Geen netwerk.</string>
+    <string name="reason_state_unknown">Netwerk of configuratie onduidelijk – fail-safe.</string>
+    <string name="reason_conflict">Netwerken vragen verschillende tunnels – standaardtunnel.</string>
+    <string name="reason_no_tunnel">Bescherming vereist, maar geen tunnel ingesteld.</string>
+    <string name="reason_captive">Captive portal: eerst inloggen voordat de tunnel kan starten.</string>
+    <string name="reason_captive_login">Inloggen bij portaal enkele minuten toegestaan.</string>
+    <string name="reason_strict_trusted">Vertrouwd netwerk, maar strikte modus houdt de tunnel aan.</string>
+    <string name="cause_paused">Door jou gepauzeerd.</string>
+    <string name="cause_manual">Handmatig geschakeld tot de volgende netwerkwissel.</string>
+    <string name="cause_starting">Starten – alles geblokkeerd tot het netwerk is beoordeeld.</string>
+    <string name="cause_stopped">Bescherming gestopt.</string>
+
+    <string name="error_tunnel_start">De tunnel kon niet starten; blijft geblokkeerd en probeert opnieuw.</string>
+    <string name="error_tunnel_unreadable">De tunnelconfiguratie kon niet worden ontsleuteld.</string>
+    <string name="error_rules_invalid">De regels zijn ongeldig; elk netwerk krijgt de tunnel.</string>
+    <string name="error_block_failed">Blokkeren mislukt.</string>
+    <string name="error_vpn_revoked">De VPN is uitgeschakeld in de systeeminstellingen of door een andere VPN-app.</string>
+    <string name="error_vpn_not_prepared">VPN-toestemming ontbreekt – open de app en start bescherming.</string>
+
+    <string name="notif_channel">Beschermingsstatus</string>
+    <string name="notif_channel_description">Toont of de tunnel aan, uit of geblokkeerd is. Nodig om netwerken te blijven bewaken.</string>
+
+    <!-- Tunnels -->
+    <string name="tunnels_title">Tunnels</string>
+    <string name="action_make_default">Als standaard</string>
+    <string name="action_delete">Verwijderen</string>
+    <string name="action_import_file">Bestand importeren</string>
+    <string name="action_import_clipboard">Uit klembord</string>
+    <string name="imported_tunnel">Tunnel %1$s geïmporteerd.</string>
+    <string name="deleted_tunnel">Tunnel %1$s verwijderd.</string>
+    <string name="import_empty">Niets om te importeren.</string>
+    <string name="import_too_large">Het bestand is te groot voor een WireGuard-configuratie.</string>
+    <string name="import_not_text">Het bestand is geen tekstconfiguratie.</string>
+    <string name="import_invalid">Geen geldige WireGuard-configuratie.</string>
+    <string name="import_no_peer">De configuratie heeft geen [Peer]-sectie.</string>
+    <plurals name="warn_keepalive">
+        <item quantity="one">PersistentKeepalive = %1$d s wekt het apparaat %2$d keer per uur. Zet dit op 0 indien mogelijk.</item>
+        <item quantity="other">PersistentKeepalive = %1$d s wekt het apparaat %2$d keer per uur. Zet dit op 0 indien mogelijk.</item>
+    </plurals>
+    <string name="warn_hostname">Het endpoint %1$s is een hostnaam; een IP-adres is betrouwbaarder.</string>
+    <string name="warn_not_full_tunnel">AllowedIPs dekt 0.0.0.0/0 en ::/0 niet – een deel van het verkeer omzeilt de tunnel.</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="one">%1$d app is uitgesloten en omzeilt de tunnel.</item>
+        <item quantity="other">%1$d apps zijn uitgesloten en omzeilen de tunnel.</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="one">Alleen %1$d app gebruikt de tunnel; alle andere omzeilen hem.</item>
+        <item quantity="other">Alleen %1$d apps gebruiken de tunnel; alle andere omzeilen hem.</item>
+    </plurals>
+    <string name="warn_no_dns">Geen DNS-server ingesteld – naamomzetting kan mislukken.</string>
+
+    <!-- Logboek -->
+    <string name="log_title">Logboek</string>
+    <string name="log_empty">Nog geen meldingen.</string>
+    <!-- Weergave -->
+    <string name="appearance_title">Weergave</string>
+    <string name="theme_system">Systeem</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <!-- Locatie voor Wi-Fi-regels -->
+    <string name="hint_background_location">Wi-Fi-regels vereisen locatietoegang «Altijd toestaan». Zonder dit verbergt Android de Wi-Fi-naam voor de achtergronddienst – zelfs je thuis-Wi-Fi geldt dan als onbekend en de tunnel blijft aan.</string>
+    <string name="action_allow_always">«Altijd toestaan» instellen</string>
+    <string name="hint_location_off">Locatie staat uit. Android verbergt dan Wi-Fi-namen, waardoor Wi-Fi-regels niet werken en de tunnel aan blijft.</string>
+    <string name="action_location_settings">Locatie-instellingen openen</string>
+    <string name="error_wifi_hidden">Wi-Fi-naam verborgen voor de dienst («Altijd toestaan» ontbreekt of locatie staat uit) – Wi-Fi geldt als onbekend.</string>
+    <!-- Tabbladen -->
+    <string name="tab_status">Status</string>
+    <string name="tab_tunnels">Tunnels</string>
+    <string name="tab_rules">Regels</string>
+    <string name="tab_log">Logboek</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_save">Opslaan</string>
+    <string name="action_edit">Bewerken</string>
+
+    <!-- Tunnellijst -->
+    <string name="tunnels_empty">Nog geen tunnel. Importeer een WireGuard-configuratie, bijv. een peer-export uit OPNsense.</string>
+    <string name="stats_received">Ontvangen</string>
+    <string name="stats_sent">Verzonden</string>
+    <string name="stats_handshake">Laatste handshake</string>
+    <string name="stats_handshake_never">nog geen</string>
+    <string name="confirm_delete_tunnel_title">Tunnel %1$s verwijderen?</string>
+    <string name="confirm_delete_tunnel_text">De configuratie inclusief de privésleutel wordt van deze telefoon verwijderd. Regels die deze tunnel gebruiken blokkeren daarna het verkeer.</string>
+    <string name="saved_tunnel">Tunnel %1$s opgeslagen.</string>
+
+    <!-- Tunnel-editor -->
+    <string name="editor_title">Tunnel bewerken</string>
+    <string name="editor_name">Naam</string>
+    <string name="editor_name_rules">1–15 tekens: letters, cijfers, _ = + . -</string>
+    <string name="editor_name_invalid">Ongeldige of al gebruikte naam.</string>
+    <string name="editor_config">WireGuard-configuratie</string>
+    <string name="editor_show_key">Privésleutel tonen</string>
+    <string name="editor_hide_key">Privésleutel verbergen</string>
+    <string name="editor_hint">Opslaan controleert de configuratie net als bij importeren. Schermafbeeldingen zijn geblokkeerd zolang de editor open is.</string>
+
+    <!-- Regels -->
+    <string name="rules_title">Regels</string>
+    <string name="rules_order_hint">Van boven naar beneden gecontroleerd – de eerste passende regel wint.</string>
+    <string name="rules_empty">Nog geen regels. Sla je thuisnetwerk op als vertrouwd op het tabblad Status.</string>
+    <string name="rules_rest_title">Alle andere netwerken</string>
+    <string name="rules_rest_text">Mobiele data, hotspots, open Wi-Fi en elk onbekend netwerk.</string>
+    <string name="rule_uses_tunnel">Tunnel %1$s</string>
+    <string name="rule_too_weak">Te zwak om de tunnel uit te schakelen – deze regel wordt genegeerd.</string>
+    <string name="label_tls_pin">TLS-pin</string>
+    <string name="action_move_up">Omhoog</string>
+    <string name="action_move_down">Omlaag</string>
+    <string name="confirm_delete_rule_title">Regel %1$s verwijderen?</string>
+    <string name="confirm_delete_rule_text">Netwerken die onder deze regel vallen worden daarna behandeld als elk ander netwerk.</string>
+    <string name="tunnel_running_manual">Actief · handmatig gestart</string>
+    <string name="tunnel_running_auto">Actief · automatisch geschakeld</string>
+    <string name="tunnel_starting">Starten …</string>
+    <string name="tunnel_switch_desc">Tunnel %1$s aan of uit</string>
+    <string name="action_more">Meer acties voor %1$s</string>
+    <string name="action_delete_ellipsis">Verwijderen …</string>
+    <string name="action_back_to_auto">Terug naar automatisch</string>
+    <string name="manual_title">Handmatig geschakeld</string>
+    <string name="manual_text">Blijft geldig tot de volgende netwerkwissel. Daarna neemt automatisch schakelen het weer over.</string>
+    <string name="manual_unprotected_title">Handmatig uit – onbeschermd</string>
+    <string name="manual_unprotected_text">Dit netwerk is niet vertrouwd. Verkeer loopt zonder tunnel tot de volgende netwerkwissel.</string>
+    <string name="access_point_added">Toegangspunt toegevoegd aan regel «%1$s».</string>
+    <string name="hint_new_access_point">Zelfde netwerk als regel «%1$s», maar nieuw toegangspunt of andere frequentieband.</string>
+    <string name="action_add_access_point">Toevoegen aan «%1$s»</string>
+    <string name="action_switch_on_anyway">Tunnel toch inschakelen</string>
+    <string name="action_switch_off_tunnel">Tunnel uitschakelen</string>
+    <string name="action_stop_ellipsis">Bescherming volledig stoppen …</string>
+    <string name="confirm_stop_title">Bescherming stoppen?</string>
+    <string name="confirm_stop_text">De app stopt met het bewaken van netwerken en het schakelen van de tunnel totdat je bescherming opnieuw start.</string>
+    <string name="settings_title">Instellingen</string>
+    <string name="action_back">Terug</string>
+    <string name="about_title">Over</string>
+    <string name="about_version">Versie</string>
+    <string name="about_license">Licentie</string>
+    <string name="about_license_value">MIT, open source</string>
+    <string name="about_contributors">Bijdragers</string>
+    <string name="about_no_network">Geen telemetrie, geen cloud: de app maakt zelf geen netwerkverbinding.</string>
+    <string name="action_source_code">Broncode op GitHub</string>
+    <string name="action_details">Details</string>
+    <string name="action_less">Minder</string>
+    <string name="about_support">Bevalt de app? Een kop koffie helpt het onderhoud.</string>
+    <string name="action_buy_me_a_coffee">Trakteer op een koffie</string>
+    <string name="rule_editor_new">Nieuwe regel</string>
+    <string name="rule_editor_title">Regel bewerken</string>
+    <string name="rule_field_name">Naam</string>
+    <string name="rule_field_kind">Netwerktype</string>
+    <string name="rule_field_action">Wat gebeurt op dit netwerk</string>
+    <string name="rule_need_tunnel">Elke ingevulde eigenschap moet overeenkomen. Minimaal één is vereist.</string>
+    <string name="rule_need_trusted_wifi">«Vertrouwd» vereist SSID, minimaal één BSSID en beveiligd Wi-Fi (WPA2, WPA3 of Enterprise) – of SSID plus een vastgepind TLS-certificaat.</string>
+    <string name="rule_need_trusted_ethernet">«Vertrouwd» vereist DNS-zoekdomein en gateway-IP – of een vastgepind TLS-certificaat plus één andere eigenschap.</string>
+    <string name="rule_field_bssids">BSSID’s</string>
+    <string name="rule_help_bssids">Eén per regel. 5 blokken (bijv. 22:6a:1b:5b:f9) dekken alle banden van één toegangspunt.</string>
+    <string name="rule_security_any">Willekeurig (niet gecontroleerd)</string>
+    <string name="rule_group_optional">Verdere eigenschappen (optioneel)</string>
+    <string name="rule_error_name">1–47 tekens: letters, cijfers, _ . -</string>
+    <string name="rule_error_name_taken">Een andere regel heeft deze naam al.</string>
+    <string name="rule_error_tunnel">Deze tunnel bestaat niet meer.</string>
+    <string name="rule_error_ssid">1–32 bytes, geen besturingstekens.</string>
+    <string name="rule_error_bssid">Elke regel vereist 4 tot 6 blokken zoals 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_dns">Alleen letters, cijfers, punten en koppeltekens.</string>
+    <string name="rule_error_ip">Voer een IP-adres in zoals 192.168.1.1.</string>
+    <string name="rule_error_too_weak">Onvoldoende voor «vertrouwd»: vereiste eigenschappen ontbreken.</string>
+    <string name="rule_error_empty">Vul minimaal één eigenschap in.</string>
+    <string name="action_new_rule">Nieuwe regel</string>
+    <string name="action_import_qr">QR-code scannen</string>
+    <string name="qr_prompt">Richt de camera op de WireGuard-QR-code</string>
+    <string name="log_today">Vandaag</string>
+    <string name="log_yesterday">Gisteren</string>
+    <string name="bssid_prefix_bands">%1$s · alle banden</string>
+    <string name="bssid_prefix">%1$s · voorvoegsel</string>
+    <string name="location_disclosure_title">Locatie voor Wi-Fi-regels</string>
+    <string name="location_disclosure_text">WG-AutoSwitch verzamelt locatiegegevens om de naam (SSID) en identificatie (BSSID) van het verbonden Wi-Fi-netwerk te lezen, ook wanneer de app gesloten of niet in gebruik is. Alleen zo kan de app je vertrouwde netwerken herkennen om thuis de tunnel automatisch uit en overal elders weer aan te zetten.\n\nAndroid behandelt deze Wi-Fi-gegevens als locatiegegevens. De app bepaalt nooit je positie. De gegevens blijven op dit apparaat en worden nooit verzonden.\n\nOm regels op de achtergrond te laten werken, moet locatie uiteindelijk op «Altijd toestaan» worden ingesteld.</string>
+    <string name="action_continue">Doorgaan</string>
+    <string name="action_not_now">Niet nu</string>
+    <string name="status_title_protected">Beschermd</string>
+    <string name="status_via_tunnel">via %1$s</string>
+    <string name="stats_handshake_just_now">zojuist</string>
+    <string name="tunnel_default_hint">Standaard · gebruikt op onvertrouwde netwerken</string>
+    <string name="import_read_failed">Het bestand kon niet worden gelezen.</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="one">Maximaal %1$d tunnel wordt ondersteund.</item>
+        <item quantity="other">Maximaal %1$d tunnels worden ondersteund.</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="one">Maximaal %1$d regel wordt ondersteund.</item>
+        <item quantity="other">Maximaal %1$d regels worden ondersteund.</item>
+    </plurals>
+    <string name="tunnel_start_failed">Start mislukt · geblokkeerd, nieuwe poging …</string>
+
+    <!-- Multi-AP-scan, leermodus & TLS-certificaatpinning (0.2.0) -->
+    <string name="ap_picker_title">Extra toegangspunten gevonden</string>
+    <string name="ap_picker_text">Ook deze banden of toegangspunten zijn gevonden voor «%1$s». Geselecteerde items worden samen met het huidige toegangspunt opgeslagen.</string>
+    <string name="band_2_4">2,4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">Toegangspunten inleren (10 min)</string>
+    <string name="learn_title">AP’s inleren: %1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="one">Loop door het gebouw om passende toegangspunten te verzamelen (nog %1$d min).</item>
+        <item quantity="other">Loop door het gebouw om passende toegangspunten te verzamelen (nog %1$d min).</item>
+    </plurals>
+    <string name="learn_expired">Leertijd afgelopen. Controleer en pas de gevonden toegangspunten hieronder toe.</string>
+    <string name="learn_none_yet">Nog geen extra toegangspunten gevonden.</string>
+    <string name="action_scan_now">Nu scannen</string>
+    <string name="action_apply_learned">Toepassen (%1$d)</string>
+    <plurals name="access_points_learned">
+        <item quantity="one">%1$d toegangspunt toegevoegd aan regel «%2$s».</item>
+        <item quantity="other">%1$d toegangspunten toegevoegd aan regel «%2$s».</item>
+    </plurals>
+    <string name="action_scan_visible_aps">Zichtbare toegangspunten zoeken</string>
+    <plurals name="scan_aps_added">
+        <item quantity="one">%1$d zichtbaar toegangspunt toegevoegd.</item>
+        <item quantity="other">%1$d zichtbare toegangspunten toegevoegd.</item>
+    </plurals>
+    <string name="scan_aps_none">Momenteel geen extra passende toegangspunten zichtbaar.</string>
+    <string name="scan_aps_no_ssid">Voer eerst een SSID in (of verbind met het Wi-Fi-netwerk).</string>
+    <string name="rule_group_tls">TLS-certificaatpin (veel toegangspunten)</string>
+    <string name="rule_help_tls">Optioneel: pin het certificaat van een interne HTTPS-server (bijv. router of OPNsense). Werkt met een onbeperkt aantal Wi-Fi-toegangspunten zonder BSSID-lijst.</string>
+    <string name="rule_field_tls_host">Interne HTTPS-host of IP</string>
+    <string name="rule_help_tls_host">Bijv. 192.168.1.1:443 of router.home.lan (standaardpoort 443).</string>
+    <string name="action_pin_tls">Certificaat ophalen &amp; pinnen</string>
+    <string name="action_pinning_tls">Certificaat controleren …</string>
+    <string name="action_remove_tls_pin">TLS-pin verwijderen</string>
+    <string name="tls_error_host">Voer een geldig IP-adres of geldige hostnaam in (optioneel :poort).</string>
+    <string name="tls_error_no_network">Geen passend actief netwerk verbonden.</string>
+    <string name="tls_error_unreachable">Host kon op dit netwerk niet worden bereikt.</string>
+    <string name="tls_error_failed">TLS-handshake mislukt – controleer host en poort.</string>
+</resources>
