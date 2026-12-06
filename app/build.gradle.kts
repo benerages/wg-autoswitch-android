@@ -33,7 +33,7 @@ android {
     // Polish, Japanese, Simplified Chinese, Hausa, Yoruba and Igbo (13 languages).
     // Drops library translations for other locales from the APK and lets Android 13+ offer the per-app language setting.
     androidResources {
-        localeFilters += listOf("en", "de", "fr", "it", "es", "nl", "pt-rBR", "pl", "ja", "zh-rCN", "ha", "yo", "ig")
+        localeFilters += listOf("en-rUS", "de", "fr", "it", "es", "nl", "pt-rBR", "pl", "ja", "zh-rCN", "ha", "yo", "ig")
         generateLocaleConfig = true
     }
 

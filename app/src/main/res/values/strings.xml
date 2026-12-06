@@ -76,7 +76,7 @@
     <string name="pause_15min">15 min</string>
     <string name="pause_1h">1 h</string>
     <string name="pause_8h">8 h</string>
-    <string name="hint_no_tunnel">No tunnel imported yet: untrusted networks will be blocked, not tunnelled.</string>
+    <string name="hint_no_tunnel">No tunnel imported yet: untrusted networks will be blocked, not tunneled.</string>
 
     <string name="reason_trusted">Trusted network.</string>
     <string name="reason_untrusted">Untrusted or unknown network.</string>
@@ -210,7 +210,7 @@
     <string name="action_back">Back</string>
     <string name="about_title">About</string>
     <string name="about_version">Version</string>
-    <string name="about_license">Licence</string>
+    <string name="about_license">License</string>
     <string name="about_license_value">MIT, open source</string>
     <string name="about_contributors">Contributors</string>
     <string name="about_no_network">No telemetry, no cloud: the app itself makes no network connection.</string>
@@ -248,7 +248,7 @@
     <string name="bssid_prefix_bands">%1$s · all bands</string>
     <string name="bssid_prefix">%1$s · prefix</string>
     <string name="location_disclosure_title">Location for Wi-Fi rules</string>
-    <string name="location_disclosure_text">WG-AutoSwitch collects location data to read the name (SSID) and identifier (BSSID) of the connected Wi-Fi, also when the app is closed or not in use. Only this way can it recognise your trusted networks and switch the tunnel off automatically at home, and on again everywhere else.\n\nAndroid treats these Wi-Fi details as location data. The app does not determine your position. The details stay on this device and are never sent anywhere.\n\nFor the rules to work in the background, location must finally be set to “Allow all the time”.</string>
+    <string name="location_disclosure_text">WG-AutoSwitch collects location data to read the name (SSID) and identifier (BSSID) of the connected Wi-Fi, also when the app is closed or not in use. Only this way can it recognize your trusted networks and switch the tunnel off automatically at home, and on again everywhere else.\n\nAndroid treats these Wi-Fi details as location data. The app does not determine your position. The details stay on this device and are never sent anywhere.\n\nFor the rules to work in the background, location must finally be set to “Allow all the time”.</string>
     <string name="action_continue">Continue</string>
     <string name="action_not_now">Not now</string>
     <string name="status_title_protected">Protected</string>
