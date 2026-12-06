@@ -30,6 +30,7 @@ import ch.wgautoswitch.decide.Iface
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Target
 import ch.wgautoswitch.decide.TlsPin
+import ch.wgautoswitch.decide.netFingerprint
 import ch.wgautoswitch.decide.ruleMatches
 import ch.wgautoswitch.decide.validate
 import com.wireguard.android.backend.BackendException
@@ -71,6 +72,10 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private var wifiHidden = false
     private var lastNotified: Engine.Snapshot? = null
     private var portalAlertShown = false
+    private val stallTracker = TunnelStallTracker(SystemClock::elapsedRealtime)
+    private var stallAlertShown = false
+    private var lastStallFingerprint: Long? = null
+    private val stallCheckRunnable = Runnable { evaluateStall(readStats(), backgroundCheck = true) }
     @Volatile
     private var unlockReceiverRegistered = false
     @Volatile
@@ -161,18 +166,54 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
      */
     fun statistics(onResult: (TunnelStats?) -> Unit) {
         handler.post {
-            val t = wgTunnel
-            val result = t?.let {
-                try {
-                    val s = backend.getStatistics(it)
-                    val handshake = s.peers().mapNotNull { k -> s.peer(k)?.latestHandshakeEpochMillis() }
-                        .filter { ms -> ms > 0 }.maxOrNull()
-                    TunnelStats(it.name, s.totalRx(), s.totalTx(), handshake)
-                } catch (_: Exception) {
-                    null
-                }
-            }
+            val result = readStats()
+            evaluateStall(result, backgroundCheck = false)
             mainHandler.post { onResult(result) }
+        }
+    }
+
+    private fun readStats(): TunnelStats? {
+        val t = wgTunnel ?: return null
+        return try {
+            val s = backend.getStatistics(t)
+            val handshake = s.peers().mapNotNull { k -> s.peer(k)?.latestHandshakeEpochMillis() }
+                .filter { ms -> ms > 0 }.maxOrNull()
+            TunnelStats(t.name, s.totalRx(), s.totalTx(), handshake)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun resetStallTracking() {
+        handler.removeCallbacks(stallCheckRunnable)
+        stallTracker.reset(readStats())
+        updateStall(null, notify = false)
+        if (!stopping && wgTunnel != null) {
+            handler.postDelayed(stallCheckRunnable, TunnelStallTracker.BACKGROUND_CHECK_MS)
+        }
+    }
+
+    private fun clearStallTracking() {
+        handler.removeCallbacks(stallCheckRunnable)
+        stallTracker.clear()
+        lastStallFingerprint = null
+        updateStall(null, notify = false)
+    }
+
+    private fun evaluateStall(stats: TunnelStats?, backgroundCheck: Boolean) {
+        val stall = stallTracker.observe(stats, rawIfaces, backgroundCheck)
+        updateStall(stall, notify = backgroundCheck)
+    }
+
+    private fun updateStall(stall: TunnelStall?, notify: Boolean) {
+        ServiceState.publishStall(stall)
+        val wantAlert = !stopping && stall != null && stall.onValidatedWifi
+        if (wantAlert && notify && !stallAlertShown) {
+            stallAlertShown = true
+            Notifications.showStallAlert(this)
+        } else if (!wantAlert && stallAlertShown) {
+            stallAlertShown = false
+            Notifications.cancelStallAlert(this)
         }
     }
 
@@ -190,6 +231,13 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             ServiceState.feedLearningIfaces(list)
             pruneTlsCaches(list)
             e.onNetworks(enrichWithTls(list))
+            if (wgTunnel != null) {
+                val fp = netFingerprint(list)
+                if (fp != lastStallFingerprint) {
+                    lastStallFingerprint = fp
+                    resetStallTracking()
+                }
+            }
             probeNeededTls(list)
         }.also { it.start() }
     }
@@ -362,6 +410,8 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         // WireGuard's interface replaced BLOCK; the old TUN can go
         blockFd?.closeQuietly()
         blockFd = null
+        lastStallFingerprint = netFingerprint(rawIfaces)
+        resetStallTracking()
         return null
     }
 
@@ -418,6 +468,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private fun stopWireGuard(keepService: Boolean) {
         val t = wgTunnel ?: return
         wgTunnel = null
+        clearStallTracking()
         try {
             backend.setState(t, Tunnel.State.DOWN, null)
         } catch (_: Exception) {
@@ -441,8 +492,10 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private fun shutdown() {
         stopping = true
         setUnlockReceiver(false)
+        clearStallTracking()
         portalAlertShown = false
         Notifications.cancelPortalAlert(this)
+        Notifications.cancelStallAlert(this)
         watcher?.stop()
         watcher = null
         engine = null
@@ -460,8 +513,11 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     override fun onDestroy() {
         stopping = true
         setUnlockReceiver(false)
+        stallAlertShown = false
         portalAlertShown = false
         Notifications.cancelPortalAlert(this)
+        Notifications.cancelStallAlert(this)
+        ServiceState.publishStall(null)
         probeExecutor.shutdownNow()
         handler.removeCallbacksAndMessages(null)
         handler.post {

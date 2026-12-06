@@ -313,4 +313,24 @@
     <string name="settings_auto_portal_desc">Wenn Android eine WLAN-Anmeldeseite erkennt und das Gerät entsperrt ist, WireGuard automatisch für 3 Minuten pausieren. In dieser Zeit können auch andere Apps ungeschützt über das WLAN senden.</string>
     <string name="settings_auto_portal_strict">Im Modus „Strikt“ deaktiviert (Android blockiert Verbindungen ohne VPN).</string>
     <string name="settings_portal_default_note">Auch wenn deaktiviert, kann sich Androids integrierte WLAN-Anmeldeseite direkt verbinden, während alle anderen Apps blockiert bleiben.</string>
+
+    <!-- Blockierter / hängender WireGuard-Tunnel -->
+    <string name="notif_stall_channel">Tunnel-Hinweise</string>
+    <string name="notif_stall_channel_description">Meldet, wenn der VPN-Tunnel keine Antwort erhält (z. B. weil ein WLAN WireGuard blockiert).</string>
+    <string name="notif_stall_title">VPN bekommt keine Antwort</string>
+    <string name="notif_stall_text">Dieses WLAN blockiert möglicherweise WireGuard. Tippe für deine Optionen.</string>
+    <string name="stall_title">VPN bekommt keine Antwort</string>
+    <string name="stall_text_wifi">Dieses WLAN blockiert möglicherweise WireGuard (oder dein VPN-Server ist gerade nicht erreichbar). Solange der Tunnel aktiv ist, laden keine Seiten – deine Daten bleiben aber geschützt.</string>
+    <string name="stall_text_general">Dein VPN-Server antwortet nicht (eventuell offline, oder dieses Netz blockiert WireGuard). Solange der Tunnel aktiv ist, laden keine Seiten – deine Daten bleiben aber geschützt.</string>
+    <string name="action_switch_mobile">Auf Mobilfunk wechseln (empfohlen)</string>
+    <string name="stall_mobile_hint">Schalte das WLAN im Internet-Panel aus – Mobilfunk blockiert WireGuard fast nie.</string>
+    <string name="action_try_tunnel">Tunnel %1$s testen</string>
+    <string name="action_try_other_tunnel">Anderen Tunnel testen</string>
+    <string name="stall_other_tunnel_hint">Manche Netze sperren nur den Standard-Port – ein anderer Tunnel (z. B. über UDP 443) funktioniert oft trotzdem.</string>
+    <string name="stall_strict_hint">Modus „Strikt“ ist aktiv: Android blockiert Verbindungen ohne VPN. Ein Wechsel auf Mobilfunk hilft meistens.</string>
+    <string name="action_continue_no_vpn_wifi">Dieses WLAN ohne VPN nutzen …</string>
+    <string name="action_continue_no_vpn">Ohne VPN fortfahren …</string>
+    <string name="confirm_stall_off_title">Dieses Netz ohne VPN nutzen?</string>
+    <string name="confirm_stall_off_text">Bis du dieses Netz verlässt, läuft dein Datenverkehr ohne VPN-Tunnel. Normale HTTPS-Webseiten bleiben verschlüsselt, aber der Netzbetreiber sieht, welche Domains du aufrufst. Sobald du das Netz wechselst, schaltet sich der Schutz automatisch wieder ein.</string>
+    <string name="action_switch_off_until_change">Bis zum Netzwechsel ausschalten</string>
 </resources>

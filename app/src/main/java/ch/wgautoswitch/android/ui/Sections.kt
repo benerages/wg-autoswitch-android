@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
+import ch.wgautoswitch.android.service.TunnelStall
 import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.android.ui.theme.WgasTheme
@@ -84,6 +85,9 @@ interface StatusActions {
     /** End manual switching. */
     fun auto()
     fun portalLogin()
+    fun openInternetPanel()
+    /** Switch directly to [tunnel], or open the Tunnels tab if null (more than one alternative). */
+    fun tryOtherTunnel(tunnel: String?)
 }
 
 /**
@@ -93,7 +97,8 @@ interface StatusActions {
  */
 fun LazyListScope.statusSection(
     s: Engine.Snapshot?,
-    hasTunnel: Boolean,
+    tunnels: Set<String>,
+    stall: TunnelStall?,
     locationHint: LocationHint?,
     stats: TunnelStats?,
     visible: Boolean,
@@ -113,7 +118,18 @@ fun LazyListScope.statusSection(
         }
     }
     item(key = "status") { StatusCard(s, stats, visible, actions) }
-    if (s == null && !hasTunnel) {
+    if (s != null && s.current == Target.ON && stall != null && stall.tunnel == s.tunnel) {
+        val others = tunnels.filter { it != s.tunnel }.sorted()
+        item(key = "status-stall") {
+            TunnelStallCard(
+                stall = stall,
+                strict = s.strict,
+                otherTunnels = others,
+                actions = actions,
+            )
+        }
+    }
+    if (s == null && tunnels.isEmpty()) {
         item(key = "status-no-tunnel") { Hint(stringResource(R.string.hint_no_tunnel), warn = true) }
     }
     // Manual switching itself is shown in the card (one main action "Back to automatic");
@@ -496,6 +512,99 @@ internal fun ManualBanner(s: Engine.Snapshot, onAuto: (() -> Unit)?) {
 /** Switched off by hand on a network the automation would protect: traffic flows unprotected. */
 internal fun isUnprotectedManual(s: Engine.Snapshot): Boolean =
     s.current == Target.OFF && s.decision?.target?.let { it != Target.OFF } == true
+
+/**
+ * Plain-language explanation shown when the running WireGuard tunnel gets no response
+ * (e.g. a Wi-Fi firewall blocking UDP 51820), offering safe and understandable options.
+ */
+@Composable
+private fun TunnelStallCard(
+    stall: TunnelStall,
+    strict: Boolean,
+    otherTunnels: List<String>,
+    actions: StatusActions,
+) {
+    val sc = WgasTheme.state
+    var confirmBypass by remember { mutableStateOf(false) }
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = sc.warnSurface, contentColor = sc.warnOnSurface),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(R.string.stall_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                stringResource(if (stall.onValidatedWifi) R.string.stall_text_wifi else R.string.stall_text_general),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (stall.onWifi) {
+                Button(
+                    onClick = actions::openInternetPanel,
+                    colors = ButtonDefaults.buttonColors(containerColor = sc.warnOnSurface, contentColor = sc.warnSurface),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.action_switch_mobile), fontWeight = FontWeight.Bold) }
+                Text(
+                    stringResource(R.string.stall_mobile_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (otherTunnels.isNotEmpty()) {
+                val single = otherTunnels.singleOrNull()
+                OutlinedButton(
+                    onClick = { actions.tryOtherTunnel(single) },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = sc.warnOnSurface),
+                    border = BorderStroke(1.dp, sc.warnOnSurface.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (single != null) stringResource(R.string.action_try_tunnel, single)
+                        else stringResource(R.string.action_try_other_tunnel),
+                    )
+                }
+                Text(
+                    stringResource(R.string.stall_other_tunnel_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (strict) {
+                Text(
+                    stringResource(R.string.stall_strict_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            } else {
+                TextButton(
+                    onClick = { confirmBypass = true },
+                    colors = ButtonDefaults.textButtonColors(contentColor = sc.warnOnSurface),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        stringResource(if (stall.onWifi) R.string.action_continue_no_vpn_wifi else R.string.action_continue_no_vpn),
+                        textDecoration = TextDecoration.Underline,
+                    )
+                }
+            }
+        }
+    }
+    if (confirmBypass) {
+        AlertDialog(
+            onDismissRequest = { confirmBypass = false },
+            title = { Text(stringResource(R.string.confirm_stall_off_title)) },
+            text = { DialogText(stringResource(R.string.confirm_stall_off_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmBypass = false; actions.manual(false) }) {
+                    Text(stringResource(R.string.action_switch_off_until_change))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmBypass = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
 
 @Composable
 internal fun SectionTitle(text: String) {

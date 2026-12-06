@@ -322,4 +322,24 @@
     <string name="settings_auto_portal_desc">Quand Android détecte une page de connexion Wi-Fi et que le téléphone est déverrouillé, met automatiquement WireGuard en pause pendant 3 minutes. Les autres applications peuvent aussi envoyer du trafic non chiffré sur ce Wi-Fi pendant ce délai.</string>
     <string name="settings_auto_portal_strict">Désactivé en mode strict (Android bloque les connexions sans VPN).</string>
     <string name="settings_portal_default_note">Même désactivée, la page de connexion Wi-Fi intégrée d’Android peut se connecter directement tandis que toutes les autres applications restent bloquées.</string>
+
+    <!-- Tunnel WireGuard bloqué / sans réponse -->
+    <string name="notif_stall_channel">Alertes du tunnel</string>
+    <string name="notif_stall_channel_description">Alerte lorsque le tunnel VPN ne reçoit aucune réponse (par ex. si un Wi-Fi bloque WireGuard).</string>
+    <string name="notif_stall_title">Le VPN ne répond pas</string>
+    <string name="notif_stall_text">Ce Wi-Fi bloque peut-être WireGuard. Appuyez pour voir vos options.</string>
+    <string name="stall_title">Le VPN ne répond pas</string>
+    <string name="stall_text_wifi">Ce Wi-Fi bloque peut-être WireGuard (ou votre serveur VPN est inaccessible). Les pages ne chargent pas tant que le tunnel est actif, mais vos données restent protégées.</string>
+    <string name="stall_text_general">Votre serveur VPN ne répond pas (il est peut-être hors ligne, ou ce réseau bloque WireGuard). Les pages ne chargent pas tant que le tunnel est actif, mais vos données restent protégées.</string>
+    <string name="action_switch_mobile">Passer aux données mobiles (recommandé)</string>
+    <string name="stall_mobile_hint">Désactivez le Wi-Fi dans le panneau Internet d’Android – les données mobiles ne bloquent presque jamais WireGuard.</string>
+    <string name="action_try_tunnel">Essayer le tunnel %1$s</string>
+    <string name="action_try_other_tunnel">Essayer un autre tunnel</string>
+    <string name="stall_other_tunnel_hint">Certains réseaux ne bloquent que le port par défaut – un autre tunnel (ex. sur UDP 443) peut tout de même fonctionner.</string>
+    <string name="stall_strict_hint">Le mode strict est actif : Android bloque les connexions sans VPN. Passer aux données mobiles résout généralement le problème.</string>
+    <string name="action_continue_no_vpn_wifi">Utiliser ce Wi-Fi sans VPN …</string>
+    <string name="action_continue_no_vpn">Continuer sans VPN …</string>
+    <string name="confirm_stall_off_title">Utiliser ce réseau sans VPN ?</string>
+    <string name="confirm_stall_off_text">Le trafic circulera sans tunnel VPN jusqu’à ce que vous quittiez ce réseau. Les sites HTTPS restent chiffrés, mais l’opérateur du réseau peut voir les domaines visités. Dès que vous changez de réseau, la protection se réactive automatiquement.</string>
+    <string name="action_switch_off_until_change">Désactiver jusqu’au changement de réseau</string>
 </resources>

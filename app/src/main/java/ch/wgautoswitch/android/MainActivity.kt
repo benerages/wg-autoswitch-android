@@ -34,6 +34,7 @@ import ch.wgautoswitch.android.service.Command
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
 import ch.wgautoswitch.android.service.ServiceState
+import ch.wgautoswitch.android.service.TunnelStall
 import ch.wgautoswitch.android.service.WgasVpnService
 import ch.wgautoswitch.android.store.RulesCodec
 import ch.wgautoswitch.android.store.RulesStore
@@ -100,6 +101,10 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private val learningListener: (ApLearner.Session?) -> Unit = { session ->
         update { it.copy(learning = session) }
+    }
+
+    private val stallListener: (TunnelStall?) -> Unit = { stall ->
+        update { it.copy(tunnelStall = stall) }
     }
 
     private val locationRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -176,6 +181,7 @@ class MainActivity : ComponentActivity(), MainActions {
         watcher.start()
         ServiceState.observe(serviceListener)
         ServiceState.observeLearning(learningListener)
+        ServiceState.observeStall(stallListener)
         update { it.copy(visible = true) }
         refresh()
     }
@@ -184,6 +190,7 @@ class MainActivity : ComponentActivity(), MainActions {
         watcher.stop()
         ServiceState.remove(serviceListener)
         ServiceState.removeLearning(learningListener)
+        ServiceState.removeStall(stallListener)
         update { it.copy(visible = false, message = null, stats = null) }
         super.onStop()
     }
@@ -293,6 +300,26 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun resume() = WgasVpnService.send(this, Command.Resume)
     override fun manual(on: Boolean) = WgasVpnService.send(this, Command.Manual(on))
     override fun portalLogin() = WgasVpnService.send(this, Command.PortalLogin)
+
+    override fun openInternetPanel() {
+        try {
+            startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+            } catch (_: ActivityNotFoundException) {
+                // no settings activity on this device
+            }
+        }
+    }
+
+    override fun tryOtherTunnel(tunnel: String?) {
+        if (tunnel != null) {
+            switchTunnel(tunnel, on = true)
+        } else {
+            selectTab(Tab.TUNNELS)
+        }
+    }
 
     override fun auto() = WgasVpnService.send(this, Command.Auto)
 

@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Current network screen -->
+    <string name="current_network_title">Netwọk dị ugbu a</string>
+    <string name="current_network_none">Enweghị netwọk jikọrọ.</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">Ethernet</string>
+    <string name="kind_mobile">Data mkpanaka</string>
+    <string name="kind_other">Netwọk ọzọ</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">Nchekwa</string>
+    <string name="label_gateway">Gateway</string>
+    <string name="label_dns">Dọmen ọchụchọ DNS</string>
+    <string name="label_dhcp">Sava DHCP</string>
+    <string name="label_internet">Ịntanetị</string>
+    <string name="value_unknown">amaghị</string>
+    <string name="value_hidden">zoro ezo</string>
+    <string name="value_no_rule">enweghị iwu</string>
+    <string name="network_rule_short">iwu %1$s</string>
+
+    <string name="internet_validated">a kwadoro ya</string>
+    <string name="internet_captive">captive portal – ọ chọrọ nbanye</string>
+    <string name="internet_not_validated">a kwadoghị ya</string>
+    <string name="internet_backup">nkwado naanị (anaghị eji ya ugbu a)</string>
+    <string name="metered_hint">Nke a na-atụ data ya – o nwere ike ịbụ hotspot ekwentị</string>
+
+    <string name="security_open">Meghere emeghe</string>
+    <string name="security_owe">OWE (e zoro ezo, enweghị nkwenye)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise (EAP)</string>
+    <string name="security_unknown">Amaghị</string>
+
+    <string name="verdict_trusted">A tụkwasịrị obi – ọwa agbanyụrụ</string>
+    <string name="verdict_untrusted">A tụkwasịghị obi – ọwa %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">A tụkwasịghị obi – egbochiri, enweghị ọwa e hibere</string>
+
+    <string name="action_save_trusted">Chekwaa dị ka a tụkwasịrị obi</string>
+    <string name="action_grant_location">Nye ikike ebe ị nọ</string>
+    <string name="saved_as_rule">E chekwara ya dị ka iwu %1$s.</string>
+    <string name="save_failed">Enweghị ike ichekwa iwu a.</string>
+
+    <string name="why_never_trusted_kind">A naghị atụkwasị data mkpanaka na netwọk ndị ọzọ obi ma ọlị.</string>
+    <string name="why_unprotected_wifi">Ọ bụ naanị Wi-Fi nwere WPA2, WPA3 ma ọ bụ Enterprise ka a pụrụ ịtụkwasị obi.</string>
+    <string name="why_metered_wifi">A naghị atụkwasị Wi-Fi a na-atụ data ya (hotspot) obi ma ọlị.</string>
+    <string name="why_wifi_identity_missing">Enweghị ike ịgụ aha Wi-Fi ma ọ bụ ebe njikọ ya.</string>
+    <string name="why_domain_missing">Netwọk a enweghị dọmen ọchụchọ DNS.</string>
+    <string name="why_gateway_missing">Netwọk a enweghị gateway.</string>
+
+    <string name="hint_location">Na-enweghị ikike ebe ị nọ, Android na-ezo aha Wi-Fi na ebe njikọ ya. A na-ewere Wi-Fi dị otú ahụ dị ka nke a na-amaghị, o wee jiri ọwa VPN.</string>
+    <string name="hint_security_api">Na Android 10 na 11, enweghị ike ịgụ ụdị nchekwa Wi-Fi, ya mere a pụghị ịtụkwasị netwọk Wi-Fi obi n’ebe ahụ.</string>
+    <string name="rules_damaged">rules.json mebiri emebi (%1$s na “%2$s”). A hapụrụ ya ka ọ dị; netwọk ọ bụla ga-eji ọwa VPN ruo mgbe e doziri ya.</string>
+    <!-- Status -->
+    <string name="status_title_not_running">Nchedo agbanyụrụ</string>
+    <string name="status_title_off">Agbanyụrụ</string>
+    <string name="status_title_block">Egbochiri</string>
+    <string name="status_title_on">E chedoro – %1$s</string>
+    <string name="status_not_running_hint">Ngwa a anaghị eleba netwọk anya ugbu a. Malite nchedo ka ọ na-agbanwe n’akpaaka.</string>
+    <string name="status_strict">Ọnọdụ siri ike: Android na-egbochi njikọ na-enweghị VPN, ya mere ọwa anaghị agbanyụ ma ọlị.</string>
+    <plurals name="status_paused_for">
+        <item quantity="other">Kwụsịtụrụ maka nkeji %1$d ọzọ.</item>
+    </plurals>
+    <string name="action_start">Malite nchedo</string>
+    <string name="action_stop">Kwụsị nchedo</string>
+    <string name="action_resume">Maliteghachi</string>
+    <string name="action_pause_1h">Kwụsịtụ 1 awa</string>
+    <string name="action_portal_login">Kwe ka nbanye portal (nkeji 5)</string>
+    <string name="pause_label">Kwụsịtụ mgbanwe akpaaka</string>
+    <string name="pause_15min">nkeji 15</string>
+    <string name="pause_1h">1 awa</string>
+    <string name="pause_8h">awa 8</string>
+    <string name="hint_no_tunnel">Enwebeghị ọwa a bubatara: a ga-egbochi netwọk a tụkwasịghị obi kama iji ọwa VPN.</string>
+
+    <string name="reason_trusted">Netwọk a tụkwasịrị obi.</string>
+    <string name="reason_untrusted">Netwọk a tụkwasịghị obi ma ọ bụ nke a na-amaghị.</string>
+    <string name="reason_no_network">Enweghị netwọk.</string>
+    <string name="reason_state_unknown">Netwọk ma ọ bụ nhazi edochaghị anya – ọnọdụ nchebe.</string>
+    <string name="reason_conflict">Netwọk dị iche iche chọrọ ọwa dị iche iche – a na-eji ọwa ndabara.</string>
+    <string name="reason_no_tunnel">A chọrọ nchedo, mana enweghị ọwa e hibere.</string>
+    <string name="reason_captive">Captive portal: ọ chọrọ nbanye tupu ọwa amalite.</string>
+    <string name="reason_captive_login">E kwere ka nbanye portal maka nkeji ole na ole.</string>
+    <string name="reason_strict_trusted">Netwọk a tụkwasịrị obi, mana ọnọdụ siri ike na-edobe ọwa ka ọ gbanye.</string>
+    <string name="cause_paused">Gị kwụsịtụrụ ya.</string>
+    <string name="cause_manual">Gị gbanwere ya n’aka ruo mgbe netwọk gbanwere ọzọ.</string>
+    <string name="cause_starting">Na-amalite – egbochiri ihe niile ruo mgbe a nyochara netwọk.</string>
+    <string name="cause_stopped">Nchedo akwụsịla.</string>
+
+    <string name="error_tunnel_start">Ọwa enweghị ike ịmalite; ọ na-egbochi ma na-anwaghachi.</string>
+    <string name="error_tunnel_unreadable">Enweghị ike imeghe nzuzo nke nhazi ọwa a.</string>
+    <string name="error_rules_invalid">Iwu ndị a abaghị uru; netwọk ọ bụla ga-eji ọwa VPN.</string>
+    <string name="error_block_failed">Mgbochi dara ada.</string>
+    <string name="error_vpn_revoked">A gbanyụrụ VPN na ntọala sistemụ ma ọ bụ site na ngwa VPN ọzọ.</string>
+    <string name="error_vpn_not_prepared">Ikike VPN adịghị – meghee ngwa a ma malite nchedo.</string>
+
+    <string name="notif_channel">Ọnọdụ nchedo</string>
+    <string name="notif_channel_description">Na-egosi ma ọwa VPN ọ gbanyere, gbanyụrụ ma ọ bụ na-egbochi. Ọ dị mkpa ka o wee nọgide na-eleba netwọk anya.</string>
+
+    <!-- Tunnels -->
+    <string name="tunnels_title">Ọwa VPN</string>
+    <string name="action_make_default">Mee ya ndabara</string>
+    <string name="action_delete">Hichapụ</string>
+    <string name="action_import_file">Bubata faịlụ</string>
+    <string name="action_import_clipboard">Site na klipbọọdụ</string>
+    <string name="imported_tunnel">E bubatara ọwa %1$s.</string>
+    <string name="deleted_tunnel">E hichapụrụ ọwa %1$s.</string>
+    <string name="import_empty">Enweghị ihe a ga-ebubata.</string>
+    <string name="import_too_large">Faịlụ a buru ibu karịa ka nhazi WireGuard kwesịrị ịdị.</string>
+    <string name="import_not_text">Faịlụ a abụghị nhazi ederede.</string>
+    <string name="import_invalid">Ọ bụghị nhazi WireGuard ziri ezi.</string>
+    <string name="import_no_peer">Nhazi a enweghị [Peer].</string>
+    <plurals name="warn_keepalive">
+        <item quantity="other">PersistentKeepalive = %1$d s na-akpọte ngwaọrụ a ugboro %2$d kwa awa. Tọọ ya na 0 ma ọ bụrụ na i nwere ike.</item>
+    </plurals>
+    <string name="warn_hostname">Endpoint %1$s bụ aha host; adreesị IP ka ntụkwasị obi.</string>
+    <string name="warn_not_full_tunnel">AllowedIPs ekpuchighị 0.0.0.0/0 na ::/0 – ụfọdụ data ga-agafe n’enweghị ọwa VPN.</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="other">E wepụrụ ngwa %1$d, ha na-agafe n’enweghị ọwa VPN.</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="other">Ọ bụ naanị ngwa %1$d na-eji ọwa VPN; ndị ọzọ niile na-agafe n’enweghị ya.</item>
+    </plurals>
+    <string name="warn_no_dns">Enweghị sava DNS e tọrọ – ọchụchọ aha webụsaịtị nwere ike ịda ada.</string>
+
+    <!-- Log -->
+    <string name="log_title">Ndekọ</string>
+    <string name="log_empty">Enwebeghị ndekọ ọ bụla.</string>
+    <!-- Appearance -->
+    <string name="appearance_title">Ọdịdị</string>
+    <string name="theme_system">Sistemụ</string>
+    <string name="theme_light">Ìhè</string>
+    <string name="theme_dark">Ọchịchịrị</string>
+    <!-- Location for Wi-Fi rules -->
+    <string name="hint_background_location">Iwu Wi-Fi chọrọ ikike ebe ị nọ nke bụ “Kwe ka ọ rụọ ọrụ oge niile”. Na-enweghị ya, Android na-ezochiri ọrụ azụ aha Wi-Fi – ọbụna Wi-Fi ụlọ gị ga-abụ nke a na-amaghị, ọwa VPN anọgide gbanye.</string>
+    <string name="action_allow_always">Tọọ “Kwe ka ọ rụọ ọrụ oge niile”</string>
+    <string name="hint_location_off">Agbanyụrụ ebe ị nọ. Android na-ezo aha Wi-Fi mgbe ahụ, ya mere iwu Wi-Fi agaghị adaba ma ọwa VPN anọgide gbanye.</string>
+    <string name="action_location_settings">Meghee ntọala ebe ị nọ</string>
+    <string name="error_wifi_hidden">E zochiri aha Wi-Fi n’ọrụ azụ (ikike “Kwe ka ọ rụọ ọrụ oge niile” adịghị ma ọ bụ agbanyụrụ ebe ị nọ) – a na-ewere Wi-Fi dị ka nke a na-amaghị.</string>
+    <!-- Tabs -->
+    <string name="tab_status">Ọnọdụ</string>
+    <string name="tab_tunnels">Ọwa VPN</string>
+    <string name="tab_rules">Iwu</string>
+    <string name="tab_log">Ndekọ</string>
+    <string name="action_cancel">Kagbuo</string>
+    <string name="action_save">Chekwaa</string>
+    <string name="action_edit">Dezie</string>
+
+    <!-- Tunnel list -->
+    <string name="tunnels_empty">Enwebeghị ọwa VPN. Bubata nhazi WireGuard, dịka peer export site na OPNsense.</string>
+    <string name="stats_received">Nwetara</string>
+    <string name="stats_sent">Zitere</string>
+    <string name="stats_handshake">Handshake ikpeazụ</string>
+    <string name="stats_handshake_never">enwebeghị</string>
+    <string name="confirm_delete_tunnel_title">Hichapụ ọwa %1$s?</string>
+    <string name="confirm_delete_tunnel_text">A ga-ewepụ nhazi a gụnyere igodo nzuzo n’ekwentị a. Iwu na-eji ọwa a ga-egbochi njikọ kama.</string>
+    <string name="saved_tunnel">E chekwara ọwa %1$s.</string>
+
+    <!-- Tunnel editor -->
+    <string name="editor_title">Dezie ọwa VPN</string>
+    <string name="editor_name">Aha</string>
+    <string name="editor_name_rules">Mkpụrụ 1–15: mkpụrụedemede, ọnụọgụgụ, _ = + . -</string>
+    <string name="editor_name_invalid">Aha a ezighị ezi ma ọ bụ e jirila ya.</string>
+    <string name="editor_config">Nhazi WireGuard</string>
+    <string name="editor_show_key">Gosi igodo nzuzo</string>
+    <string name="editor_hide_key">Zoo igodo nzuzo</string>
+    <string name="editor_hint">Ichekwa na-enyocha nhazi a dịka mbubata. A na-egbochi ise foto ihuenyo mgbe ndezi mepere.</string>
+
+    <!-- Rules -->
+    <string name="rules_title">Iwu</string>
+    <string name="rules_order_hint">A na-enyocha site n’elu ruo n’ala – iwu mbụ dabara ga-emeri.</string>
+    <string name="rules_empty">Enwebeghị iwu ọ bụla. Chekwaa netwọk ụlọ gị dị ka a tụkwasịrị obi na taabụ Ọnọdụ.</string>
+    <string name="rules_rest_title">Netwọk ndị ọzọ niile</string>
+    <string name="rules_rest_text">Data mkpanaka, hotspot, Wi-Fi meghere emeghe na netwọk ọ bụla a na-amaghị.</string>
+    <string name="rule_uses_tunnel">Ọwa %1$s</string>
+    <string name="rule_too_weak">Ọ dịghị ike zuru ezu iji gbanyụọ ọwa VPN – a na-eleghara iwu a anya.</string>
+    <string name="label_tls_pin">TLS pin</string>
+    <string name="action_move_up">Elu</string>
+    <string name="action_move_down">Ala</string>
+    <string name="confirm_delete_rule_title">Hichapụ iwu %1$s?</string>
+    <string name="confirm_delete_rule_text">A ga-ewere netwọk iwu a na-adaba na ya dị ka netwọk ọ bụla ọzọ.</string>
+    <string name="tunnel_running_manual">Na-arụ ọrụ · gị malitere ya</string>
+    <string name="tunnel_running_auto">Na-arụ ọrụ · gbanwere n’akpaaka</string>
+    <string name="tunnel_starting">Na-amalite …</string>
+    <string name="tunnel_switch_desc">Gbanye ma ọ bụ gbanyụọ ọwa %1$s</string>
+    <string name="action_more">Omume ndị ọzọ maka %1$s</string>
+    <string name="action_delete_ellipsis">Hichapụ …</string>
+    <string name="action_back_to_auto">Laghachi n’akpaaka</string>
+    <string name="manual_title">Gbanwere n’aka</string>
+    <string name="manual_text">Nke a ga-anọgide ruo mgbe netwọk gbanwere ọzọ. Mgbe ahụ, mgbanwe akpaaka ga-eweghara ọzọ.</string>
+    <string name="manual_unprotected_title">Gbanyụrụ n’aka – enweghị nchedo</string>
+    <string name="manual_unprotected_text">A tụkwasịghị netwọk a obi. Data na-agafe n’enweghị ọwa VPN ruo mgbe netwọk gbanwere ọzọ.</string>
+    <string name="access_point_added">E tinyere ebe njikọ n’iwu “%1$s”.</string>
+    <string name="hint_new_access_point">Otu netwọk ahụ dị ka iwu “%1$s”, mana ebe njikọ ma ọ bụ bandị dị iche.</string>
+    <string name="action_add_access_point">Tinye na “%1$s”</string>
+    <string name="action_switch_on_anyway">Gbanye ọwa VPN agbanyeghị</string>
+    <string name="action_switch_off_tunnel">Gbanyụọ ọwa VPN</string>
+    <string name="action_stop_ellipsis">Kwụsị nchedo kpamkpam …</string>
+    <string name="confirm_stop_title">Kwụsị nchedo?</string>
+    <string name="confirm_stop_text">Ngwa a ga-akwụsị ileba netwọk anya na ịgbanwe ọwa VPN ruo mgbe ị malitere nchedo ọzọ.</string>
+    <string name="settings_title">Ntọala</string>
+    <string name="action_back">Laghachi</string>
+    <string name="about_title">Banyere</string>
+    <string name="about_version">Ụdị</string>
+    <string name="about_license">Ikikere</string>
+    <string name="about_license_value">MIT, open source</string>
+    <string name="about_contributors">Ndị nyere aka</string>
+    <string name="about_no_network">Enweghị nsuso, enweghị igwe ojii (cloud): ngwa a n’onwe ya anaghị eme njikọ netwọk ọ bụla.</string>
+    <string name="action_source_code">Koodu isi iyi na GitHub</string>
+    <string name="action_details">Nkọwa</string>
+    <string name="action_less">Obere</string>
+    <string name="about_support">Ngwa a na-amasị gị? Kọfị na-enyere aka idobe ya ka ọ na-arụ ọrụ.</string>
+    <string name="action_buy_me_a_coffee">Zụtaara m kọfị</string>
+    <string name="rule_editor_new">Iwu ọhụrụ</string>
+    <string name="rule_editor_title">Dezie iwu</string>
+    <string name="rule_field_name">Aha</string>
+    <string name="rule_field_kind">Ụdị netwọk</string>
+    <string name="rule_field_action">Ihe ga-eme na netwọk a</string>
+    <string name="rule_need_tunnel">Njirimara ọ bụla ị dejupụtara ga-adabarịrị. Opekempe otu dị mkpa.</string>
+    <string name="rule_need_trusted_wifi">Ntụkwasị obi chọrọ SSID, opekempe otu BSSID na ụdị nchekwa e chebere (WPA2, WPA3 ma ọ bụ Enterprise) – ma ọ bụ SSID tinyere asambodo TLS e jidere (pinned).</string>
+    <string name="rule_need_trusted_ethernet">Ntụkwasị obi chọrọ dọmen ọchụchọ DNS na IP gateway – ma ọ bụ asambodo TLS e jidere (pinned) tinyere otu njirimara ọzọ.</string>
+    <string name="rule_field_bssids">BSSIDs</string>
+    <string name="rule_help_bssids">Otu n’ahịrị ọ bụla. Ngọngọ 5 (dịka 22:6a:1b:5b:f9) na-ekpuchi bandị niile nke otu ebe njikọ.</string>
+    <string name="rule_security_any">Ọ bụla (anaghị enyocha ya)</string>
+    <string name="rule_group_optional">Njirimara ndị ọzọ (nhọrọ)</string>
+    <string name="rule_error_name">Mkpụrụ 1–47: mkpụrụedemede, ọnụọgụgụ, _ . -</string>
+    <string name="rule_error_name_taken">Iwu ọzọ nwerela aha a.</string>
+    <string name="rule_error_tunnel">Ọwa a adịghịzi.</string>
+    <string name="rule_error_ssid">Baịtị 1–32, enweghị mkpụrụ njikwa.</string>
+    <string name="rule_error_bssid">Ahịrị ọ bụla chọrọ ngọngọ 4 ruo 6 dịka 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_dns">Naanị mkpụrụedemede, ọnụọgụgụ, ntụpọ na akara hyphen.</string>
+    <string name="rule_error_ip">Tinye adreesị IP dịka 192.168.1.1.</string>
+    <string name="rule_error_too_weak">Ezughị maka “a tụkwasịrị obi”: njirimara ndị a chọrọ adịghị.</string>
+    <string name="rule_error_empty">Dejupụta opekempe otu njirimara.</string>
+    <string name="action_new_rule">Iwu ọhụrụ</string>
+    <string name="action_import_qr">Nyochaa koodu QR</string>
+    <string name="qr_prompt">Tụọ igwefoto na koodu QR WireGuard</string>
+    <string name="log_today">Taa</string>
+    <string name="log_yesterday">Ụnyaahụ</string>
+    <string name="bssid_prefix_bands">%1$s · bandị niile</string>
+    <string name="bssid_prefix">%1$s · mbido</string>
+    <string name="location_disclosure_title">Ebe ị nọ maka iwu Wi-Fi</string>
+    <string name="location_disclosure_text">WG-AutoSwitch na-anakọta data ebe ị nọ iji gụọ aha (SSID) na njirimara (BSSID) nke Wi-Fi jikọrọ, ọbụna mgbe ngwa a mechiri ma ọ bụ anaghị eji ya. Ọ bụ naanị n’ụzọ a ka ọ pụrụ ịmata netwọk gị a tụkwasịrị obi ma gbanyụọ ọwa VPN n’akpaaka n’ụlọ, ma gbanye ya ọzọ n’ebe ọ bụla ọzọ.\n\nAndroid na-ewere nkọwa Wi-Fi ndị a dị ka data ebe ị nọ. Ngwa a anaghị achọpụta ebe ị nọ n’ụwa. Nkọwa ndị a na-anọgide na ngwaọrụ a, a naghị eziga ha ebe ọ bụla.\n\nKa iwu wee rụọ ọrụ n’azụ, a ga-etọ ikike ebe ị nọ ka ọ bụrụ “Kwe ka ọ rụọ ọrụ oge niile”.</string>
+    <string name="action_continue">Gaa n’ihu</string>
+    <string name="action_not_now">Ọ bụghị ugbu a</string>
+    <string name="status_title_protected">E chedoro</string>
+    <string name="status_via_tunnel">site na %1$s</string>
+    <string name="stats_handshake_just_now">ugbu a</string>
+    <string name="tunnel_default_hint">Ndabara · a na-eji ya na netwọk a tụkwasịghị obi</string>
+    <string name="import_read_failed">Enweghị ike ịgụ faịlụ a.</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="other">Ọ kachasị ọwa %1$d ka a na-akwado.</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="other">Ọ kachasị iwu %1$d ka a na-akwado.</item>
+    </plurals>
+    <string name="tunnel_start_failed">Mmalite dara ada · egbochiri, na-anwaghachi …</string>
+
+    <!-- Multi-AP discovery, learning mode & TLS certificate pinning (0.2.0) -->
+    <string name="ap_picker_title">A hụrụ ebe njikọ ndị ọzọ</string>
+    <string name="ap_picker_text">A hụkwara bandị ma ọ bụ ebe njikọ ndị a maka “%1$s”. A ga-echekwa ndị a họọrọ yana ebe njikọ dị ugbu a.</string>
+    <string name="band_2_4">2.4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">Mụta ebe njikọ (nkeji 10)</string>
+    <string name="learn_title">Na-amụta ebe njikọ: %1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="other">Gagharịa n’ime ụlọ ka ị chịkọta ebe njikọ dabara adaba (nkeji %1$d fọdụrụ).</item>
+    </plurals>
+    <string name="learn_expired">Oge mmụta agwụla. Nyochaa ma tinye ebe njikọ a hụrụ n’okpuru.</string>
+    <string name="learn_none_yet">Ahụbeghị ebe njikọ ọzọ ugbu a.</string>
+    <string name="action_scan_now">Nyochaa ugbu a</string>
+    <string name="action_apply_learned">Tinye (%1$d)</string>
+    <plurals name="access_points_learned">
+        <item quantity="other">E tinyere ebe njikọ %1$d n’iwu “%2$s”.</item>
+    </plurals>
+    <string name="action_scan_visible_aps">Chọta ebe njikọ pụtara ìhè</string>
+    <plurals name="scan_aps_added">
+        <item quantity="other">E tinyere ebe njikọ %1$d pụtara ìhè.</item>
+    </plurals>
+    <string name="scan_aps_none">Enweghị ebe njikọ ọzọ dabara adaba pụtara ìhè ugbu a.</string>
+    <string name="scan_aps_no_ssid">Buru ụzọ tinye SSID (ma ọ bụ jikọọ na Wi-Fi).</string>
+    <string name="rule_group_tls">TLS certificate pin (ọtụtụ ebe njikọ)</string>
+    <string name="rule_help_tls">Nhọrọ: jide (pin) asambodo nke sava HTTPS dị n’ime netwọk (dịka router ma ọ bụ OPNsense). Ọ na-arụ ọrụ na ọnụọgụgụ ebe njikọ Wi-Fi ọ bụla n’edepụtaghị BSSID.</string>
+    <string name="rule_field_tls_host">Host HTTPS dị n’ime ma ọ bụ IP</string>
+    <string name="rule_help_tls_host">Dịka 192.168.1.1:443 ma ọ bụ router.home.lan (port ndabara 443).</string>
+    <string name="action_pin_tls">Weta ma jide asambodo</string>
+    <string name="action_pinning_tls">Na-enyocha asambodo …</string>
+    <string name="action_remove_tls_pin">Wepụ TLS pin</string>
+    <string name="tls_error_host">Tinye adreesị IP ma ọ bụ aha host ziri ezi (nhọrọ :port).</string>
+    <string name="tls_error_no_network">Enweghị netwọk dabara adaba jikọrọ ugbu a.</string>
+    <string name="tls_error_unreachable">Enweghị ike iru host a na netwọk a.</string>
+    <string name="tls_error_failed">Handshake TLS dara ada – lelee host na port.</string>
+
+    <!-- Captive portal handling -->
+    <string name="notif_portal_channel">Captive portal</string>
+    <string name="notif_portal_channel_description">Na-ezipụta ọkwa mgbe Wi-Fi chọrọ nbanye portal ma na-enye bọtịnụ nbanye otu pịa.</string>
+    <string name="notif_portal_title">Wi-Fi chọrọ nbanye</string>
+    <string name="notif_portal_text">Egbochiri data na-agafe. Ihuenyo nbanye nke Android nwere ike ijikọ ozugbo, ma ọ bụ kwe ka nbanye n’ihe nchọgharị maka nkeji 5.</string>
+    <string name="settings_portal_title">Captive portal</string>
+    <string name="settings_auto_portal_title">Kwụsịtụ nwa oge na captive portal</string>
+    <string name="settings_auto_portal_desc">Mgbe Android chọpụtara ibe nbanye Wi-Fi mgbe ekwentị mepere emepe, kwụsịtụ WireGuard n’akpaaka maka nkeji 3. Ngwa ndị ọzọ nwekwara ike iziga data na-ezoghị ezo na Wi-Fi ahụ n’oge a.</string>
+    <string name="settings_auto_portal_strict">Agbanyụrụ ya n’ọnọdụ siri ike (Android na-egbochi njikọ na-enweghị VPN).</string>
+    <string name="settings_portal_default_note">Ọbụna mgbe ọ gbanyụrụ, ihuenyo nbanye Wi-Fi nke Android nwere ike ijikọ ozugbo ebe a ka na-egbochi ngwa ndị ọzọ niile.</string>
+
+    <!-- Blocked / stalled WireGuard tunnel -->
+    <string name="notif_stall_channel">Ọkwa ọwa VPN</string>
+    <string name="notif_stall_channel_description">Na-ezipụta ọkwa mgbe ọwa VPN enwetaghị azịza (dịka Wi-Fi na-egbochi WireGuard).</string>
+    <string name="notif_stall_title">VPN anaghị aza</string>
+    <string name="notif_stall_text">Wi-Fi a nwere ike na-egbochi WireGuard. Pịa ka ị hụ nhọrọ gị.</string>
+    <string name="stall_title">VPN anaghị aza</string>
+    <string name="stall_text_wifi">Wi-Fi a nwere ike na-egbochi WireGuard (ma ọ bụ enweghị ike iru sava VPN gị). Ibe webụ agaghị ebu mgbe ọwa VPN gbanyere, mana data gị ka nọ na nchedo.</string>
+    <string name="stall_text_general">Sava VPN gị anaghị aza (o nwere ike ọ gbanyụrụ, ma ọ bụ netwọk a na-egbochi WireGuard). Ibe webụ agaghị ebu mgbe ọwa VPN gbanyere, mana data gị ka nọ na nchedo.</string>
+    <string name="action_switch_mobile">Gbanwee gaa na data mkpanaka (a tụrụ aro ya)</string>
+    <string name="stall_mobile_hint">Gbanyụọ Wi-Fi n’ime panel ịntanetị nke Android – ọ fọrọ nke nta ka data mkpanaka ghara igbochi WireGuard ma ọlị.</string>
+    <string name="action_try_tunnel">Nwaa ọwa %1$s</string>
+    <string name="action_try_other_tunnel">Nwaa ọwa ọzọ</string>
+    <string name="stall_other_tunnel_hint">Ụfọdụ netwọk na-egbochi naanị port ndabara WireGuard – ọwa ọzọ (dịka na UDP 443) ka nwere ike ijikọ.</string>
+    <string name="stall_strict_hint">Ọnọdụ siri ike na-arụ ọrụ: Android na-egbochi njikọ na-enweghị VPN. Ịgbanwe gaa na data mkpanaka na-enyekarị aka.</string>
+    <string name="action_continue_no_vpn_wifi">Jiri Wi-Fi a n’enweghị VPN …</string>
+    <string name="action_continue_no_vpn">Gaa n’ihu n’enweghị VPN …</string>
+    <string name="confirm_stall_off_title">Jiri netwọk a n’enweghị VPN?</string>
+    <string name="confirm_stall_off_text">Data ga-agafe n’enweghị ọwa VPN ruo mgbe ị hapụrụ netwọk a. Webụsaịtị HTTPS nkịtị ga-anọgide e zoro ezo, mana onye na-elekọta netwọk nwere ike ịhụ dọmen ị na-aga. Mgbe ị gbanwere netwọk, nchedo ga-agbanyeghachi n’akpaaka.</string>
+    <string name="action_switch_off_until_change">Gbanyụọ ruo mgbe netwọk gbanwere</string>
+</resources>

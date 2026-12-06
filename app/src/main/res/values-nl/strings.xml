@@ -313,4 +313,24 @@
     <string name="settings_auto_portal_desc">Wanneer Android een Wi-Fi-aanmeldpagina detecteert terwijl het toestel ontgrendeld is, wordt WireGuard automatisch 3 minuten gepauzeerd. Andere apps kunnen in die tijd ook onversleuteld verkeer over die Wi-Fi versturen.</string>
     <string name="settings_auto_portal_strict">Uitgeschakeld in strenge modus (Android blokkeert verbindingen zonder VPN).</string>
     <string name="settings_portal_default_note">Ook wanneer uitgeschakeld kan het ingebouwde Wi-Fi-aanmeldscherm van Android direct verbinden terwijl alle andere apps geblokkeerd blijven.</string>
+
+    <!-- Geblokkeerde / niet-reagerende WireGuard-tunnel -->
+    <string name="notif_stall_channel">Tunnelmeldingen</string>
+    <string name="notif_stall_channel_description">Meldt wanneer de VPN-tunnel geen antwoord krijgt (bijv. een Wi-Fi die WireGuard blokkeert).</string>
+    <string name="notif_stall_title">VPN reageert niet</string>
+    <string name="notif_stall_text">Deze Wi-Fi blokkeert mogelijk WireGuard. Tik voor je opties.</string>
+    <string name="stall_title">VPN reageert niet</string>
+    <string name="stall_text_wifi">Deze Wi-Fi blokkeert mogelijk WireGuard (of je VPN-server is niet bereikbaar). Pagina’s laden niet zolang de tunnel actief is, maar je gegevens blijven beschermd.</string>
+    <string name="stall_text_general">Je VPN-server reageert niet (mogelijk offline, of dit netwerk blokkeert WireGuard). Pagina’s laden niet zolang de tunnel actief is, maar je gegevens blijven beschermd.</string>
+    <string name="action_switch_mobile">Overschakelen op mobiele data (aanbevolen)</string>
+    <string name="stall_mobile_hint">Zet Wi-Fi uit in het internetpaneel van Android – mobiele data blokkeert WireGuard vrijwel nooit.</string>
+    <string name="action_try_tunnel">Tunnel %1$s proberen</string>
+    <string name="action_try_other_tunnel">Andere tunnel proberen</string>
+    <string name="stall_other_tunnel_hint">Sommige netwerken blokkeren alleen de standaardpoort – een andere tunnel (bijv. via UDP 443) werkt vaak wel.</string>
+    <string name="stall_strict_hint">Strenge modus is actief: Android blokkeert verbindingen zonder VPN. Overschakelen op mobiele data helpt meestal.</string>
+    <string name="action_continue_no_vpn_wifi">Deze Wi-Fi zonder VPN gebruiken …</string>
+    <string name="action_continue_no_vpn">Doorgaan zonder VPN …</string>
+    <string name="confirm_stall_off_title">Dit netwerk zonder VPN gebruiken?</string>
+    <string name="confirm_stall_off_text">Verkeer loopt zonder VPN-tunnel totdat je dit netwerk verlaat. Gewone HTTPS-websites blijven versleuteld, maar de netwerkbeheerder ziet welke domeinen je bezoekt. Zodra je van netwerk wisselt, schakelt de bescherming automatisch weer in.</string>
+    <string name="action_switch_off_until_change">Uitschakelen tot netwerkwissel</string>
 </resources>

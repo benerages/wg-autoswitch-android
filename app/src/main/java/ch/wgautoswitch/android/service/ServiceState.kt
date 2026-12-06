@@ -27,11 +27,17 @@ object ServiceState {
     var tlsPinsOk: Map<Long, Set<String>> = emptyMap()
         internal set
 
+    /** Non-null while the active tunnel sends packets but receives no response (e.g. blocked UDP). */
+    @Volatile
+    var tunnelStall: TunnelStall? = null
+        private set
+
     private val learner = ApLearner(SystemClock::elapsedRealtime)
 
     private val main = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<(Engine.Snapshot?) -> Unit>()
     private val learningListeners = CopyOnWriteArraySet<(ApLearner.Session?) -> Unit>()
+    private val stallListeners = CopyOnWriteArraySet<(TunnelStall?) -> Unit>()
 
     internal fun publish(s: Engine.Snapshot?) {
         snapshot = s
@@ -46,6 +52,21 @@ object ServiceState {
 
     fun remove(l: (Engine.Snapshot?) -> Unit) {
         listeners -= l
+    }
+
+    internal fun publishStall(s: TunnelStall?) {
+        if (tunnelStall == s) return
+        tunnelStall = s
+        main.post { stallListeners.forEach { it(s) } }
+    }
+
+    fun observeStall(l: (TunnelStall?) -> Unit) {
+        stallListeners += l
+        l(tunnelStall)
+    }
+
+    fun removeStall(l: (TunnelStall?) -> Unit) {
+        stallListeners -= l
     }
 
     // ------------------------------------------------------------ AP learning session

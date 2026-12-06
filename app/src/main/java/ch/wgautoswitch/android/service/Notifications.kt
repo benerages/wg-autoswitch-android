@@ -21,8 +21,10 @@ import ch.wgautoswitch.decide.Target
 internal object Notifications {
     const val ID = 1
     private const val PORTAL_ID = 2
+    private const val STALL_ID = 3
     private const val CHANNEL = "protection"
     private const val PORTAL_CHANNEL = "portal"
+    private const val STALL_CHANNEL = "tunnel_alert"
 
     fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -39,6 +41,15 @@ internal object Notifications {
         portal.description = context.getString(R.string.notif_portal_channel_description)
         portal.setShowBadge(false)
         nm.createNotificationChannel(portal)
+
+        val stall = NotificationChannel(
+            STALL_CHANNEL,
+            context.getString(R.string.notif_stall_channel),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        )
+        stall.description = context.getString(R.string.notif_stall_channel_description)
+        stall.setShowBadge(false)
+        nm.createNotificationChannel(stall)
     }
 
     fun build(context: Context, s: Engine.Snapshot?): android.app.Notification {
@@ -100,6 +111,29 @@ internal object Notifications {
 
     fun cancelPortalAlert(context: Context) {
         context.getSystemService(NotificationManager::class.java).cancel(PORTAL_ID)
+    }
+
+    fun showStallAlert(context: Context) {
+        val open = PendingIntent.getActivity(
+            context, 2, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, STALL_CHANNEL)
+            .setSmallIcon(stateIcon(Target.BLOCK))
+            .setContentTitle(context.getString(R.string.notif_stall_title))
+            .setContentText(context.getString(R.string.notif_stall_text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notif_stall_text)))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(STALL_ID, n)
+    }
+
+    fun cancelStallAlert(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(STALL_ID)
     }
 
     /** Only these fields are visible in the notification; anything else is no reason to repost. */

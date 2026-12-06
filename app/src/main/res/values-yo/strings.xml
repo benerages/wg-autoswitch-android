@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ìtumọ̀ sí èdè Yorùbá. Gbogbo àkọsílẹ̀ inú values/strings.xml gbọ́dọ̀ wà níbí. -->
+<resources>
+    <!-- Ojú-ìbòjú nẹ́tíwọ̀ọ̀kì lọ́wọ́lọ́wọ́ -->
+    <string name="current_network_title">Nẹ́tíwọ̀ọ̀kì lọ́wọ́lọ́wọ́</string>
+    <string name="current_network_none">Kò sí nẹ́tíwọ̀ọ̀kì tí a so pọ̀.</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">Ethernet</string>
+    <string name="kind_mobile">Dátà alágbèéká</string>
+    <string name="kind_other">Nẹ́tíwọ̀ọ̀kì mìíràn</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">Ààbò</string>
+    <string name="label_gateway">Gateway</string>
+    <string name="label_dns">Domẹ́ìnì ìwárí DNS</string>
+    <string name="label_dhcp">Sáfà DHCP</string>
+    <string name="label_internet">Íńtánẹ́ẹ̀tì</string>
+    <string name="value_unknown">àìmọ̀</string>
+    <string name="value_hidden">tí a fi pamọ́</string>
+    <string name="value_no_rule">kò sí òfin</string>
+    <string name="network_rule_short">òfin %1$s</string>
+
+    <string name="internet_validated">tí a fìdí múlẹ̀</string>
+    <string name="internet_captive">captive portal – ìwọlé ṣe pàtàkì</string>
+    <string name="internet_not_validated">kò tíì fìdí múlẹ̀</string>
+    <string name="internet_backup">àfikún nìkan (kò sí ní lílò)</string>
+    <string name="metered_hint">Dátà onídiwọ̀n – ó ṣeé ṣe kí ó jẹ́ hotspot fóònù</string>
+
+    <string name="security_open">Ṣíṣí sílẹ̀</string>
+    <string name="security_owe">OWE (ní ìpamọ́ dátà, láìsí ìfìdímúlẹ̀)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise (EAP)</string>
+    <string name="security_unknown">Àìmọ̀</string>
+
+    <string name="verdict_trusted">Tí a gbẹ́kẹ̀lé – tunnel wà ní pípa</string>
+    <string name="verdict_untrusted">A kò gbẹ́kẹ̀lé e – tunnel %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">A kò gbẹ́kẹ̀lé e – a dènà rẹ̀, kò sí tunnel tí a ṣètò</string>
+
+    <string name="action_save_trusted">Fipamọ́ bíi tí a gbẹ́kẹ̀lé</string>
+    <string name="action_grant_location">Gbà àṣẹ ibi láyè</string>
+    <string name="saved_as_rule">A fipamọ́ bíi òfin %1$s.</string>
+    <string name="save_failed">Kò ṣeé ṣe láti fi òfin náà pamọ́.</string>
+
+    <string name="why_never_trusted_kind">A kì í gbẹ́kẹ̀lé dátà alágbèéká àti àwọn nẹ́tíwọ̀ọ̀kì mìíràn láé.</string>
+    <string name="why_unprotected_wifi">Wi-Fi tó ní WPA2, WPA3 tàbí Enterprise nìkan ni a lè gbẹ́kẹ̀lé.</string>
+    <string name="why_metered_wifi">A kì í gbẹ́kẹ̀lé Wi-Fi onídiwọ̀n dátà (hotspot) láé.</string>
+    <string name="why_wifi_identity_missing">Kò ṣeé ṣe láti ka orúkọ Wi-Fi tàbí access point.</string>
+    <string name="why_domain_missing">Nẹ́tíwọ̀ọ̀kì yìí kò ní domẹ́ìnì ìwárí DNS.</string>
+    <string name="why_gateway_missing">Nẹ́tíwọ̀ọ̀kì yìí kò ní gateway.</string>
+
+    <string name="hint_location">Láìsí àṣẹ ibi, Android máa ń fi orúkọ Wi-Fi àti access point pamọ́. Irú Wi-Fi bẹ́ẹ̀ yóò jẹ́ àìmọ̀, yóò sì lo tunnel.</string>
+    <string name="hint_security_api">Lórí Android 10 àti 11, kò ṣeé ṣe láti ka irú ààbò Wi-Fi, nítorí náà a kò lè gbẹ́kẹ̀lé àwọn nẹ́tíwọ̀ọ̀kì Wi-Fi níbẹ̀.</string>
+    <string name="rules_damaged">rules.json ti bàjẹ́ (%1$s ní “%2$s”). A fi sílẹ̀ láìyí i padà; gbogbo nẹ́tíwọ̀ọ̀kì yóò máa lo tunnel títí a ó fi tún un ṣe.</string>
+    <!-- Ipò -->
+    <string name="status_title_not_running">Ààbò wà ní pípa</string>
+    <string name="status_title_off">Pípa</string>
+    <string name="status_title_block">Dídènà</string>
+    <string name="status_title_on">Ní ààbò – %1$s</string>
+    <string name="status_not_running_hint">Ààpù náà kò ṣọ́ àwọn nẹ́tíwọ̀ọ̀kì lọ́wọ́lọ́wọ́. Bẹ̀rẹ̀ ààbò láti máa yí padà lọ́nà aládàáṣe.</string>
+    <string name="status_strict">Ipò líle: Android ń dènà ìsopọ̀ láìsí VPN, nítorí náà tunnel kì í pa láé.</string>
+    <plurals name="status_paused_for">
+        <item quantity="other">Ó dádúró fún ìṣẹ́jú %1$d sí i.</item>
+    </plurals>
+    <string name="action_start">Bẹ̀rẹ̀ ààbò</string>
+    <string name="action_stop">Dá ààbò dúró</string>
+    <string name="action_resume">Bẹ̀rẹ̀ padà</string>
+    <string name="action_pause_1h">Dádúró wákàtí 1</string>
+    <string name="action_portal_login">Gbà ìwọlé pọ́táàlì láyè (ìṣẹ́jú 5)</string>
+    <string name="pause_label">Dá ìyípadà aládàáṣe dúró fún ìgbà díẹ̀</string>
+    <string name="pause_15min">ìṣẹ́jú 15</string>
+    <string name="pause_1h">wákàtí 1</string>
+    <string name="pause_8h">wákàtí 8</string>
+    <string name="hint_no_tunnel">A kò tíì mú tunnel kankan wọlé: a ó dènà àwọn nẹ́tíwọ̀ọ̀kì tí a kò gbẹ́kẹ̀lé dípò lílo tunnel.</string>
+
+    <string name="reason_trusted">Nẹ́tíwọ̀ọ̀kì tí a gbẹ́kẹ̀lé.</string>
+    <string name="reason_untrusted">Nẹ́tíwọ̀ọ̀kì tí a kò gbẹ́kẹ̀lé tàbí àìmọ̀.</string>
+    <string name="reason_no_network">Kò sí nẹ́tíwọ̀ọ̀kì.</string>
+    <string name="reason_state_unknown">Ipò nẹ́tíwọ̀ọ̀kì tàbí ètò kò yé kedere – ààbò ìdábòbò.</string>
+    <string name="reason_conflict">Àwọn nẹ́tíwọ̀ọ̀kì ń béèrè tunnel ọ̀tọ̀ọ̀tọ̀ – tunnel ìpìlẹ̀ ni a lò.</string>
+    <string name="reason_no_tunnel">Ààbò ṣe pàtàkì, ṣùgbọ́n kò sí tunnel tí a ṣètò.</string>
+    <string name="reason_captive">Captive portal: ìwọlé ṣe pàtàkì kí tunnel tó lè bẹ̀rẹ̀.</string>
+    <string name="reason_captive_login">A gbà ìwọlé pọ́táàlì láyè fún ìṣẹ́jú díẹ̀.</string>
+    <string name="reason_strict_trusted">Nẹ́tíwọ̀ọ̀kì tí a gbẹ́kẹ̀lé ni, ṣùgbọ́n ipò líle mú kí tunnel wà ní títàn.</string>
+    <string name="cause_paused">Ìwọ ni o dá a dúró fún ìgbà díẹ̀.</string>
+    <string name="cause_manual">Ìwọ ni o yí i padà títí nẹ́tíwọ̀ọ̀kì yóò fi yí padà lẹ́ẹ̀kan sí i.</string>
+    <string name="cause_starting">Ń bẹ̀rẹ̀ – gbogbo ìsopọ̀ wà ní dídènà títí a ó fi ṣàyẹ̀wò nẹ́tíwọ̀ọ̀kì.</string>
+    <string name="cause_stopped">Ààbò ti dúró.</string>
+
+    <string name="error_tunnel_start">Tunnel kò lè bẹ̀rẹ̀; ó dúró ní dídènà ó sì ń gbìyànjú padà.</string>
+    <string name="error_tunnel_unreadable">Kò ṣeé ṣe láti ṣí ìpamọ́ ètò tunnel náà.</string>
+    <string name="error_rules_invalid">Àwọn òfin náà kò tọ́; gbogbo nẹ́tíwọ̀ọ̀kì yóò máa lo tunnel.</string>
+    <string name="error_block_failed">Ìdènà kùnà.</string>
+    <string name="error_vpn_revoked">A pa VPN nínú ètò ẹ̀rọ tàbí ààpù VPN mìíràn pa á.</string>
+    <string name="error_vpn_not_prepared">Àṣẹ VPN kò sí – ṣí ààpù náà kí o sì bẹ̀rẹ̀ ààbò.</string>
+
+    <string name="notif_channel">Ipò ààbò</string>
+    <string name="notif_channel_description">Ń fi hàn bóyá tunnel wà ní títàn, pípa tàbí dídènà. Ó ṣe pàtàkì láti máa ṣọ́ àwọn nẹ́tíwọ̀ọ̀kì.</string>
+
+    <!-- Àwọn tunnel -->
+    <string name="tunnels_title">Àwọn tunnel</string>
+    <string name="action_make_default">Ṣe é ní ìpìlẹ̀</string>
+    <string name="action_delete">Parẹ́</string>
+    <string name="action_import_file">Mú fáìlì wọlé</string>
+    <string name="action_import_clipboard">Láti inú clipboard</string>
+    <string name="imported_tunnel">A ti mú tunnel %1$s wọlé.</string>
+    <string name="deleted_tunnel">A ti pa tunnel %1$s rẹ́.</string>
+    <string name="import_empty">Kò sí ohun tí a ó mú wọlé.</string>
+    <string name="import_too_large">Fáìlì náà tóbi jù fún ètò WireGuard.</string>
+    <string name="import_not_text">Fáìlì náà kì í ṣe ètò ọ̀rọ̀ kíkọ.</string>
+    <string name="import_invalid">Kì í ṣe ètò WireGuard tó tọ́.</string>
+    <string name="import_no_peer">Ètò náà kò ní [Peer].</string>
+    <plurals name="warn_keepalive">
+        <item quantity="other">PersistentKeepalive = %1$d s máa ń jí ẹ̀rọ náà ní ìgbà %2$d ní wákàtí kan. Ṣètò rẹ̀ sí 0 tí o bá lè ṣe bẹ́ẹ̀.</item>
+    </plurals>
+    <string name="warn_hostname">Endpoint %1$s jẹ́ orúkọ hositi (hostname); àdírẹ́sì IP ṣeé gbẹ́kẹ̀lé jù.</string>
+    <string name="warn_not_full_tunnel">AllowedIPs kò bo 0.0.0.0/0 àti ::/0 – apá kan ìrìn dátà yóò kọjá lẹ́gbẹ̀ẹ́ tunnel.</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="other">A yọ ààpù %1$d kúrò, wọ́n sì ń kọjá lẹ́gbẹ̀ẹ́ tunnel.</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="other">Ààpù %1$d nìkan ni ó ń lo tunnel; gbogbo àwọn mìíràn ń kọjá lẹ́gbẹ̀ẹ́ rẹ̀.</item>
+    </plurals>
+    <string name="warn_no_dns">Kò sí sáfà DNS tí a ṣètò – wíwá orúkọ ojú-òpó lè kùnà.</string>
+
+    <!-- Àkọsílẹ̀ -->
+    <string name="log_title">Àkọsílẹ̀</string>
+    <string name="log_empty">Kò tíì sí àkọsílẹ̀ kankan.</string>
+    <!-- Ìrísí -->
+    <string name="appearance_title">Ìrísí</string>
+    <string name="theme_system">Ètò ẹ̀rọ</string>
+    <string name="theme_light">Mọ́lẹ̀</string>
+    <string name="theme_dark">Dúdú</string>
+    <!-- Ibi fún àwọn òfin Wi-Fi -->
+    <string name="hint_background_location">Àwọn òfin Wi-Fi nílò àṣẹ ibi “Gbà láyè ní gbogbo ìgbà”. Láìsí rẹ̀, Android máa ń fi orúkọ Wi-Fi pamọ́ fún iṣẹ́ abẹ́lẹ̀ – kódà Wi-Fi ilé rẹ pàápàá yóò di àìmọ̀, tunnel yóò sì wà ní títàn.</string>
+    <string name="action_allow_always">Ṣètò “Gbà láyè ní gbogbo ìgbà”</string>
+    <string name="hint_location_off">Ibi (Location) wà ní pípa. Android máa ń fi àwọn orúkọ Wi-Fi pamọ́ nígbà náà, nítorí náà àwọn òfin Wi-Fi kò lè bá mu, tunnel yóò sì wà ní títàn.</string>
+    <string name="action_location_settings">Ṣí àwọn ètò ibi</string>
+    <string name="error_wifi_hidden">Orúkọ Wi-Fi wà ní ìpamọ́ fún iṣẹ́ náà (àṣẹ ibi “Gbà láyè ní gbogbo ìgbà” kò sí tàbí ibi wà ní pípa) – Wi-Fi yóò jẹ́ àìmọ̀.</string>
+    <!-- Àwọn táàbù -->
+    <string name="tab_status">Ipò</string>
+    <string name="tab_tunnels">Àwọn tunnel</string>
+    <string name="tab_rules">Àwọn òfin</string>
+    <string name="tab_log">Àkọsílẹ̀</string>
+    <string name="action_cancel">Fagilé</string>
+    <string name="action_save">Fipamọ́</string>
+    <string name="action_edit">Ṣàtúnṣe</string>
+
+    <!-- Àkójọ tunnel -->
+    <string name="tunnels_empty">Kò tíì sí tunnel kankan. Mú ètò WireGuard kan wọlé, fún àpẹẹrẹ fáìlì peer láti inú OPNsense.</string>
+    <string name="stats_received">Tí a gbà</string>
+    <string name="stats_sent">Tí a fi ránṣẹ́</string>
+    <string name="stats_handshake">Handshake tó kẹ́yìn</string>
+    <string name="stats_handshake_never">kò tíì sí</string>
+    <string name="confirm_delete_tunnel_title">Ṣé kí a pa tunnel %1$s rẹ́?</string>
+    <string name="confirm_delete_tunnel_text">A ó yọ ètò náà pẹ̀lú kọ́kọ́rọ́ ìkọ̀kọ̀ kúrò lórí fóònù yìí. Àwọn òfin tó ń lo tunnel yìí yóò máa dènà ìsopọ̀ dípò rẹ̀.</string>
+    <string name="saved_tunnel">A ti fi tunnel %1$s pamọ́.</string>
+
+    <!-- Olóòtú tunnel -->
+    <string name="editor_title">Ṣàtúnṣe tunnel</string>
+    <string name="editor_name">Orúkọ</string>
+    <string name="editor_name_rules">Àwọn lẹ́tà/àmì 1–15: lẹ́tà, nọ́ńbà, _ = + . -</string>
+    <string name="editor_name_invalid">Orúkọ náà kò tọ́ tàbí a ti lò ó tẹ́lẹ̀.</string>
+    <string name="editor_config">Ètò WireGuard</string>
+    <string name="editor_show_key">Fi kọ́kọ́rọ́ ìkọ̀kọ̀ hàn</string>
+    <string name="editor_hide_key">Fi kọ́kọ́rọ́ ìkọ̀kọ̀ pamọ́</string>
+    <string name="editor_hint">Fífipamọ́ máa ń ṣàyẹ̀wò ètò náà bíi mímú wọlé. A dènà yíya àwòrán ojú-ìbòjú nígbà tí olóòtú bá ṣí sílẹ̀.</string>
+
+    <!-- Àwọn òfin -->
+    <string name="rules_title">Àwọn òfin</string>
+    <string name="rules_order_hint">A ń ṣàyẹ̀wò láti òkè sí ìsàlẹ̀ – òfin àkọ́kọ́ tó bá mu ni yóò ṣiṣẹ́.</string>
+    <string name="rules_empty">Kò tíì sí òfin kankan. Fi nẹ́tíwọ̀ọ̀kì ilé rẹ pamọ́ bíi tí a gbẹ́kẹ̀lé lórí táàbù Ipò.</string>
+    <string name="rules_rest_title">Gbogbo àwọn nẹ́tíwọ̀ọ̀kì mìíràn</string>
+    <string name="rules_rest_text">Dátà alágbèéká, àwọn hotspot, Wi-Fi ṣíṣí sílẹ̀ àti gbogbo nẹ́tíwọ̀ọ̀kì àìmọ̀.</string>
+    <string name="rule_uses_tunnel">Tunnel %1$s</string>
+    <string name="rule_too_weak">Kò lágbára tó láti pa tunnel – a kò ní ka òfin yìí sí.</string>
+    <string name="label_tls_pin">Pínì TLS</string>
+    <string name="action_move_up">Sókè</string>
+    <string name="action_move_down">Sílẹ̀</string>
+    <string name="confirm_delete_rule_title">Ṣé kí a pa òfin %1$s rẹ́?</string>
+    <string name="confirm_delete_rule_text">Àwọn nẹ́tíwọ̀ọ̀kì tí òfin yìí bá mu yóò di bíi nẹ́tíwọ̀ọ̀kì mìíràn lásán.</string>
+    <string name="tunnel_running_manual">Ń ṣiṣẹ́ · ìwọ ni o bẹ̀rẹ̀ rẹ̀</string>
+    <string name="tunnel_running_auto">Ń ṣiṣẹ́ · ìyípadà aládàáṣe</string>
+    <string name="tunnel_starting">Ń bẹ̀rẹ̀ …</string>
+    <string name="tunnel_switch_desc">Tan tàbí pa tunnel %1$s</string>
+    <string name="action_more">Àwọn ìṣe mìíràn fún %1$s</string>
+    <string name="action_delete_ellipsis">Parẹ́ …</string>
+    <string name="action_back_to_auto">Padà sí aládàáṣe</string>
+    <string name="manual_title">Ìyípadà àfọwọ́ṣe</string>
+    <string name="manual_text">Èyí yóò dúró títí nẹ́tíwọ̀ọ̀kì yóò fi yí padà lẹ́ẹ̀kan sí i. Lẹ́yìn náà ìyípadà aládàáṣe yóò tún gbà á lọ́wọ́.</string>
+    <string name="manual_unprotected_title">Pípa àfọwọ́ṣe – láìsí ààbò</string>
+    <string name="manual_unprotected_text">A kò gbẹ́kẹ̀lé nẹ́tíwọ̀ọ̀kì yìí. Ìrìn dátà ń lọ láìsí tunnel títí nẹ́tíwọ̀ọ̀kì yóò fi yí padà lẹ́ẹ̀kan sí i.</string>
+    <string name="access_point_added">A ti fi access point kún òfin “%1$s”.</string>
+    <string name="hint_new_access_point">Nẹ́tíwọ̀ọ̀kì kan náà bíi òfin “%1$s”, ṣùgbọ́n access point tàbí ìgbì (band) tuntun ni.</string>
+    <string name="action_add_access_point">Fi kún “%1$s”</string>
+    <string name="action_switch_on_anyway">Tan tunnel síbẹ̀síbẹ̀</string>
+    <string name="action_switch_off_tunnel">Pa tunnel</string>
+    <string name="action_stop_ellipsis">Dá ààbò dúró pátápátá …</string>
+    <string name="confirm_stop_title">Ṣé kí a dá ààbò dúró?</string>
+    <string name="confirm_stop_text">Ààpù náà yóò dá ṣíṣọ́ àwọn nẹ́tíwọ̀ọ̀kì àti yíyí tunnel padà dúró títí o ó fi tún bẹ̀rẹ̀ ààbò.</string>
+    <string name="settings_title">Àwọn ètò</string>
+    <string name="action_back">Padà</string>
+    <string name="about_title">Nípa</string>
+    <string name="about_version">Ẹ̀yà</string>
+    <string name="about_license">Ìwé-àṣẹ</string>
+    <string name="about_license_value">MIT, kòòdù ṣíṣí (open source)</string>
+    <string name="about_contributors">Àwọn olùkópa</string>
+    <string name="about_no_network">Kò sí tẹ̀lẹ́mẹ́tírì, kò sí cloud: ààpù náà fúnra rẹ̀ kì í ṣe ìsopọ̀ nẹ́tíwọ̀ọ̀kì kankan.</string>
+    <string name="action_source_code">Kòòdù orísun lórí GitHub</string>
+    <string name="action_details">Àlàyé kíkún</string>
+    <string name="action_less">Dín kù</string>
+    <string name="about_support">Ṣé ààpù yìí wù ọ́? Kọfí kan ń ran ìtọ́jú rẹ̀ lọ́wọ́.</string>
+    <string name="action_buy_me_a_coffee">Ra kọfí fún mi</string>
+    <string name="rule_editor_new">Òfin tuntun</string>
+    <string name="rule_editor_title">Ṣàtúnṣe òfin</string>
+    <string name="rule_field_name">Orúkọ</string>
+    <string name="rule_field_kind">Irú nẹ́tíwọ̀ọ̀kì</string>
+    <string name="rule_field_action">Ohun tó ń ṣẹlẹ̀ lórí nẹ́tíwọ̀ọ̀kì yìí</string>
+    <string name="rule_need_tunnel">Gbogbo ànímọ́ tí o bá kọ sílẹ̀ gbọ́dọ̀ bá mu. Ó kéré jù, ọ̀kan ṣe pàtàkì.</string>
+    <string name="rule_need_trusted_wifi">Tí a gbẹ́kẹ̀lé nílò SSID, ó kéré jù BSSID kan àti irú ààbò tó lágbára (WPA2, WPA3 tàbí Enterprise) – tàbí SSID pẹ̀lú ìwé-ẹ̀rí TLS tí a pínì.</string>
+    <string name="rule_need_trusted_ethernet">Tí a gbẹ́kẹ̀lé nílò domẹ́ìnì ìwárí DNS àti IP gateway – tàbí ìwé-ẹ̀rí TLS tí a pínì pẹ̀lú ànímọ́ mìíràn kan.</string>
+    <string name="rule_field_bssids">Àwọn BSSID</string>
+    <string name="rule_help_bssids">Ọ̀kan ní ìlà kọ̀ọ̀kan. Àkójọ 5 (fún àpẹẹrẹ 22:6a:1b:5b:f9) bo gbogbo ìgbì (band) access point kan.</string>
+    <string name="rule_security_any">Èyíkéyìí (kò sí àyẹ̀wò)</string>
+    <string name="rule_group_optional">Àwọn ànímọ́ síwájú sí i (àṣàyàn)</string>
+    <string name="rule_error_name">Àwọn lẹ́tà/àmì 1–47: lẹ́tà, nọ́ńbà, _ . -</string>
+    <string name="rule_error_name_taken">Òfin mìíràn ti ní orúkọ yìí tẹ́lẹ̀.</string>
+    <string name="rule_error_tunnel">Tunnel yìí kò sí mọ́.</string>
+    <string name="rule_error_ssid">Báìtì 1–32, láìsí àmì ìṣàkóso.</string>
+    <string name="rule_error_bssid">Ìlà kọ̀ọ̀kan nílò àkójọ 4 sí 6 bíi 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_dns">Àwọn lẹ́tà, nọ́ńbà, àmì-ìdánudúró (.) àti àmì-ìsopọ̀ (-) nìkan.</string>
+    <string name="rule_error_ip">Tẹ àdírẹ́sì IP kan bíi 192.168.1.1.</string>
+    <string name="rule_error_too_weak">Kò tó fún “tí a gbẹ́kẹ̀lé”: àwọn ànímọ́ tó ṣe pàtàkì kò pé.</string>
+    <string name="rule_error_empty">Kọ ó kéré jù ànímọ́ kan.</string>
+    <string name="action_new_rule">Òfin tuntun</string>
+    <string name="action_import_qr">Ṣàyẹ̀wò kòòdù QR</string>
+    <string name="qr_prompt">Kọjú kámẹ́rà sí kòòdù QR WireGuard</string>
+    <string name="log_today">Lónìí</string>
+    <string name="log_yesterday">Lánàá</string>
+    <string name="bssid_prefix_bands">%1$s · gbogbo ìgbì</string>
+    <string name="bssid_prefix">%1$s · ìbẹ̀rẹ̀</string>
+    <string name="location_disclosure_title">Ibi fún àwọn òfin Wi-Fi</string>
+    <string name="location_disclosure_text">WG-AutoSwitch ń gba dátà ibi láti ka orúkọ (SSID) àti ìdánimọ̀ (BSSID) ti Wi-Fi tí o so pọ̀ mọ́, kódà nígbà tí ààpù bá wà ní títì tàbí tí o kò lò ó. Ọ̀nà yìí nìkan ni ó fi lè dá àwọn nẹ́tíwọ̀ọ̀kì tí o gbẹ́kẹ̀lé mọ̀, kí ó sì pa tunnel lọ́nà aládàáṣe nílé, kí ó sì tún tan án ní ibòmíràn.\n\nAndroid máa ń ka àwọn àlàyé Wi-Fi wọ̀nyí sí dátà ibi. Ààpù náà kì í mọ ibi gangan tí o wà. Àwọn àlàyé náà máa ń dúró sórí ẹ̀rọ yìí, a kò sì fi wọ́n ránṣẹ́ sí ibikíbi láé.\n\nKí àwọn òfin lè ṣiṣẹ́ ní abẹ́lẹ̀, a gbọ́dọ̀ ṣètò ibi ní ìparí sí “Gbà láyè ní gbogbo ìgbà”.</string>
+    <string name="action_continue">Tẹ̀síwájú</string>
+    <string name="action_not_now">Kì í ṣe báyìí</string>
+    <string name="status_title_protected">Ní ààbò</string>
+    <string name="status_via_tunnel">nípasẹ̀ %1$s</string>
+    <string name="stats_handshake_just_now">ní báyìí gan-an</string>
+    <string name="tunnel_default_hint">Ìpìlẹ̀ · a ń lò ó lórí àwọn nẹ́tíwọ̀ọ̀kì tí a kò gbẹ́kẹ̀lé</string>
+    <string name="import_read_failed">Kò ṣeé ṣe láti ka fáìlì náà.</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="other">Ó pọ̀ jù, tunnel %1$d ni a lè tì lẹ́yìn.</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="other">Ó pọ̀ jù, òfin %1$d ni a lè tì lẹ́yìn.</item>
+    </plurals>
+    <string name="tunnel_start_failed">Ìbẹ̀rẹ̀ kùnà · dídènà, ń gbìyànjú padà …</string>
+
+    <!-- Ìwárí AP púpọ̀, ipò kíkọ́ àti pínì ìwé-ẹ̀rí TLS (0.2.0) -->
+    <string name="ap_picker_title">A rí àwọn access point àfikún</string>
+    <string name="ap_picker_text">A tún rí àwọn ìgbì (band) tàbí access point wọ̀nyí fún “%1$s”. A ó fi àwọn tí o yàn pamọ́ pẹ̀lú access point lọ́wọ́lọ́wọ́.</string>
+    <string name="band_2_4">2.4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">Kọ́ àwọn access point (ìṣẹ́jú 10)</string>
+    <string name="learn_title">Ń kọ́ àwọn AP: %1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="other">Rìn káàkiri ilé náà láti kó àwọn access point tó bá mu jọ (ìṣẹ́jú %1$d kù).</item>
+    </plurals>
+    <string name="learn_expired">Àkókò kíkọ́ ti parí. Ṣàyẹ̀wò kí o sì lo àwọn access point tí a rí ní ìsàlẹ̀.</string>
+    <string name="learn_none_yet">A kò tíì rí access point àfikún kankan.</string>
+    <string name="action_scan_now">Ṣàyẹ̀wò báyìí</string>
+    <string name="action_apply_learned">Lò ó (%1$d)</string>
+    <plurals name="access_points_learned">
+        <item quantity="other">A fi access point %1$d kún òfin “%2$s”.</item>
+    </plurals>
+    <string name="action_scan_visible_aps">Wá àwọn access point tó hàn</string>
+    <plurals name="scan_aps_added">
+        <item quantity="other">A fi access point tó hàn %1$d kún un.</item>
+    </plurals>
+    <string name="scan_aps_none">Kò sí access point àfikún tó bá mu tó hàn lọ́wọ́lọ́wọ́.</string>
+    <string name="scan_aps_no_ssid">Tẹ SSID kan kọ́kọ́ (tàbí so pọ̀ mọ́ Wi-Fi náà).</string>
+    <string name="rule_group_tls">Pínì ìwé-ẹ̀rí TLS (àwọn access point púpọ̀)</string>
+    <string name="rule_help_tls">Àṣàyàn: pínì ìwé-ẹ̀rí sáfà HTTPS abẹ́lé kan (fún àpẹẹrẹ router tàbí OPNsense). Ó ń ṣiṣẹ́ pẹ̀lú iye access point Wi-Fi èyíkéyìí láìnílò kíkọ àwọn BSSID.</string>
+    <string name="rule_field_tls_host">Hositi HTTPS abẹ́lé tàbí IP</string>
+    <string name="rule_help_tls_host">Fún àpẹẹrẹ 192.168.1.1:443 tàbí router.home.lan (pọ́ọ̀tì ìpìlẹ̀ ni 443).</string>
+    <string name="action_pin_tls">Gbà kí o sì pínì ìwé-ẹ̀rí</string>
+    <string name="action_pinning_tls">Ń ṣàyẹ̀wò ìwé-ẹ̀rí …</string>
+    <string name="action_remove_tls_pin">Yọ pínì TLS kúrò</string>
+    <string name="tls_error_host">Tẹ àdírẹ́sì IP tàbí orúkọ hositi tó tọ́ (àṣàyàn :port).</string>
+    <string name="tls_error_no_network">Kò sí nẹ́tíwọ̀ọ̀kì tó ń ṣiṣẹ́ tó bá mu tí a so pọ̀.</string>
+    <string name="tls_error_unreachable">Kò ṣeé ṣe láti dé ọ̀dọ̀ hositi náà lórí nẹ́tíwọ̀ọ̀kì yìí.</string>
+    <string name="tls_error_failed">Handshake TLS kùnà – ṣàyẹ̀wò hositi àti pọ́ọ̀tì.</string>
+
+    <!-- Ìṣàkóso captive portal -->
+    <string name="notif_portal_channel">Captive portal</string>
+    <string name="notif_portal_channel_description">Ń ta ọ́ lólobó nígbà tí Wi-Fi bá nílò ìwọlé pọ́táàlì, ó sì ń pèsè bọ́tìnì ìwọlé ìtẹ̀kan.</string>
+    <string name="notif_portal_title">Ìwọlé Wi-Fi ṣe pàtàkì</string>
+    <string name="notif_portal_text">A dènà ìrìn dátà. Ojú-ìbòjú ìwọlé abẹ́lé Android lè so pọ̀ tààrà, tàbí kí o gbà ìwọlé ẹ̀rọ aṣàwárí láyè fún ìṣẹ́jú 5.</string>
+    <string name="settings_portal_title">Àwọn captive portal</string>
+    <string name="settings_auto_portal_title">Dádúró fún ìgbà díẹ̀ lórí àwọn captive portal</string>
+    <string name="settings_auto_portal_desc">Nígbà tí Android bá rí ojú-ìwé ìwọlé Wi-Fi nígbà tí fóònù wà ní ṣíṣí, dá WireGuard dúró lọ́nà aládàáṣe fún ìṣẹ́jú 3. Àwọn ààpù mìíràn náà lè fi dátà láìsí ìpamọ́ ránṣẹ́ lórí Wi-Fi náà ní àsìkò yìí.</string>
+    <string name="settings_auto_portal_strict">A ti pa á ní ipò líle (Android ń dènà ìsopọ̀ láìsí VPN).</string>
+    <string name="settings_portal_default_note">Kódà nígbà tí ó bá wà ní pípa, ojú-ìbòjú ìwọlé Wi-Fi abẹ́lé Android lè so pọ̀ tààrà nígbà tí gbogbo ààpù mìíràn bá wà ní dídènà.</string>
+
+    <!-- Tunnel WireGuard tí a dènà / tí ó dá dúró -->
+    <string name="notif_stall_channel">Ìkìlọ̀ tunnel</string>
+    <string name="notif_stall_channel_description">Ń ta ọ́ lólobó nígbà tí tunnel VPN kò bá gba ìdáhùn (fún àpẹẹrẹ Wi-Fi tó ń dènà WireGuard).</string>
+    <string name="notif_stall_title">VPN kò dáhùn</string>
+    <string name="notif_stall_text">Wi-Fi yìí lè máa dènà WireGuard. Tẹ̀ ẹ́ láti wo àwọn àṣàyàn rẹ.</string>
+    <string name="stall_title">VPN kò dáhùn</string>
+    <string name="stall_text_wifi">Wi-Fi yìí lè máa dènà WireGuard (tàbí kò ṣeé ṣe láti dé ọ̀dọ̀ sáfà VPN rẹ). Àwọn ojú-ìwé kò ní ṣí nígbà tí tunnel bá ń ṣiṣẹ́, ṣùgbọ́n dátà rẹ wà ní ààbò.</string>
+    <string name="stall_text_general">Sáfà VPN rẹ kò dáhùn (ó lè wà ní pípa, tàbí nẹ́tíwọ̀ọ̀kì yìí ń dènà WireGuard). Àwọn ojú-ìwé kò ní ṣí nígbà tí tunnel bá ń ṣiṣẹ́, ṣùgbọ́n dátà rẹ wà ní ààbò.</string>
+    <string name="action_switch_mobile">Yí padà sí dátà alágbèéká (tí a dámọ̀ràn)</string>
+    <string name="stall_mobile_hint">Pa Wi-Fi nínú pánẹ́ẹ̀lì íńtánẹ́ẹ̀tì Android – dátà alágbèéká kò fẹ́rẹ̀ dènà WireGuard láé.</string>
+    <string name="action_try_tunnel">Gbìyànjú tunnel %1$s</string>
+    <string name="action_try_other_tunnel">Gbìyànjú tunnel mìíràn</string>
+    <string name="stall_other_tunnel_hint">Àwọn nẹ́tíwọ̀ọ̀kì kan ń dènà pọ́ọ̀tì WireGuard ìpìlẹ̀ nìkan – tunnel mìíràn (fún àpẹẹrẹ lórí UDP 443) lè tún so pọ̀.</string>
+    <string name="stall_strict_hint">Ipò líle ń ṣiṣẹ́: Android ń dènà ìsopọ̀ láìsí VPN. Yíyí padà sí dátà alágbèéká sábà máa ń ran lọ́wọ́.</string>
+    <string name="action_continue_no_vpn_wifi">Lo Wi-Fi yìí láìsí VPN …</string>
+    <string name="action_continue_no_vpn">Tẹ̀síwájú láìsí VPN …</string>
+    <string name="confirm_stall_off_title">Ṣé kí o lo nẹ́tíwọ̀ọ̀kì yìí láìsí VPN?</string>
+    <string name="confirm_stall_off_text">Ìrìn dátà yóò lọ láìsí tunnel VPN títí o ó fi kúrò lórí nẹ́tíwọ̀ọ̀kì yìí. Àwọn ojú-òpó HTTPS déédéé yóò máa wà ní ìpamọ́ dátà, ṣùgbọ́n olùṣàkóso nẹ́tíwọ̀ọ̀kì lè rí àwọn domẹ́ìnì tí o bẹ̀ wò. Nígbà tí o bá yí nẹ́tíwọ̀ọ̀kì padà, ààbò yóò tún tan fúnra rẹ̀.</string>
+    <string name="action_switch_off_until_change">Pa á títí nẹ́tíwọ̀ọ̀kì yóò fi yí padà</string>
+</resources>

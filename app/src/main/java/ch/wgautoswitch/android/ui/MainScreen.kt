@@ -34,6 +34,7 @@ import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.service.ApLearner
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
+import ch.wgautoswitch.android.service.TunnelStall
 import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.decide.Mac
@@ -55,6 +56,7 @@ data class UiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val autoPortalLogin: Boolean = false,
     val stats: TunnelStats? = null,
+    val tunnelStall: TunnelStall? = null,
     val message: Message? = null,
     val editor: EditorState? = null,
     val ruleEditor: RuleEditorState? = null,
@@ -182,7 +184,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
             }
             when (state.tab) {
                 Tab.STATUS -> {
-                    statusSection(state.snapshot, state.network.tunnels.isNotEmpty(), state.locationHint, state.stats, state.visible, actions)
+                    statusSection(state.snapshot, state.network.tunnels, state.tunnelStall, state.locationHint, state.stats, state.visible, actions)
                     networkSection(state.network, actions::saveTrusted, actions::grantLocation)
                 }
                 Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, state.stats, actions)

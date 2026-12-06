@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fassarar Hausa. Kowane rubutu a values/strings.xml (ban da app_name) yana nan. -->
+<resources>
+    <!-- Shafin cibiyar sadarwa ta yanzu -->
+    <string name="current_network_title">Cibiyar sadarwa ta yanzu</string>
+    <string name="current_network_none">Babu cibiyar sadarwa da aka haɗa.</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">Ethernet</string>
+    <string name="kind_mobile">Datar waya</string>
+    <string name="kind_other">Wata cibiyar sadarwa</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">Tsaro</string>
+    <string name="label_gateway">Gateway</string>
+    <string name="label_dns">Yankin binciken DNS</string>
+    <string name="label_dhcp">Sabar DHCP</string>
+    <string name="label_internet">Intanet</string>
+    <string name="value_unknown">ba a sani ba</string>
+    <string name="value_hidden">a ɓoye</string>
+    <string name="value_no_rule">babu ƙa’ida</string>
+    <string name="network_rule_short">ƙa’ida %1$s</string>
+
+    <string name="internet_validated">an tabbatar</string>
+    <string name="internet_captive">shafin shiga Wi-Fi – ana buƙatar shiga</string>
+    <string name="internet_not_validated">ba a tabbatar ba</string>
+    <string name="internet_backup">ta ajiya kawai (ba a amfani da ita)</string>
+    <string name="metered_hint">Mai iyakar data – mai yiwuwa hotspot ɗin waya ce</string>
+
+    <string name="security_open">Buɗaɗɗiya</string>
+    <string name="security_owe">OWE (mai ɓoye bayanai, ba tare da tantancewa ba)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise (EAP)</string>
+    <string name="security_unknown">Ba a sani ba</string>
+
+    <string name="verdict_trusted">Amintacciya – hanyar VPN a kashe</string>
+    <string name="verdict_untrusted">Ba amintacciya ba – hanyar VPN %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">Ba amintacciya ba – an toshe, babu hanyar VPN da aka saita</string>
+
+    <string name="action_save_trusted">Adana a matsayin amintacciya</string>
+    <string name="action_grant_location">Bada izinin wuri</string>
+    <string name="saved_as_rule">An adana a matsayin ƙa’ida %1$s.</string>
+    <string name="save_failed">An kasa adana ƙa’idar.</string>
+
+    <string name="why_never_trusted_kind">Ba a taɓa amincewa da datar waya da sauran cibiyoyin sadarwa ba.</string>
+    <string name="why_unprotected_wifi">Wi-Fi mai WPA2, WPA3 ko Enterprise ne kawai za a iya amincewa da ita.</string>
+    <string name="why_metered_wifi">Ba a taɓa amincewa da Wi-Fi mai iyakar data (hotspot) ba.</string>
+    <string name="why_wifi_identity_missing">Ba a iya karanta sunan Wi-Fi ko na’urar Wi-Fi ba.</string>
+    <string name="why_domain_missing">Wannan cibiyar sadarwa ba ta da yankin binciken DNS.</string>
+    <string name="why_gateway_missing">Wannan cibiyar sadarwa ba ta da gateway.</string>
+
+    <string name="hint_location">Idan babu izinin wuri, Android tana ɓoye sunan Wi-Fi da na’urar Wi-Fi. Irin wannan Wi-Fi za a ɗauke ta a matsayin wadda ba a sani ba kuma za a kunna mata hanyar VPN.</string>
+    <string name="hint_security_api">A kan Android 10 da 11 ba a iya karanta nau’in tsaron Wi-Fi, don haka ba za a iya amincewa da cibiyoyin sadarwar Wi-Fi a kansu ba.</string>
+    <string name="rules_damaged">rules.json ya lalace (%1$s a “%2$s”). An bar shi yadda yake; kowace cibiyar sadarwa za ta yi amfani da hanyar VPN har sai an gyara shi.</string>
+    <!-- Matsayi -->
+    <string name="status_title_not_running">Kariya a kashe</string>
+    <string name="status_title_off">A kashe</string>
+    <string name="status_title_block">An toshe</string>
+    <string name="status_title_on">Cikin kariya – %1$s</string>
+    <string name="status_not_running_hint">Manhajar ba ta lura da cibiyoyin sadarwa ba. Fara kariya don canzawa ta atomatik.</string>
+    <string name="status_strict">Yanayin tsauri: Android tana toshe haɗin intanet ba tare da VPN ba, don haka hanyar VPN ba ta taɓa kashewa ba.</string>
+    <plurals name="status_paused_for">
+        <item quantity="one">An dakatar na sauran minti %1$d.</item>
+        <item quantity="other">An dakatar na sauran mintuna %1$d.</item>
+    </plurals>
+    <string name="action_start">Fara kariya</string>
+    <string name="action_stop">Tsayar da kariya</string>
+    <string name="action_resume">Ci gaba</string>
+    <string name="action_pause_1h">Dakata sa’a 1</string>
+    <string name="action_portal_login">Bada damar shiga shafin Wi-Fi (minti 5)</string>
+    <string name="pause_label">Dakatar da canzawa ta atomatik</string>
+    <string name="pause_15min">Minti 15</string>
+    <string name="pause_1h">Sa’a 1</string>
+    <string name="pause_8h">Sa’o’i 8</string>
+    <string name="hint_no_tunnel">Ba a shigo da hanyar VPN ba tukuna: za a toshe cibiyoyin sadarwa marasa aminta maimakon amfani da VPN.</string>
+
+    <string name="reason_trusted">Amintacciyar cibiyar sadarwa.</string>
+    <string name="reason_untrusted">Cibiyar sadarwa marar aminta ko wadda ba a sani ba.</string>
+    <string name="reason_no_network">Babu cibiyar sadarwa.</string>
+    <string name="reason_state_unknown">Cibiyar sadarwa ko saitin bai fito fili ba – yanayin tsaro.</string>
+    <string name="reason_conflict">Cibiyoyin sadarwa suna buƙatar hanyoyin VPN daban-daban – ana amfani da ta asali.</string>
+    <string name="reason_no_tunnel">Ana buƙatar kariya, amma babu hanyar VPN da aka saita.</string>
+    <string name="reason_captive">Shafin shiga Wi-Fi: ana buƙatar shiga kafin hanyar VPN ta fara aiki.</string>
+    <string name="reason_captive_login">An bada damar shiga shafin Wi-Fi na ɗan mintuna kaɗan.</string>
+    <string name="reason_strict_trusted">Amintacciyar cibiyar sadarwa ce, amma yanayin tsauri yana barin hanyar VPN a kunne.</string>
+    <string name="cause_paused">Kai ne ka dakatar na ɗan lokaci.</string>
+    <string name="cause_manual">Kai ne ka canza har zuwa sauyin cibiyar sadarwa na gaba.</string>
+    <string name="cause_starting">Ana farawa – an toshe komai har sai an tantance cibiyar sadarwar.</string>
+    <string name="cause_stopped">An tsayar da kariya.</string>
+
+    <string name="error_tunnel_start">Hanyar VPN ba ta iya farawa ba; an bar shi a toshe kuma ana sake gwadawa.</string>
+    <string name="error_tunnel_unreadable">An kasa buɗe ɓoyayyen saitin hanyar VPN.</string>
+    <string name="error_rules_invalid">Ƙa’idojin ba su da inganci; kowace cibiyar sadarwa za ta yi amfani da hanyar VPN.</string>
+    <string name="error_block_failed">Toshewa ta ci tura.</string>
+    <string name="error_vpn_revoked">An kashe VPN a cikin saitunan waya ko ta wata manhajar VPN.</string>
+    <string name="error_vpn_not_prepared">Babu izinin VPN – buɗe manhajar ka fara kariya.</string>
+
+    <string name="notif_channel">Matsayin kariya</string>
+    <string name="notif_channel_description">Yana nuna ko hanyar VPN tana kunne, a kashe ko tana toshewa. Ana buƙatarsa don ci gaba da lura da cibiyoyin sadarwa.</string>
+
+    <!-- Hanyoyin VPN -->
+    <string name="tunnels_title">Hanyoyin VPN</string>
+    <string name="action_make_default">Sanya ta zama ta asali</string>
+    <string name="action_delete">Goge</string>
+    <string name="action_import_file">Shigo da fayil</string>
+    <string name="action_import_clipboard">Daga clipboard</string>
+    <string name="imported_tunnel">An shigo da hanyar VPN %1$s.</string>
+    <string name="deleted_tunnel">An goge hanyar VPN %1$s.</string>
+    <string name="import_empty">Babu abin shigowa da shi.</string>
+    <string name="import_too_large">Fayil ɗin ya yi girma da yawa don saitin WireGuard.</string>
+    <string name="import_not_text">Fayil ɗin ba saitin rubutu ba ne.</string>
+    <string name="import_invalid">Ba ingantaccen saitin WireGuard ba ne.</string>
+    <string name="import_no_peer">Saitin ba ya ɗauke da [Peer].</string>
+    <plurals name="warn_keepalive">
+        <item quantity="one">PersistentKeepalive = %1$d s yana tashin na’urar sau %2$d a kowace sa’a. Sanya shi 0 idan za ka iya.</item>
+        <item quantity="other">PersistentKeepalive = %1$d s yana tashin na’urar sau %2$d a kowace sa’a. Sanya shi 0 idan za ka iya.</item>
+    </plurals>
+    <string name="warn_hostname">Adireshin endpoint %1$s sunan saba ne (hostname); adireshin IP ya fi tabbas.</string>
+    <string name="warn_not_full_tunnel">AllowedIPs ba ya rufe 0.0.0.0/0 da ::/0 – wasu bayanai suna wucewa ba tare da hanyar VPN ba.</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="one">An cire manhaja %1$d kuma tana wucewa ba tare da hanyar VPN ba.</item>
+        <item quantity="other">An cire manhajoji %1$d kuma suna wucewa ba tare da hanyar VPN ba.</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="one">Manhaja %1$d ce kawai ke amfani da hanyar VPN; duk sauran suna wucewa ba tare da ita ba.</item>
+        <item quantity="other">Manhajoji %1$d ne kawai ke amfani da hanyar VPN; duk sauran suna wucewa ba tare da ita ba.</item>
+    </plurals>
+    <string name="warn_no_dns">Ba a saita sabar DNS ba – neman sunayen shafuka na iya gazawa.</string>
+
+    <!-- Rijista -->
+    <string name="log_title">Rijista</string>
+    <string name="log_empty">Babu bayanai tukuna.</string>
+    <!-- Kamanni -->
+    <string name="appearance_title">Kamanni</string>
+    <string name="theme_system">Tsarin waya</string>
+    <string name="theme_light">Haske</string>
+    <string name="theme_dark">Duhu</string>
+    <!-- Wuri don ƙa’idojin Wi-Fi -->
+    <string name="hint_background_location">Ƙa’idojin Wi-Fi suna buƙatar izinin wuri “Bada izini kowane lokaci”. Ba tare da shi ba, Android tana ɓoye sunan Wi-Fi daga aikin baya – har Wi-Fi ɗin gidanka za a ɗauke ta a matsayin wadda ba a sani ba kuma hanyar VPN za ta ci gaba da kasancewa a kunne.</string>
+    <string name="action_allow_always">Saita “Bada izini kowane lokaci”</string>
+    <string name="hint_location_off">An kashe sabis ɗin wuri. Android za ta ɓoye sunayen Wi-Fi, don haka ƙa’idojin Wi-Fi ba za su dace ba kuma hanyar VPN za ta ci gaba da kasancewa a kunne.</string>
+    <string name="action_location_settings">Buɗe saitunan wuri</string>
+    <string name="error_wifi_hidden">An ɓoye sunan Wi-Fi daga aikin baya (babu izinin “Bada izini kowane lokaci” ko an kashe wuri) – ana ɗaukar Wi-Fi a matsayin wadda ba a sani ba.</string>
+    <!-- Shafuka -->
+    <string name="tab_status">Matsayi</string>
+    <string name="tab_tunnels">Hanyoyin VPN</string>
+    <string name="tab_rules">Ƙa’idoji</string>
+    <string name="tab_log">Rijista</string>
+    <string name="action_cancel">Soke</string>
+    <string name="action_save">Adana</string>
+    <string name="action_edit">Gyara</string>
+
+    <!-- Jerin hanyoyin VPN -->
+    <string name="tunnels_empty">Babu hanyar VPN tukuna. Shigo da saitin WireGuard, misali fayil ɗin peer daga OPNsense.</string>
+    <string name="stats_received">An karɓa</string>
+    <string name="stats_sent">An aika</string>
+    <string name="stats_handshake">Handshake na ƙarshe</string>
+    <string name="stats_handshake_never">babu tukuna</string>
+    <string name="confirm_delete_tunnel_title">A goge hanyar VPN %1$s?</string>
+    <string name="confirm_delete_tunnel_text">Za a cire saitin tare da maɓallin sirri daga wannan wayar. Ƙa’idojin da ke amfani da wannan hanyar VPN za su riƙa toshewa maimakon haka.</string>
+    <string name="saved_tunnel">An adana hanyar VPN %1$s.</string>
+
+    <!-- Gyaran hanyar VPN -->
+    <string name="editor_title">Gyara hanyar VPN</string>
+    <string name="editor_name">Suna</string>
+    <string name="editor_name_rules">Alamomi 1–15: haruffa, lambobi, _ = + . -</string>
+    <string name="editor_name_invalid">Sunan bai dace ba ko an riga an yi amfani da shi.</string>
+    <string name="editor_config">Saitin WireGuard</string>
+    <string name="editor_show_key">Nuna maɓallin sirri</string>
+    <string name="editor_hide_key">Ɓoye maɓallin sirri</string>
+    <string name="editor_hint">Adana yana duba saitin kamar shigo da fayil. An toshe ɗaukar hoton allo yayin da shafin gyara ke buɗe.</string>
+
+    <!-- Ƙa’idoji -->
+    <string name="rules_title">Ƙa’idoji</string>
+    <string name="rules_order_hint">Ana dubawa daga sama zuwa ƙasa – ƙa’idar farko da ta dace ita ce za ta yi aiki.</string>
+    <string name="rules_empty">Babu ƙa’idoji tukuna. Adana cibiyar sadarwar gidanka a matsayin amintacciya a shafin Matsayi.</string>
+    <string name="rules_rest_title">Duk sauran cibiyoyin sadarwa</string>
+    <string name="rules_rest_text">Datar waya, hotspots, buɗaɗɗiyar Wi-Fi da kowace cibiyar sadarwa da ba a sani ba.</string>
+    <string name="rule_uses_tunnel">Hanyar VPN %1$s</string>
+    <string name="rule_too_weak">Ba ta da ƙarfin da za ta kashe hanyar VPN – an yi watsi da wannan ƙa’idar.</string>
+    <string name="label_tls_pin">TLS pin</string>
+    <string name="action_move_up">Sama</string>
+    <string name="action_move_down">Ƙasa</string>
+    <string name="confirm_delete_rule_title">A goge ƙa’ida %1$s?</string>
+    <string name="confirm_delete_rule_text">Cibiyoyin sadarwar da wannan ƙa’idar ta shafa za a riƙa mu’amala da su kamar kowace cibiyar sadarwa.</string>
+    <string name="tunnel_running_manual">Tana aiki · kai ka kunna</string>
+    <string name="tunnel_running_auto">Tana aiki · an kunna ta atomatik</string>
+    <string name="tunnel_starting">Ana farawa …</string>
+    <string name="tunnel_switch_desc">Kunna ko kashe hanyar VPN %1$s</string>
+    <string name="action_more">Ƙarin ayyuka don %1$s</string>
+    <string name="action_delete_ellipsis">Goge …</string>
+    <string name="action_back_to_auto">Koma ga atomatik</string>
+    <string name="manual_title">An canza da hannu</string>
+    <string name="manual_text">Wannan zai ci gaba har zuwa sauyin cibiyar sadarwa na gaba. Daga nan canzawa ta atomatik za ta sake karɓar aiki.</string>
+    <string name="manual_unprotected_title">An kashe da hannu – babu kariya</string>
+    <string name="manual_unprotected_text">Wannan cibiyar sadarwa ba amintacciya ba ce. Bayanai za su riƙa wucewa ba tare da hanyar VPN ba har zuwa sauyin cibiyar sadarwa na gaba.</string>
+    <string name="access_point_added">An ƙara na’urar Wi-Fi zuwa ƙa’ida “%1$s”.</string>
+    <string name="hint_new_access_point">Cibiyar sadarwa ɗaya da ƙa’ida “%1$s”, amma sabuwar na’urar Wi-Fi ko zangon mita.</string>
+    <string name="action_add_access_point">Ƙara zuwa “%1$s”</string>
+    <string name="action_switch_on_anyway">Kunna hanyar VPN duk da haka</string>
+    <string name="action_switch_off_tunnel">Kashe hanyar VPN</string>
+    <string name="action_stop_ellipsis">Tsayar da kariya gaba ɗaya …</string>
+    <string name="confirm_stop_title">A tsayar da kariya?</string>
+    <string name="confirm_stop_text">Manhajar za ta daina lura da cibiyoyin sadarwa da canza hanyar VPN har sai ka sake fara kariya.</string>
+    <string name="settings_title">Saituna</string>
+    <string name="action_back">Baya</string>
+    <string name="about_title">Game da manhajar</string>
+    <string name="about_version">Sigar manhaja</string>
+    <string name="about_license">Lasisi</string>
+    <string name="about_license_value">MIT, buɗaɗɗen lamba (open source)</string>
+    <string name="about_contributors">Masu ba da gudummawa</string>
+    <string name="about_no_network">Babu bin diddigi, babu gajimare (cloud): ita kanta manhajar ba ta yin wani haɗin intanet.</string>
+    <string name="action_source_code">Lambar tushe a GitHub</string>
+    <string name="action_details">Cikakken bayani</string>
+    <string name="action_less">Rage</string>
+    <string name="about_support">Kana son manhajar? Kofin kofi yana taimakawa wajen ci gaba da kula da ita.</string>
+    <string name="action_buy_me_a_coffee">Siya min kofi</string>
+    <string name="rule_editor_new">Sabuwar ƙa’ida</string>
+    <string name="rule_editor_title">Gyara ƙa’ida</string>
+    <string name="rule_field_name">Suna</string>
+    <string name="rule_field_kind">Nau’in cibiyar sadarwa</string>
+    <string name="rule_field_action">Abin da zai faru a wannan cibiyar sadarwa</string>
+    <string name="rule_need_tunnel">Duk siffar da ka cika dole ne ta dace. Ana buƙatar aƙalla guda ɗaya.</string>
+    <string name="rule_need_trusted_wifi">Amintacciya tana buƙatar SSID, aƙalla BSSID ɗaya da ingantaccen tsaro (WPA2, WPA3 ko Enterprise) – ko SSID tare da takardar shaidar TLS da aka makala.</string>
+    <string name="rule_need_trusted_ethernet">Amintacciya tana buƙatar yankin binciken DNS da adireshin IP na gateway – ko takardar shaidar TLS da aka makala tare da wata siffa guda ɗaya.</string>
+    <string name="rule_field_bssids">BSSIDs</string>
+    <string name="rule_help_bssids">Ɗaya a kowane layi. Rukunai 5 (misali 22:6a:1b:5b:f9) suna rufe dukkan zangwayen mita na na’urar Wi-Fi guda ɗaya.</string>
+    <string name="rule_security_any">Kowane iri (ba a dubawa)</string>
+    <string name="rule_group_optional">Ƙarin siffofi (na zaɓi)</string>
+    <string name="rule_error_name">Alamomi 1–47: haruffa, lambobi, _ . -</string>
+    <string name="rule_error_name_taken">Wata ƙa’ida ta riga tana da wannan sunan.</string>
+    <string name="rule_error_tunnel">Wannan hanyar VPN ba ta wanzu kuma.</string>
+    <string name="rule_error_ssid">Baitoci 1–32, babu alamomin sarrafawa.</string>
+    <string name="rule_error_bssid">Kowane layi yana buƙatar rukunai 4 zuwa 6 kamar 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_dns">Haruffa, lambobi, ɗigo da ƙaramar layi (-) kawai.</string>
+    <string name="rule_error_ip">Shigar da adireshin IP kamar 192.168.1.1.</string>
+    <string name="rule_error_too_weak">Bai isa don “amintacciya” ba: ba a cika muhimman siffofin da ake buƙata ba.</string>
+    <string name="rule_error_empty">Cika aƙalla siffa guda ɗaya.</string>
+    <string name="action_new_rule">Sabuwar ƙa’ida</string>
+    <string name="action_import_qr">Ɗauki lambar QR</string>
+    <string name="qr_prompt">Nuna kyamara zuwa lambar QR ta WireGuard</string>
+    <string name="log_today">Yau</string>
+    <string name="log_yesterday">Jiya</string>
+    <string name="bssid_prefix_bands">%1$s · dukkan zangwayen mita</string>
+    <string name="bssid_prefix">%1$s · farkon lamba</string>
+    <string name="location_disclosure_title">Wuri don ƙa’idojin Wi-Fi</string>
+    <string name="location_disclosure_text">WG-AutoSwitch tana tattara bayanan wuri don karanta suna (SSID) da lambar shaida (BSSID) na Wi-Fi da aka haɗa, ko da lokacin da aka rufe manhajar ko ba a amfani da ita. Ta wannan hanyar ce kawai za ta iya gane amintattun cibiyoyin sadarwarka kuma ta kashe hanyar VPN ta atomatik a gida, sannan ta sake kunnawa a duk wani wuri daban.\n\nAndroid tana ɗaukar waɗannan bayanan Wi-Fi a matsayin bayanan wuri. Manhajar ba ta gano inda kake ba. Bayanan suna zama a cikin wannan wayar kawai kuma ba a taɓa aika su ko ina ba.\n\nDomin ƙa’idojin su yi aiki a baya, a ƙarshe dole ne a saita izinin wuri zuwa “Bada izini kowane lokaci”.</string>
+    <string name="action_continue">Ci gaba</string>
+    <string name="action_not_now">Ba yanzu ba</string>
+    <string name="status_title_protected">Cikin kariya</string>
+    <string name="status_via_tunnel">ta %1$s</string>
+    <string name="stats_handshake_just_now">yanzu-yanzu</string>
+    <string name="tunnel_default_hint">Ta asali · ana amfani da ita a cibiyoyin sadarwa marasa aminta</string>
+    <string name="import_read_failed">An kasa karanta fayil ɗin.</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="one">Ana goyon bayan hanyar VPN %1$d kawai a mafi yawa.</item>
+        <item quantity="other">Ana goyon bayan hanyoyin VPN %1$d kawai a mafi yawa.</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="one">Ana goyon bayan ƙa’ida %1$d kawai a mafi yawa.</item>
+        <item quantity="other">Ana goyon bayan ƙa’idoji %1$d kawai a mafi yawa.</item>
+    </plurals>
+    <string name="tunnel_start_failed">Farawa ta ci tura · an toshe, ana sake gwadawa …</string>
+
+    <!-- Gano na’urorin Wi-Fi da yawa, yanayin koyo & takardar shaidar TLS (0.2.0) -->
+    <string name="ap_picker_title">An sami ƙarin na’urorin Wi-Fi</string>
+    <string name="ap_picker_text">An kuma sami waɗannan zangwayen mita ko na’urorin Wi-Fi don “%1$s”. Za a adana waɗanda aka zaɓa tare da na’urar Wi-Fi ta yanzu.</string>
+    <string name="band_2_4">2.4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">Koyi na’urorin Wi-Fi (minti 10)</string>
+    <string name="learn_title">Koyon na’urorin Wi-Fi: %1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="one">Yi yawo a cikin ginin don tattara na’urorin Wi-Fi masu dacewa (saura minti %1$d).</item>
+        <item quantity="other">Yi yawo a cikin ginin don tattara na’urorin Wi-Fi masu dacewa (saura mintuna %1$d).</item>
+    </plurals>
+    <string name="learn_expired">Lokacin koyo ya ƙare. Duba kuma ka tabbatar da na’urorin Wi-Fi da aka samu a ƙasa.</string>
+    <string name="learn_none_yet">Ba a sami ƙarin na’urorin Wi-Fi ba tukuna.</string>
+    <string name="action_scan_now">Bincika yanzu</string>
+    <string name="action_apply_learned">Aiwatar (%1$d)</string>
+    <plurals name="access_points_learned">
+        <item quantity="one">An ƙara na’urar Wi-Fi %1$d zuwa ƙa’ida “%2$s”.</item>
+        <item quantity="other">An ƙara na’urorin Wi-Fi %1$d zuwa ƙa’ida “%2$s”.</item>
+    </plurals>
+    <string name="action_scan_visible_aps">Nemo na’urorin Wi-Fi da ake gani</string>
+    <plurals name="scan_aps_added">
+        <item quantity="one">An ƙara na’urar Wi-Fi %1$d da ake gani.</item>
+        <item quantity="other">An ƙara na’urorin Wi-Fi %1$d da ake gani.</item>
+    </plurals>
+    <string name="scan_aps_none">Babu ƙarin na’urorin Wi-Fi masu dacewa da ake gani a yanzu.</string>
+    <string name="scan_aps_no_ssid">Fara shigar da SSID (ko ka haɗa da Wi-Fi ɗin).</string>
+    <string name="rule_group_tls">Takardar shaidar TLS (na’urorin Wi-Fi da yawa)</string>
+    <string name="rule_help_tls">Na zaɓi: makala takardar shaidar sabar HTTPS ta cikin gida (misali router ko OPNsense). Yana aiki da kowane adadin na’urorin Wi-Fi ba tare da lissafa BSSIDs ba.</string>
+    <string name="rule_field_tls_host">Sabar HTTPS ta cikin gida ko IP</string>
+    <string name="rule_help_tls_host">Misali 192.168.1.1:443 ko router.home.lan (tashar asali ita ce 443).</string>
+    <string name="action_pin_tls">Karɓo kuma ka makala takardar shaida</string>
+    <string name="action_pinning_tls">Ana duba takardar shaida …</string>
+    <string name="action_remove_tls_pin">Cire TLS pin</string>
+    <string name="tls_error_host">Shigar da ingantaccen adireshin IP ko sunan saba (tare da :port na zaɓi).</string>
+    <string name="tls_error_no_network">Babu cibiyar sadarwa mai dacewa da ke aiki a haɗe.</string>
+    <string name="tls_error_unreachable">Ba a iya samun sabar a wannan cibiyar sadarwar ba.</string>
+    <string name="tls_error_failed">Haɗin TLS ya ci tura – duba sunan saba da port.</string>
+
+    <!-- Sarrafa shafin shiga Wi-Fi (Captive portal) -->
+    <string name="notif_portal_channel">Shafin shiga Wi-Fi</string>
+    <string name="notif_portal_channel_description">Yana sanarwa idan Wi-Fi tana buƙatar shiga shafi kuma yana ba da maɓallin shiga sau ɗaya.</string>
+    <string name="notif_portal_title">Ana buƙatar shiga Wi-Fi</string>
+    <string name="notif_portal_text">An toshe bayanai. Shafin shiga na cikin Android zai iya haɗawa kai tsaye, ko ka bada damar shiga ta burauza na minti 5.</string>
+    <string name="settings_portal_title">Shafukan shiga Wi-Fi (Captive portals)</string>
+    <string name="settings_auto_portal_title">Dakata na ɗan lokaci a shafukan shiga Wi-Fi</string>
+    <string name="settings_auto_portal_desc">Idan Android ta gano shafin shiga Wi-Fi yayin da wayar take a buɗe, a dakatar da WireGuard ta atomatik na mintuna 3. Sauran manhajoji ma za su iya aika bayanai marasa ɓoyewa a kan wannan Wi-Fi a wannan lokacin.</string>
+    <string name="settings_auto_portal_strict">An kashe a yanayin tsauri (Android tana toshe haɗin intanet ba tare da VPN ba).</string>
+    <string name="settings_portal_default_note">Ko da yana a kashe, shafin shiga Wi-Fi na cikin Android zai iya haɗawa kai tsaye yayin da duk sauran manhajoji ke ci gaba da kasancewa a toshe.</string>
+
+    <!-- Toshewa ko tsayawar hanyar VPN ta WireGuard -->
+    <string name="notif_stall_channel">Faɗakarwar hanyar VPN</string>
+    <string name="notif_stall_channel_description">Yana sanarwa idan hanyar VPN ba ta samun amsa (misali Wi-Fi da ke toshe WireGuard).</string>
+    <string name="notif_stall_title">VPN ba ta amsawa</string>
+    <string name="notif_stall_text">Mai yiwuwa wannan Wi-Fi tana toshe WireGuard. Danna don ganin zaɓuɓɓukanka.</string>
+    <string name="stall_title">VPN ba ta amsawa</string>
+    <string name="stall_text_wifi">Mai yiwuwa wannan Wi-Fi tana toshe WireGuard (ko ba a iya samun sabar VPN ɗinka ba). Shafuka ba za su buɗe ba yayin da hanyar VPN take aiki, amma bayananka suna nan cikin kariya.</string>
+    <string name="stall_text_general">Sabar VPN ɗinka ba ta amsawa (mai yiwuwa tana a kashe, ko wannan cibiyar sadarwar tana toshe WireGuard). Shafuka ba za su buɗe ba yayin da hanyar VPN take aiki, amma bayananka suna nan cikin kariya.</string>
+    <string name="action_switch_mobile">Koma ga datar waya (an fi ba da shawara)</string>
+    <string name="stall_mobile_hint">Kashe Wi-Fi a sashen intanet na Android – datar waya kusan ba ta taɓa toshe WireGuard ba.</string>
+    <string name="action_try_tunnel">Gwada hanyar VPN %1$s</string>
+    <string name="action_try_other_tunnel">Gwada wata hanyar VPN</string>
+    <string name="stall_other_tunnel_hint">Wasu cibiyoyin sadarwa suna toshe tashar WireGuard ta asali ne kawai – wata hanyar VPN (misali a kan UDP 443) za ta iya haɗuwa.</string>
+    <string name="stall_strict_hint">Yanayin tsauri yana aiki: Android tana toshe haɗin intanet ba tare da VPN ba. Komawa ga datar waya yakan taimaka.</string>
+    <string name="action_continue_no_vpn_wifi">Yi amfani da wannan Wi-Fi ba tare da VPN ba …</string>
+    <string name="action_continue_no_vpn">Ci gaba ba tare da VPN ba …</string>
+    <string name="confirm_stall_off_title">A yi amfani da wannan cibiyar sadarwa ba tare da VPN ba?</string>
+    <string name="confirm_stall_off_text">Bayanai za su riƙa wucewa ba tare da hanyar VPN ba har sai ka bar wannan cibiyar sadarwa. Shafukan HTTPS na yau da kullum suna ci gaba da kasancewa a ɓoye, amma mai kula da cibiyar sadarwar zai iya ganin sunayen shafukan da kake ziyarta. Idan ka canza cibiyar sadarwa, kariya za ta sake kunnuwa ta atomatik.</string>
+    <string name="action_switch_off_until_change">Kashe har zuwa sauyin cibiyar sadarwa</string>
+</resources>
