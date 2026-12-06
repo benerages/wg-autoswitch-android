@@ -344,4 +344,9 @@
     <string name="settings_language_title">语言</string>
     <string name="settings_language_desc">在 Android 的应用设置中为 WG-AutoSwitch 单独选择语言。</string>
     <string name="action_change_language">更改语言</string>
+    <string name="action_scanning">正在扫描 …</string>
+    <string name="learn_scan_none">扫描完成 – 附近目前没有新的接入点。</string>
+    <plurals name="learn_scan_found">
+        <item quantity="other">找到 %1$d 个新接入点。</item>
+    </plurals>
 </resources>

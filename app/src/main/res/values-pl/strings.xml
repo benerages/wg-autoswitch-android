@@ -374,4 +374,12 @@
     <string name="settings_language_title">Język</string>
     <string name="settings_language_desc">Wybierz osobny język dla WG-AutoSwitch w ustawieniach aplikacji Androida.</string>
     <string name="action_change_language">Zmień język</string>
+    <string name="action_scanning">Skanowanie …</string>
+    <string name="learn_scan_none">Skanowanie zakończone – brak nowych punktów dostępu w pobliżu.</string>
+    <plurals name="learn_scan_found">
+        <item quantity="one">Znaleziono %1$d nowy punkt dostępu.</item>
+        <item quantity="few">Znaleziono %1$d nowe punkty dostępu.</item>
+        <item quantity="many">Znaleziono %1$d nowych punktów dostępu.</item>
+        <item quantity="other">Znaleziono %1$d nowych punktów dostępu.</item>
+    </plurals>
 </resources>

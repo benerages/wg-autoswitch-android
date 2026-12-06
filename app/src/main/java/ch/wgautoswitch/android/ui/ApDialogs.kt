@@ -5,9 +5,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +19,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,9 +28,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,11 +124,30 @@ internal fun LearningBanner(
 ) {
     val res = LocalResources.current
     var nowElapsed by remember(session.endsAtElapsedMs) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var scanNonce by remember(session.endsAtElapsedMs) { mutableIntStateOf(0) }
+    var scanning by remember(session.endsAtElapsedMs) { mutableStateOf(false) }
+    var scanResult by remember(session.endsAtElapsedMs) { mutableStateOf<Int?>(null) }
+    val latestFound by rememberUpdatedState(session.found.size)
+    val scanAction by rememberUpdatedState(onScanNow)
+
     LaunchedEffect(visible, session.endsAtElapsedMs, session.expired) {
         while (visible && !session.expired) {
             nowElapsed = SystemClock.elapsedRealtime()
+            scanAction()
             delay(15_000)
         }
+    }
+    LaunchedEffect(scanNonce) {
+        if (scanNonce == 0) return@LaunchedEffect
+        val before = latestFound
+        scanning = true
+        scanResult = null
+        scanAction()
+        delay(900)
+        scanAction()
+        delay(300)
+        scanning = false
+        scanResult = (latestFound - before).coerceAtLeast(0)
     }
     val remainingMs = (session.endsAtElapsedMs - nowElapsed).coerceAtLeast(0)
     val expired = session.expired || remainingMs == 0L
@@ -142,6 +168,16 @@ internal fun LearningBanner(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
+            if (!expired) {
+                if (scanning) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                } else {
+                    LinearProgressIndicator(
+                        progress = { (remainingMs.toFloat() / ApLearner.DEFAULT_DURATION_MS).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             Text(
                 if (expired) {
                     stringResource(R.string.learn_expired)
@@ -159,10 +195,33 @@ internal fun LearningBanner(
                     fontWeight = FontWeight.Medium,
                 )
             }
+            val added = scanResult
+            if (!scanning && added != null) {
+                Text(
+                    if (added == 0) {
+                        stringResource(R.string.learn_scan_none)
+                    } else {
+                        res.getQuantityString(R.plurals.learn_scan_found, added, added)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (added > 0) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
             ButtonFlow {
                 if (!expired) {
-                    OutlinedButton(onClick = onScanNow, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.action_scan_now))
+                    OutlinedButton(
+                        onClick = { if (!scanning) scanNonce++ },
+                        enabled = !scanning,
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        if (scanning) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.action_scanning))
+                        } else {
+                            Text(stringResource(R.string.action_scan_now))
+                        }
                     }
                 }
                 Button(

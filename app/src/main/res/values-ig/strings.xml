@@ -344,4 +344,9 @@
     <string name="settings_language_title">Asụsụ</string>
     <string name="settings_language_desc">Họrọ asụsụ dị iche maka WG-AutoSwitch na ntọala ngwa nke Android.</string>
     <string name="action_change_language">Gbanwee asụsụ</string>
+    <string name="action_scanning">Na-enyocha …</string>
+    <string name="learn_scan_none">Nnyocha ezuola – enweghị access point ọhụrụ dị nso ugbu a.</string>
+    <plurals name="learn_scan_found">
+        <item quantity="other">A chọtara access point ọhụrụ %1$d.</item>
+    </plurals>
 </resources>

@@ -345,4 +345,9 @@
     <string name="settings_language_title">言語</string>
     <string name="settings_language_desc">Androidのアプリ設定からWG-AutoSwitch専用の言語を選択できます。</string>
     <string name="action_change_language">言語を変更</string>
+    <string name="action_scanning">スキャン中 …</string>
+    <string name="learn_scan_none">スキャン完了 – 現在周囲に新しいアクセスポイントは見つかりませんでした。</string>
+    <plurals name="learn_scan_found">
+        <item quantity="other">新しいアクセスポイントを%1$d件見つけました。</item>
+    </plurals>
 </resources>

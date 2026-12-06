@@ -355,4 +355,10 @@
     <string name="settings_language_title">Taal</string>
     <string name="settings_language_desc">Kies een aparte taal voor WG-AutoSwitch in Androids app-instellingen.</string>
     <string name="action_change_language">Taal wijzigen</string>
+    <string name="action_scanning">Scannen …</string>
+    <string name="learn_scan_none">Scan voltooid – momenteel geen nieuwe toegangspunten in de buurt.</string>
+    <plurals name="learn_scan_found">
+        <item quantity="one">%1$d nieuw toegangspunt gevonden.</item>
+        <item quantity="other">%1$d nieuwe toegangspunten gevonden.</item>
+    </plurals>
 </resources>

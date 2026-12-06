@@ -355,4 +355,10 @@
     <string name="settings_language_title">Harshe</string>
     <string name="settings_language_desc">Zaɓi harshe na musamman don WG-AutoSwitch a saitunan manhajar Android.</string>
     <string name="action_change_language">Canza harshe</string>
+    <string name="action_scanning">Ana bincike …</string>
+    <string name="learn_scan_none">An kammala bincike – babu sababbin wuraren haɗi a kusa a yanzu.</string>
+    <plurals name="learn_scan_found">
+        <item quantity="one">An samo sabon wurin haɗi %1$d.</item>
+        <item quantity="other">An samo sababbin wuraren haɗi %1$d.</item>
+    </plurals>
 </resources>
