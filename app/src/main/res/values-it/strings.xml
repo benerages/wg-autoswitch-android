@@ -63,6 +63,7 @@
     <string name="status_strict">Modalità rigorosa: Android blocca le connessioni senza VPN, quindi il tunnel non si disattiva mai.</string>
     <plurals name="status_paused_for">
         <item quantity="one">In pausa ancora per %1$d minuto.</item>
+        <item quantity="many">In pausa ancora per %1$d minuti.</item>
         <item quantity="other">In pausa ancora per %1$d minuti.</item>
     </plurals>
     <string name="action_start">Avvia protezione</string>
@@ -115,16 +116,19 @@
     <string name="import_no_peer">La configurazione non contiene alcuna sezione [Peer].</string>
     <plurals name="warn_keepalive">
         <item quantity="one">PersistentKeepalive = %1$d s risveglia il dispositivo %2$d volta all’ora. Impostalo a 0 se puoi.</item>
+        <item quantity="many">PersistentKeepalive = %1$d s risveglia il dispositivo %2$d volte all’ora. Impostalo a 0 se puoi.</item>
         <item quantity="other">PersistentKeepalive = %1$d s risveglia il dispositivo %2$d volte all’ora. Impostalo a 0 se puoi.</item>
     </plurals>
     <string name="warn_hostname">L’endpoint %1$s è un nome host; un indirizzo IP è più affidabile.</string>
     <string name="warn_not_full_tunnel">AllowedIPs non copre 0.0.0.0/0 e ::/0 – parte del traffico aggira il tunnel.</string>
     <plurals name="warn_excluded_apps">
         <item quantity="one">%1$d app è esclusa e aggira il tunnel.</item>
+        <item quantity="many">%1$d app sono escluse e aggirano il tunnel.</item>
         <item quantity="other">%1$d app sono escluse e aggirano il tunnel.</item>
     </plurals>
     <plurals name="warn_included_apps">
         <item quantity="one">Solo %1$d app usa il tunnel; tutte le altre lo aggirano.</item>
+        <item quantity="many">Solo %1$d app usano il tunnel; tutte le altre lo aggirano.</item>
         <item quantity="other">Solo %1$d app usano il tunnel; tutte le altre lo aggirano.</item>
     </plurals>
     <string name="warn_no_dns">Nessun server DNS impostato – la risoluzione dei nomi potrebbe fallire.</string>
@@ -256,10 +260,12 @@
     <string name="import_read_failed">Impossibile leggere il file.</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="one">È supportato al massimo %1$d tunnel.</item>
+        <item quantity="many">Sono supportati al massimo %1$d tunnel.</item>
         <item quantity="other">Sono supportati al massimo %1$d tunnel.</item>
     </plurals>
     <plurals name="error_too_many_rules">
         <item quantity="one">È supportata al massimo %1$d regola.</item>
+        <item quantity="many">Sono supportate al massimo %1$d regole.</item>
         <item quantity="other">Sono supportate al massimo %1$d regole.</item>
     </plurals>
     <string name="tunnel_start_failed">Avvio fallito · bloccato, nuovo tentativo …</string>
@@ -274,6 +280,7 @@
     <string name="learn_title">Apprendimento AP: %1$s</string>
     <plurals name="learn_active_for">
         <item quantity="one">Cammina nell’edificio per raccogliere gli access point corrispondenti (%1$d min rimasto).</item>
+        <item quantity="many">Cammina nell’edificio per raccogliere gli access point corrispondenti (%1$d min rimasti).</item>
         <item quantity="other">Cammina nell’edificio per raccogliere gli access point corrispondenti (%1$d min rimasti).</item>
     </plurals>
     <string name="learn_expired">Tempo di apprendimento scaduto. Controlla e applica gli access point trovati qui sotto.</string>
@@ -282,11 +289,13 @@
     <string name="action_apply_learned">Applica (%1$d)</string>
     <plurals name="access_points_learned">
         <item quantity="one">Aggiunto %1$d access point alla regola «%2$s».</item>
+        <item quantity="many">Aggiunti %1$d access point alla regola «%2$s».</item>
         <item quantity="other">Aggiunti %1$d access point alla regola «%2$s».</item>
     </plurals>
     <string name="action_scan_visible_aps">Cerca access point visibili</string>
     <plurals name="scan_aps_added">
         <item quantity="one">Aggiunto %1$d access point visibile.</item>
+        <item quantity="many">Aggiunti %1$d access point visibili.</item>
         <item quantity="other">Aggiunti %1$d access point visibili.</item>
     </plurals>
     <string name="scan_aps_none">Nessun altro access point corrispondente visibile al momento.</string>
