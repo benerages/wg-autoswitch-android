@@ -329,7 +329,8 @@
     <string name="action_reconnect_tunnel">重新连接隧道</string>
     <string name="stall_reconnect_hint">在不降低保护级别的情况下重启隧道并重新解析动态地址（DynDNS）。</string>
     <string name="settings_always_on_title">自动启动 &amp; 始终开启的 VPN</string>
-    <string name="settings_always_on_desc">在 Android 的 VPN 设置中为 WG-AutoSwitch 启用“始终开启的 VPN”，即可在重启后自动启动保护。在那里启用“阻止未使用 VPN 的连接”即可开启严格模式。</string>
+    <string name="settings_always_on_desc">推荐：在 Android 的 VPN 设置中仅对 WG-AutoSwitch 开启“始终开启的 VPN”，以便重启后自动启动保护。请保持“阻止未使用 VPN 的连接”关闭——否则在受信任网络中关闭隧道时 Android 会阻止联网（WG-AutoSwitch 已内置自己的断网保护）。</string>
+    <string name="hint_strict_mode">Android 的“阻止未使用 VPN 的连接”已开启。这会阻止在受信任网络中不使用 VPN 联网以及登录认证门户。推荐：保留“始终开启的 VPN”开启，但关闭“阻止未使用 VPN 的连接”。</string>
     <string name="action_open_vpn_settings">打开 Android VPN 设置</string>
     <string name="settings_backup_title">备份规则</string>
     <string name="settings_backup_desc">将您的网络规则和设置导出或导入为 JSON 文件。绝不会包含 WireGuard 隧道和私钥。</string>

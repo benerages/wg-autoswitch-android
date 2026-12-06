@@ -77,7 +77,6 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun grantLocation()
     fun setThemeMode(mode: ThemeMode)
     fun setAutoPortalLogin(enabled: Boolean)
-    fun openVpnSettings()
     fun exportRules()
     fun importRules()
     fun openAppLanguage()

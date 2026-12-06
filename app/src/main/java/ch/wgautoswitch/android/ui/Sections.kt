@@ -90,6 +90,7 @@ interface StatusActions {
     fun tryOtherTunnel(tunnel: String?)
     /** Restart the active tunnel cleanly through BLOCK (e.g. fresh DNS for DynDNS). */
     fun reconnect()
+    fun openVpnSettings()
 }
 
 /**
@@ -120,6 +121,15 @@ fun LazyListScope.statusSection(
         }
     }
     item(key = "status") { StatusCard(s, stats, visible, actions) }
+    if (s?.strict == true) {
+        item(key = "status-strict-hint") {
+            Hint(stringResource(R.string.hint_strict_mode), warn = true) {
+                OutlinedButton(onClick = actions::openVpnSettings) {
+                    Text(stringResource(R.string.action_open_vpn_settings))
+                }
+            }
+        }
+    }
     if (s != null && s.current == Target.ON && stall != null && stall.tunnel == s.tunnel) {
         val others = tunnels.filter { it != s.tunnel }.sorted()
         item(key = "status-stall") {

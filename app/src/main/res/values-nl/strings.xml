@@ -339,7 +339,8 @@
     <string name="action_reconnect_tunnel">Tunnel opnieuw verbinden</string>
     <string name="stall_reconnect_hint">Herstart de tunnel en lost dynamische adressen (DynDNS) opnieuw op zonder de bescherming te onderbreken.</string>
     <string name="settings_always_on_title">Autostart &amp; Always-on VPN</string>
-    <string name="settings_always_on_desc">Schakel “Altijd actieve VPN” voor WG-AutoSwitch in via Androids VPN-instellingen zodat bescherming automatisch start na opnieuw opstarten. “Verbindingen zonder VPN blokkeren” schakelt daar de strenge modus in.</string>
+    <string name="settings_always_on_desc">Aanbevolen: schakel alleen “Altijd actieve VPN” voor WG-AutoSwitch in via Androids VPN-instellingen zodat bescherming start na opnieuw opstarten. Laat “Verbindingen zonder VPN blokkeren” uitstaan – anders blokkeert Android verbindingen op vertrouwde netwerken zonder VPN (WG-AutoSwitch heeft een eigen kill switch).</string>
+    <string name="hint_strict_mode">Androids optie “Verbindingen zonder VPN blokkeren” is actief. Hierdoor worden verbindingen op vertrouwde netwerken zonder VPN en aanmeldpagina’s geblokkeerd. Aanbevolen: laat “Altijd actieve VPN” aan, maar zet “Verbindingen zonder VPN blokkeren” uit.</string>
     <string name="action_open_vpn_settings">Android VPN-instellingen openen</string>
     <string name="settings_backup_title">Regels back-uppen</string>
     <string name="settings_backup_desc">Exporteer of importeer je netwerkregels en instellingen als JSON-bestand. WireGuard-tunnels en privésleutels worden nooit meegenomen.</string>

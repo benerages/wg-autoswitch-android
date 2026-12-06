@@ -330,7 +330,8 @@
     <string name="action_reconnect_tunnel">Tún tunnel so pọ̀</string>
     <string name="stall_reconnect_hint">Ń tún tunnel bẹ̀rẹ̀ kí ó sì tún wá àdírẹ́sì DynDNS tuntun láì dín ààbò kù.</string>
     <string name="settings_always_on_title">Ìbẹ̀rẹ̀ fúnra rẹ̀ &amp; Always-on VPN</string>
-    <string name="settings_always_on_desc">Tan “Always-on VPN” fún WG-AutoSwitch nínú ètò VPN ti Android kí ààbò lè bẹ̀rẹ̀ fúnra rẹ̀ lẹ́yìn títún-tan fóònù. Títan “Block connections without VPN” níbẹ̀ yóò tan ipò líle.</string>
+    <string name="settings_always_on_desc">Tí a dámọ̀ràn: tan “Always-on VPN” nìkan fún WG-AutoSwitch nínú ètò VPN ti Android kí ààbò lè bẹ̀rẹ̀ lẹ́yìn títún-tan fóònù. Fi “Block connections without VPN” sílẹ̀ ní pípa – bí bẹ́ẹ̀ kọ́ Android yóò dènà ìsopọ̀ lórí àwọn nẹ́tíwọ̀ọ̀kì tí o fọkàn tán láìsí VPN (WG-AutoSwitch ní kill switch tirẹ̀).</string>
+    <string name="hint_strict_mode">A ti tan “Block connections without VPN” ti Android. Èyí ń dènà ìsopọ̀ lórí àwọn nẹ́tíwọ̀ọ̀kì tí o fọkàn tán láìsí VPN àti ìwọlé portal Wi-Fi. Tí a dámọ̀ràn: jẹ́ kí “Always-on VPN” wà ní títan, ṣùgbọ́n pa “Block connections without VPN”.</string>
     <string name="action_open_vpn_settings">Ṣí ètò VPN ti Android</string>
     <string name="settings_backup_title">Àfipamọ́ àwọn òfin</string>
     <string name="settings_backup_desc">Gbé àwọn òfin nẹ́tíwọ̀ọ̀kì àti ètò rẹ jáde tàbí wọlé gẹ́gẹ́ bí fáìlì JSON. A kò ní fi àwọn tunnel WireGuard tàbí kọ́kọ́rọ́ ìkọ̀kọ̀ kún un láé.</string>

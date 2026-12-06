@@ -330,7 +330,8 @@
     <string name="action_reconnect_tunnel">トンネルを再接続</string>
     <string name="stall_reconnect_hint">保護レベルを下げずにトンネルを再起動し、動的アドレス（DynDNS）を新しく名前解決します。</string>
     <string name="settings_always_on_title">自動起動 &amp; 常時接続VPN</string>
-    <string name="settings_always_on_desc">AndroidのVPN設定でWG-AutoSwitchの「常時接続VPN」を有効にすると、再起動後に保護が自動的に開始されます。そこで「VPNなしの接続をブロック」を有効にすると厳格モードになります。</string>
+    <string name="settings_always_on_desc">推奨：再起動後に自動で保護を開始するには、AndroidのVPN設定でWG-AutoSwitchの「常時接続VPN」のみを有効にしてください。「VPNなしの接続をブロック」はオフのままにしてください。オンにすると信頼済みネットワークでVPNをオフにした際に接続がブロックされます（WG-AutoSwitchには独自のキルスイッチがあります）。</string>
+    <string name="hint_strict_mode">Androidの「VPNなしの接続をブロック」がオンになっています。これにより、信頼済みネットワークでのVPNなし接続やキャプティブポータルへのログインがブロックされます。推奨：「常時接続VPN」はオンのまま、「VPNなしの接続をブロック」はオフにしてください。</string>
     <string name="action_open_vpn_settings">AndroidのVPN設定を開く</string>
     <string name="settings_backup_title">ルールのバックアップ</string>
     <string name="settings_backup_desc">ネットワークルールと設定をJSONファイルとしてエクスポートまたはインポートします。WireGuardトンネルと秘密鍵は一切含まれません。</string>

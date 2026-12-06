@@ -348,7 +348,8 @@
     <string name="action_reconnect_tunnel">Reconectar túnel</string>
     <string name="stall_reconnect_hint">Reinicia el túnel y vuelve a resolver direcciones dinámicas (DynDNS) sin reducir la protección.</string>
     <string name="settings_always_on_title">Inicio automático y VPN siempre activa</string>
-    <string name="settings_always_on_desc">Activa “VPN siempre activa” para WG-AutoSwitch en los ajustes de VPN de Android para que la protección inicie automáticamente tras reiniciar. “Bloquear conexiones sin VPN” activa el modo estricto.</string>
+    <string name="settings_always_on_desc">Recomendado: activa solo “VPN siempre activa” para WG-AutoSwitch en los ajustes de VPN de Android para que la protección inicie tras reiniciar. Deja desactivado “Bloquear conexiones sin VPN”; de lo contrario, Android bloqueará el tráfico en redes de confianza sin VPN (WG-AutoSwitch ya incluye su propio kill switch).</string>
+    <string name="hint_strict_mode">La opción “Bloquear conexiones sin VPN” de Android está activada. Esto bloquea conexiones en redes de confianza sin VPN y portales cautivos. Recomendado: mantén “VPN siempre activa” activada, pero desactiva “Bloquear conexiones sin VPN”.</string>
     <string name="action_open_vpn_settings">Abrir ajustes de VPN de Android</string>
     <string name="settings_backup_title">Copia de seguridad de reglas</string>
     <string name="settings_backup_desc">Exporta o importa tus reglas de red y ajustes como archivo JSON. Nunca se incluyen túneles WireGuard ni claves privadas.</string>

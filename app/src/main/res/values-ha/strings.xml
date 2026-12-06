@@ -339,7 +339,8 @@
     <string name="action_reconnect_tunnel">Sake haɗa hanyar VPN</string>
     <string name="stall_reconnect_hint">Yana sake kunna hanyar VPN tare da sake nemo adiresoshin DynDNS sabo ba tare da rage kariya ba.</string>
     <string name="settings_always_on_title">Fara ta atomatik &amp; Always-on VPN</string>
-    <string name="settings_always_on_desc">Kunna “Always-on VPN” don WG-AutoSwitch a saitunan VPN na Android don kariya ta fara ta atomatik bayan sake kunna waya. Kunna “Block connections without VPN” a can yana kunna yanayin tsauri.</string>
+    <string name="settings_always_on_desc">An fi ba da shawara: kunna “Always-on VPN” kawai don WG-AutoSwitch a saitunan VPN na Android don kariya ta fara bayan sake kunna waya. Bar “Block connections without VPN” a kashe – in ba haka ba Android za ta toshe haɗin intanet a cibiyoyin sadarwa da aka amince da su ba tare da VPN ba (WG-AutoSwitch tana da nata kill switch).</string>
+    <string name="hint_strict_mode">An kunna zaɓin “Block connections without VPN” na Android. Wannan yana toshe haɗi a cibiyoyin sadarwa da aka amince da su ba tare da VPN ba da kuma shafukan shiga na Wi-Fi. An fi ba da shawara: bar “Always-on VPN” a kunne, amma kashe “Block connections without VPN”.</string>
     <string name="action_open_vpn_settings">Buɗe saitunan VPN na Android</string>
     <string name="settings_backup_title">Ajiyar dokoki</string>
     <string name="settings_backup_desc">Fitar ko shigo da dokokin cibiyar sadarwarka da saituna a matsayin fayil ɗin JSON. Ba a taɓa haɗawa da hanyoyin WireGuard ko maɓallan sirri ba.</string>
