@@ -84,7 +84,7 @@ internal object Notifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, PORTAL_CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_block)
+            .setSmallIcon(stateIcon(Target.BLOCK))
             .setContentTitle(context.getString(R.string.notif_portal_title))
             .setContentText(context.getString(R.string.notif_portal_text))
             .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notif_portal_text)))
