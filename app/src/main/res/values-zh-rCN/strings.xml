@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Current network screen -->
+    <string name="current_network_title">当前网络</string>
+    <string name="current_network_none">未连接到网络。</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">以太网</string>
+    <string name="kind_mobile">移动数据</string>
+    <string name="kind_other">其他网络</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">安全性</string>
+    <string name="label_gateway">网关</string>
+    <string name="label_dns">DNS 搜索域</string>
+    <string name="label_dhcp">DHCP 服务器</string>
+    <string name="label_internet">互联网</string>
+    <string name="value_unknown">未知</string>
+    <string name="value_hidden">已隐藏</string>
+    <string name="value_no_rule">无规则</string>
+    <string name="network_rule_short">规则 %1$s</string>
+
+    <string name="internet_validated">已验证</string>
+    <string name="internet_captive">强制门户 – 需要登录</string>
+    <string name="internet_not_validated">未验证</string>
+    <string name="internet_backup">仅作备用（未使用）</string>
+    <string name="metered_hint">按流量计费 – 可能是手机热点</string>
+
+    <string name="security_open">开放</string>
+    <string name="security_owe">OWE（已加密，无身份验证）</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">企业级（EAP）</string>
+    <string name="security_unknown">未知</string>
+
+    <string name="verdict_trusted">受信任 – 隧道关闭</string>
+    <string name="verdict_untrusted">不受信任 – 隧道 %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">不受信任 – 已阻止，未设置隧道</string>
+
+    <string name="action_save_trusted">保存为受信任网络</string>
+    <string name="action_grant_location">允许位置权限</string>
+    <string name="saved_as_rule">已保存为规则 %1$s。</string>
+    <string name="save_failed">无法保存规则。</string>
+
+    <string name="why_never_trusted_kind">移动数据和其他网络永远不会被信任。</string>
+    <string name="why_unprotected_wifi">仅支持将采用 WPA2、WPA3 或企业级加密的 Wi-Fi 设为受信任。</string>
+    <string name="why_metered_wifi">按流量计费的 Wi-Fi（热点）永远不会被信任。</string>
+    <string name="why_wifi_identity_missing">无法读取 Wi-Fi 名称或接入点信息。</string>
+    <string name="why_domain_missing">此网络没有 DNS 搜索域。</string>
+    <string name="why_gateway_missing">此网络没有网关。</string>
+
+    <string name="hint_location">如果未授予位置权限，Android 会隐藏 Wi-Fi 名称和接入点信息。此类 Wi-Fi 将被视为未知网络并启用隧道。</string>
+    <string name="hint_security_api">在 Android 10 和 11 上无法读取 Wi-Fi 安全类型，因此无法将 Wi-Fi 网络设为受信任。</string>
+    <string name="rules_damaged">rules.json 已损坏（位于“%2$s”的 %1$s）。该文件保持未修改状态；在修复前，所有网络都会启用隧道。</string>
+    <!-- Status -->
+    <string name="status_title_not_running">保护已关闭</string>
+    <string name="status_title_off">已关闭</string>
+    <string name="status_title_block">已阻止</string>
+    <string name="status_title_on">已保护 – %1$s</string>
+    <string name="status_not_running_hint">应用未在监听网络变化。启动保护以自动切换。</string>
+    <string name="status_strict">严格模式：Android 会阻止未使用 VPN 的连接，因此隧道永远不会关闭。</string>
+    <plurals name="status_paused_for">
+        <item quantity="other">已暂停，还剩 %1$d 分钟。</item>
+    </plurals>
+    <string name="action_start">启动保护</string>
+    <string name="action_stop">停止保护</string>
+    <string name="action_resume">恢复</string>
+    <string name="action_pause_1h">暂停 1 小时</string>
+    <string name="action_portal_login">允许门户登录（5 分钟）</string>
+    <string name="pause_label">暂停自动切换</string>
+    <string name="pause_15min">15 分钟</string>
+    <string name="pause_1h">1 小时</string>
+    <string name="pause_8h">8 小时</string>
+    <string name="hint_no_tunnel">尚未导入隧道：不受信任的网络将被阻止，而不是通过隧道连接。</string>
+
+    <string name="reason_trusted">受信任网络。</string>
+    <string name="reason_untrusted">不受信任或未知网络。</string>
+    <string name="reason_no_network">无网络连接。</string>
+    <string name="reason_state_unknown">网络或配置不明确 – 已启用安全保护。</string>
+    <string name="reason_conflict">不同网络要求不同的隧道 – 已使用默认隧道。</string>
+    <string name="reason_no_tunnel">需要保护，但尚未设置隧道。</string>
+    <string name="reason_captive">强制门户：需要先完成登录，才能启动隧道。</string>
+    <string name="reason_captive_login">已临时允许门户登录几分钟。</string>
+    <string name="reason_strict_trusted">网络受信任，但严格模式会保持隧道开启。</string>
+    <string name="cause_paused">由您手动暂停。</string>
+    <string name="cause_manual">由您手动切换，直到下次网络变化为止。</string>
+    <string name="cause_starting">正在启动 – 在评估当前网络前已阻止所有连接。</string>
+    <string name="cause_stopped">保护已停止。</string>
+
+    <string name="error_tunnel_start">隧道无法启动；继续保持阻止状态并重试。</string>
+    <string name="error_tunnel_unreadable">无法解密隧道配置。</string>
+    <string name="error_rules_invalid">规则无效；所有网络都会启用隧道。</string>
+    <string name="error_block_failed">阻止连接失败。</string>
+    <string name="error_vpn_revoked">VPN 已在系统设置中被关闭，或被其他 VPN 应用接管。</string>
+    <string name="error_vpn_not_prepared">缺少 VPN 权限 – 请打开应用并启动保护。</string>
+
+    <string name="notif_channel">保护状态</string>
+    <string name="notif_channel_description">显示隧道是处于开启、关闭还是阻止状态。保持后台监听网络变化所必需。</string>
+
+    <!-- Tunnels -->
+    <string name="tunnels_title">隧道</string>
+    <string name="action_make_default">设为默认</string>
+    <string name="action_delete">删除</string>
+    <string name="action_import_file">导入文件</string>
+    <string name="action_import_clipboard">从剪贴板导入</string>
+    <string name="imported_tunnel">已导入隧道 %1$s。</string>
+    <string name="deleted_tunnel">已删除隧道 %1$s。</string>
+    <string name="import_empty">没有可导入的内容。</string>
+    <string name="import_too_large">文件过大，不是有效的 WireGuard 配置。</string>
+    <string name="import_not_text">该文件不是文本配置文件。</string>
+    <string name="import_invalid">不是有效的 WireGuard 配置。</string>
+    <string name="import_no_peer">配置中缺少 [Peer] 段落。</string>
+    <plurals name="warn_keepalive">
+        <item quantity="other">PersistentKeepalive = %1$d 秒会每小时唤醒设备 %2$d 次。如无必要，建议设为 0。</item>
+    </plurals>
+    <string name="warn_hostname">端点 %1$s 是主机名；使用 IP 地址更可靠。</string>
+    <string name="warn_not_full_tunnel">AllowedIPs 未涵盖 0.0.0.0/0 和 ::/0 – 部分流量会绕过隧道。</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="other">已排除 %1$d 个应用，这些应用会绕过隧道。</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="other">仅有 %1$d 个应用使用隧道；其余所有应用均会绕过隧道。</item>
+    </plurals>
+    <string name="warn_no_dns">未设置 DNS 服务器 – 域名解析可能会失败。</string>
+
+    <!-- Log -->
+    <string name="log_title">日志</string>
+    <string name="log_empty">暂无记录。</string>
+    <!-- Appearance -->
+    <string name="appearance_title">外观</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <!-- Location for Wi-Fi rules -->
+    <string name="hint_background_location">Wi-Fi 规则需要将位置权限设为“始终允许”。否则，Android 会对后台服务隐藏 Wi-Fi 名称 – 即使是家里的 Wi-Fi 也会被视为未知网络，导致隧道一直保持开启。</string>
+    <string name="action_allow_always">设为“始终允许”</string>
+    <string name="hint_location_off">位置信息已关闭。此时 Android 会隐藏 Wi-Fi 名称，导致 Wi-Fi 规则无法匹配，隧道会一直保持开启。</string>
+    <string name="action_location_settings">打开位置信息设置</string>
+    <string name="error_wifi_hidden">Wi-Fi 名称对后台服务不可见（未授予“始终允许”位置权限或位置信息已关闭）– 该 Wi-Fi 被视为未知网络。</string>
+    <!-- Tabs -->
+    <string name="tab_status">状态</string>
+    <string name="tab_tunnels">隧道</string>
+    <string name="tab_rules">规则</string>
+    <string name="tab_log">日志</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_save">保存</string>
+    <string name="action_edit">编辑</string>
+
+    <!-- Tunnel list -->
+    <string name="tunnels_empty">尚无隧道。请导入 WireGuard 配置，例如从 OPNsense 导出的节点配置。</string>
+    <string name="stats_received">已接收</string>
+    <string name="stats_sent">已发送</string>
+    <string name="stats_handshake">上次握手</string>
+    <string name="stats_handshake_never">尚无记录</string>
+    <string name="confirm_delete_tunnel_title">删除隧道 %1$s？</string>
+    <string name="confirm_delete_tunnel_text">包含私钥在内的配置都将从此手机中移除。使用此隧道的规则之后将改为阻止连接。</string>
+    <string name="saved_tunnel">已保存隧道 %1$s。</string>
+
+    <!-- Tunnel editor -->
+    <string name="editor_title">编辑隧道</string>
+    <string name="editor_name">名称</string>
+    <string name="editor_name_rules">1–15 个字符：字母、数字、_ = + . -</string>
+    <string name="editor_name_invalid">名称无效或已被使用。</string>
+    <string name="editor_config">WireGuard 配置</string>
+    <string name="editor_show_key">显示私钥</string>
+    <string name="editor_hide_key">隐藏私钥</string>
+    <string name="editor_hint">保存时会像导入时一样检查配置。编辑器打开期间将禁止截屏。</string>
+
+    <!-- Rules -->
+    <string name="rules_title">规则</string>
+    <string name="rules_order_hint">从上到下依次匹配 – 优先应用第一条匹配的规则。</string>
+    <string name="rules_empty">尚无规则。请在“状态”标签页中将家庭网络保存为受信任网络。</string>
+    <string name="rules_rest_title">所有其他网络</string>
+    <string name="rules_rest_text">移动数据、热点、开放式 Wi-Fi 以及所有未知网络。</string>
+    <string name="rule_uses_tunnel">隧道 %1$s</string>
+    <string name="rule_too_weak">条件过弱，不足以关闭隧道 – 此规则已被忽略。</string>
+    <string name="label_tls_pin">TLS 证书固定</string>
+    <string name="action_move_up">上移</string>
+    <string name="action_move_down">下移</string>
+    <string name="confirm_delete_rule_title">删除规则 %1$s？</string>
+    <string name="confirm_delete_rule_text">匹配此规则的网络之后将按普通其他网络处理。</string>
+    <string name="tunnel_running_manual">运行中 · 手动启动</string>
+    <string name="tunnel_running_auto">运行中 · 自动切换</string>
+    <string name="tunnel_starting">正在启动…</string>
+    <string name="tunnel_switch_desc">开关隧道 %1$s</string>
+    <string name="action_more">%1$s 的更多操作</string>
+    <string name="action_delete_ellipsis">删除…</string>
+    <string name="action_back_to_auto">恢复自动切换</string>
+    <string name="manual_title">已手动切换</string>
+    <string name="manual_text">此状态将保持到下次网络变化，随后恢复自动切换。</string>
+    <string name="manual_unprotected_title">已手动关闭 – 未受保护</string>
+    <string name="manual_unprotected_text">此网络不受信任。在下次网络变化前，流量将不经过隧道传输。</string>
+    <string name="access_point_added">已将接入点添加到规则“%1$s”。</string>
+    <string name="hint_new_access_point">与规则“%1$s”属于同一网络，但检测到了新的接入点或频段。</string>
+    <string name="action_add_access_point">添加到“%1$s”</string>
+    <string name="action_switch_on_anyway">仍然开启隧道</string>
+    <string name="action_switch_off_tunnel">关闭隧道</string>
+    <string name="action_stop_ellipsis">完全停止保护…</string>
+    <string name="confirm_stop_title">停止保护？</string>
+    <string name="confirm_stop_text">应用将停止监听网络和切换隧道，直到您再次启动保护。</string>
+    <string name="settings_title">设置</string>
+    <string name="action_back">返回</string>
+    <string name="about_title">关于</string>
+    <string name="about_version">版本</string>
+    <string name="about_license">许可证</string>
+    <string name="about_license_value">MIT，开源</string>
+    <string name="about_contributors">贡献者</string>
+    <string name="about_no_network">无遥测，无云服务：本应用自身不会发起任何网络连接。</string>
+    <string name="action_source_code">在 GitHub 上查看源代码</string>
+    <string name="action_details">详情</string>
+    <string name="action_less">收起</string>
+    <string name="about_support">喜欢这款应用吗？请我喝杯咖啡有助于持续维护。</string>
+    <string name="action_buy_me_a_coffee">请我喝杯咖啡</string>
+    <string name="rule_editor_new">新建规则</string>
+    <string name="rule_editor_title">编辑规则</string>
+    <string name="rule_field_name">名称</string>
+    <string name="rule_field_kind">网络类型</string>
+    <string name="rule_field_action">连接到此网络时的操作</string>
+    <string name="rule_need_tunnel">您填写的每一项属性都必须匹配。至少需要填写一项。</string>
+    <string name="rule_need_trusted_wifi">设为受信任需要填写 SSID、至少一个 BSSID 以及受保护的安全类型（WPA2、WPA3 或企业级）– 或者填写 SSID 并固定 TLS 证书。</string>
+    <string name="rule_need_trusted_ethernet">设为受信任需要填写 DNS 搜索域和网关 IP – 或者固定 TLS 证书并配合至少一项其他属性。</string>
+    <string name="rule_field_bssids">BSSID 列表</string>
+    <string name="rule_help_bssids">每行一个。填写 5 组（例如 22:6a:1b:5b:f9）可涵盖同一接入点的所有频段。</string>
+    <string name="rule_security_any">任意（不检查）</string>
+    <string name="rule_group_optional">更多属性（可选）</string>
+    <string name="rule_error_name">1–47 个字符：字母、数字、_ . -</string>
+    <string name="rule_error_name_taken">已有其他规则使用此名称。</string>
+    <string name="rule_error_tunnel">此隧道已不存在。</string>
+    <string name="rule_error_ssid">1–32 字节，不能包含控制字符。</string>
+    <string name="rule_error_bssid">每行需要 4 到 6 组十六进制数，例如 22:6a:1b:5b:f9:64。</string>
+    <string name="rule_error_dns">仅允许字母、数字、点号和连字符。</string>
+    <string name="rule_error_ip">请输入有效的 IP 地址，例如 192.168.1.1。</string>
+    <string name="rule_error_too_weak">不足以设为“受信任”：缺少必需的属性。</string>
+    <string name="rule_error_empty">请至少填写一项属性。</string>
+    <string name="action_new_rule">新建规则</string>
+    <string name="action_import_qr">扫描二维码</string>
+    <string name="qr_prompt">将摄像头对准 WireGuard 二维码</string>
+    <string name="log_today">今天</string>
+    <string name="log_yesterday">昨天</string>
+    <string name="bssid_prefix_bands">%1$s · 所有频段</string>
+    <string name="bssid_prefix">%1$s · 前缀</string>
+    <string name="location_disclosure_title">用于 Wi-Fi 规则的位置权限</string>
+    <string name="location_disclosure_text">WG-AutoSwitch 会收集位置数据，以便读取已连接 Wi-Fi 的名称（SSID）和标识符（BSSID），在应用关闭或未在前台使用时也是如此。只有这样，应用才能识别您信任的网络，在您在家时自动关闭隧道，而在其他任何地方自动重新开启隧道。\n\nAndroid 将这些 Wi-Fi 信息归类为位置数据。本应用不会测定您的实际位置。这些信息仅保存在本机，绝不会发送到任何地方。\n\n为了使规则在后台正常工作，最终必须将位置权限设为“始终允许”。</string>
+    <string name="action_continue">继续</string>
+    <string name="action_not_now">暂不</string>
+    <string name="status_title_protected">已受保护</string>
+    <string name="status_via_tunnel">通过 %1$s</string>
+    <string name="stats_handshake_just_now">刚刚</string>
+    <string name="tunnel_default_hint">默认 · 用于不受信任的网络</string>
+    <string name="import_read_failed">无法读取该文件。</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="other">最多支持 %1$d 条隧道。</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="other">最多支持 %1$d 条规则。</item>
+    </plurals>
+    <string name="tunnel_start_failed">启动失败 · 已阻止，正在重试…</string>
+
+    <!-- Multi-AP discovery, learning mode & TLS certificate pinning (0.2.0) -->
+    <string name="ap_picker_title">发现其他接入点</string>
+    <string name="ap_picker_text">同时为“%1$s”发现了以下频段或接入点。勾选的条目将与当前接入点一并保存。</string>
+    <string name="band_2_4">2.4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">学习接入点（10 分钟）</string>
+    <string name="learn_title">正在学习接入点：%1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="other">在建筑内走动以收集匹配的接入点（剩余 %1$d 分钟）。</item>
+    </plurals>
+    <string name="learn_expired">学习时间已结束。请查看并应用下方找到的接入点。</string>
+    <string name="learn_none_yet">尚未发现其他接入点。</string>
+    <string name="action_scan_now">立即扫描</string>
+    <string name="action_apply_learned">应用（%1$d）</string>
+    <plurals name="access_points_learned">
+        <item quantity="other">已向规则“%2$s”添加 %1$d 个接入点。</item>
+    </plurals>
+    <string name="action_scan_visible_aps">查找可见接入点</string>
+    <plurals name="scan_aps_added">
+        <item quantity="other">已添加 %1$d 个可见接入点。</item>
+    </plurals>
+    <string name="scan_aps_none">当前未发现其他匹配的可见接入点。</string>
+    <string name="scan_aps_no_ssid">请先输入 SSID（或连接到该 Wi-Fi）。</string>
+    <string name="rule_group_tls">TLS 证书固定（适用于多接入点环境）</string>
+    <string name="rule_help_tls">可选：固定内网 HTTPS 服务器（如路由器或 OPNsense）的证书。无需列出 BSSID，即可适配任意数量的 Wi-Fi 接入点。</string>
+    <string name="rule_field_tls_host">内网 HTTPS 主机名或 IP</string>
+    <string name="rule_help_tls_host">例如 192.168.1.1:443 或 router.home.lan（默认端口 443）。</string>
+    <string name="action_pin_tls">获取并固定证书</string>
+    <string name="action_pinning_tls">正在检查证书…</string>
+    <string name="action_remove_tls_pin">移除 TLS 证书固定</string>
+    <string name="tls_error_host">请输入有效的 IP 地址或主机名（可选 :端口）。</string>
+    <string name="tls_error_no_network">未连接匹配的活跃网络。</string>
+    <string name="tls_error_unreachable">在当前网络中无法访问该主机。</string>
+    <string name="tls_error_failed">TLS 握手失败 – 请检查主机名和端口。</string>
+
+    <!-- Captive portal handling -->
+    <string name="notif_portal_channel">强制门户</string>
+    <string name="notif_portal_channel_description">当 Wi-Fi 需要门户登录时发出提醒，并提供一键登录按钮。</string>
+    <string name="notif_portal_title">需要登录 Wi-Fi</string>
+    <string name="notif_portal_text">当前流量已被阻止。Android 内置的登录页面可直接连接，或者您也可以允许浏览器登录 5 分钟。</string>
+    <string name="settings_portal_title">强制门户</string>
+    <string name="settings_auto_portal_title">遇到强制门户时短暂暂停</string>
+    <string name="settings_auto_portal_desc">当手机处于解锁状态且 Android 检测到 Wi-Fi 登录页面时，自动暂停 WireGuard 3 分钟。在此期间，其他应用也可能通过该 Wi-Fi 发送未加密流量。</string>
+    <string name="settings_auto_portal_strict">在严格模式下不可用（Android 会阻止未使用 VPN 的连接）。</string>
+    <string name="settings_portal_default_note">即使关闭此选项，Android 内置的 Wi-Fi 登录页面仍可直接连接，同时其余所有应用保持被阻止状态。</string>
+
+    <!-- Blocked / stalled WireGuard tunnel -->
+    <string name="notif_stall_channel">隧道警报</string>
+    <string name="notif_stall_channel_description">当 VPN 隧道无响应时发出提醒（例如当前 Wi-Fi 屏蔽了 WireGuard）。</string>
+    <string name="notif_stall_title">VPN 无响应</string>
+    <string name="notif_stall_text">此 Wi-Fi 可能屏蔽了 WireGuard。轻点查看可选操作。</string>
+    <string name="stall_title">VPN 无响应</string>
+    <string name="stall_text_wifi">此 Wi-Fi 可能屏蔽了 WireGuard（或您的 VPN 服务器无法访问）。隧道开启期间网页无法加载，但您的数据仍受到保护。</string>
+    <string name="stall_text_general">您的 VPN 服务器无响应（可能已离线，或当前网络屏蔽了 WireGuard）。隧道开启期间网页无法加载，但您的数据仍受到保护。</string>
+    <string name="action_switch_mobile">切换至移动数据（推荐）</string>
+    <string name="stall_mobile_hint">在 Android 的互联网面板中关闭 Wi-Fi – 移动数据几乎从不屏蔽 WireGuard。</string>
+    <string name="action_try_tunnel">尝试隧道 %1$s</string>
+    <string name="action_try_other_tunnel">尝试其他隧道</string>
+    <string name="stall_other_tunnel_hint">部分网络仅屏蔽默认的 WireGuard 端口 – 改用其他隧道（例如使用 UDP 443 端口）可能仍可连接。</string>
+    <string name="stall_strict_hint">严格模式已启用：Android 会阻止未使用 VPN 的连接。切换至移动数据通常可以解决。</string>
+    <string name="action_continue_no_vpn_wifi">不使用 VPN 继续连接此 Wi-Fi…</string>
+    <string name="action_continue_no_vpn">不使用 VPN 继续…</string>
+    <string name="confirm_stall_off_title">不使用 VPN 继续使用此网络？</string>
+    <string name="confirm_stall_off_text">在您离开此网络之前，流量将不经过 VPN 隧道传输。普通 HTTPS 网站仍保持加密，但网络运营商可以看到您访问的域名。切换网络后，保护会自动重新开启。</string>
+    <string name="action_switch_off_until_change">在切换网络前关闭</string>
+
+    <!-- Battery, reconnect, Always-on VPN, rules backup & language (0.5.0) -->
+    <string name="action_remove_keepalive">移除 Keepalive（省电）</string>
+    <string name="action_reconnect_tunnel">重新连接隧道</string>
+    <string name="stall_reconnect_hint">在不降低保护级别的情况下重启隧道并重新解析动态地址（DynDNS）。</string>
+    <string name="settings_always_on_title">自动启动 &amp; 始终开启的 VPN</string>
+    <string name="settings_always_on_desc">在 Android 的 VPN 设置中为 WG-AutoSwitch 启用“始终开启的 VPN”，即可在重启后自动启动保护。在那里启用“阻止未使用 VPN 的连接”即可开启严格模式。</string>
+    <string name="action_open_vpn_settings">打开 Android VPN 设置</string>
+    <string name="settings_backup_title">备份规则</string>
+    <string name="settings_backup_desc">将您的网络规则和设置导出或导入为 JSON 文件。绝不会包含 WireGuard 隧道和私钥。</string>
+    <string name="action_export_rules">导出规则</string>
+    <string name="action_import_rules">导入规则</string>
+    <string name="rules_exported">规则已导出。</string>
+    <plurals name="rules_imported">
+        <item quantity="other">已导入 %1$d 条规则。</item>
+    </plurals>
+    <string name="rules_backup_failed">无法导出或导入规则。</string>
+    <string name="settings_language_title">语言</string>
+    <string name="settings_language_desc">在 Android 的应用设置中为 WG-AutoSwitch 单独选择语言。</string>
+    <string name="action_change_language">更改语言</string>
+</resources>

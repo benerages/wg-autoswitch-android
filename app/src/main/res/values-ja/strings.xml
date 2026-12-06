@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 日本語訳。values/strings.xml の翻訳対象エントリをすべて含めます。 -->
+<resources>
+    <!-- 現在のネットワーク画面 -->
+    <string name="current_network_title">現在のネットワーク</string>
+    <string name="current_network_none">ネットワークに接続されていません。</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">イーサネット</string>
+    <string name="kind_mobile">モバイルデータ</string>
+    <string name="kind_other">その他のネットワーク</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">セキュリティ</string>
+    <string name="label_gateway">ゲートウェイ</string>
+    <string name="label_dns">DNS検索ドメイン</string>
+    <string name="label_dhcp">DHCPサーバー</string>
+    <string name="label_internet">インターネット</string>
+    <string name="value_unknown">不明</string>
+    <string name="value_hidden">非表示</string>
+    <string name="value_no_rule">ルールなし</string>
+    <string name="network_rule_short">ルール %1$s</string>
+
+    <string name="internet_validated">確認済み</string>
+    <string name="internet_captive">キャプティブポータル – ログインが必要</string>
+    <string name="internet_not_validated">未確認</string>
+    <string name="internet_backup">バックアップ専用（未使用）</string>
+    <string name="metered_hint">従量制接続 – テザリングの可能性があります</string>
+
+    <string name="security_open">オープン</string>
+    <string name="security_owe">OWE（暗号化・認証なし）</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise（EAP）</string>
+    <string name="security_unknown">不明</string>
+
+    <string name="verdict_trusted">信頼済み – トンネルオフ</string>
+    <string name="verdict_untrusted">未信頼 – トンネル %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">未信頼 – ブロック中（トンネル未設定）</string>
+
+    <string name="action_save_trusted">信頼済みとして保存</string>
+    <string name="action_grant_location">位置情報を許可</string>
+    <string name="saved_as_rule">ルール %1$s として保存しました。</string>
+    <string name="save_failed">ルールを保存できませんでした。</string>
+
+    <string name="why_never_trusted_kind">モバイルデータやその他のネットワークは信頼済みにできません。</string>
+    <string name="why_unprotected_wifi">信頼済みにできるのはWPA2、WPA3、またはEnterpriseのWi-Fiのみです。</string>
+    <string name="why_metered_wifi">従量制Wi-Fi（テザリング）は信頼済みにできません。</string>
+    <string name="why_wifi_identity_missing">Wi-Fi名またはアクセスポイントを読み取れません。</string>
+    <string name="why_domain_missing">このネットワークにはDNS検索ドメインがありません。</string>
+    <string name="why_gateway_missing">このネットワークにはゲートウェイがありません。</string>
+
+    <string name="hint_location">位置情報の権限がないと、AndroidはWi-Fi名とアクセスポイントを非表示にします。そのようなWi-Fiは不明なネットワークとして扱われ、トンネルが使用されます。</string>
+    <string name="hint_security_api">Android 10および11ではWi-Fiのセキュリティ方式を読み取れないため、Wi-Fiネットワークを信頼済みにできません。</string>
+    <string name="rules_damaged">rules.json が破損しています（%1$s、場所：「%2$s」）。ファイルは変更されません。修復されるまで、すべてのネットワークでトンネルが使用されます。</string>
+    <!-- ステータス -->
+    <string name="status_title_not_running">保護オフ</string>
+    <string name="status_title_off">オフ</string>
+    <string name="status_title_block">ブロック中</string>
+    <string name="status_title_on">保護中 – %1$s</string>
+    <string name="status_not_running_hint">アプリはネットワークを監視していません。自動で切り替えるには保護を開始してください。</string>
+    <string name="status_strict">厳格モード：AndroidがVPNなしの接続をブロックするため、トンネルはオフになりません。</string>
+    <plurals name="status_paused_for">
+        <item quantity="other">あと%1$d分間一時停止中です。</item>
+    </plurals>
+    <string name="action_start">保護を開始</string>
+    <string name="action_stop">保護を停止</string>
+    <string name="action_resume">再開</string>
+    <string name="action_pause_1h">1時間一時停止</string>
+    <string name="action_portal_login">ポータルログインを許可（5分）</string>
+    <string name="pause_label">自動切り替えを一時停止</string>
+    <string name="pause_15min">15分</string>
+    <string name="pause_1h">1時間</string>
+    <string name="pause_8h">8時間</string>
+    <string name="hint_no_tunnel">トンネルがまだインポートされていません。未信頼ネットワークはトンネル接続されずブロックされます。</string>
+
+    <string name="reason_trusted">信頼済みネットワークです。</string>
+    <string name="reason_untrusted">未信頼または不明なネットワークです。</string>
+    <string name="reason_no_network">ネットワークに接続されていません。</string>
+    <string name="reason_state_unknown">ネットワークまたは設定状態が不明なため、フェイルセーフ動作中です。</string>
+    <string name="reason_conflict">複数のネットワークが異なるトンネルを要求しているため、デフォルトのトンネルを使用します。</string>
+    <string name="reason_no_tunnel">保護が必要ですが、トンネルが設定されていません。</string>
+    <string name="reason_captive">キャプティブポータル：トンネルを開始する前にログインが必要です。</string>
+    <string name="reason_captive_login">ポータルログインを数分間許可しています。</string>
+    <string name="reason_strict_trusted">信頼済みネットワークですが、厳格モードのためトンネルはオンのままです。</string>
+    <string name="cause_paused">ユーザーにより一時停止されました。</string>
+    <string name="cause_manual">次のネットワーク変更まで手動で切り替えられました。</string>
+    <string name="cause_starting">起動中 – ネットワークを判定するまですべての通信をブロックします。</string>
+    <string name="cause_stopped">保護を停止しました。</string>
+
+    <string name="error_tunnel_start">トンネルを開始できませんでした。ブロックを維持して再試行しています。</string>
+    <string name="error_tunnel_unreadable">トンネル設定を復号できませんでした。</string>
+    <string name="error_rules_invalid">ルールが無効なため、すべてのネットワークでトンネルを使用します。</string>
+    <string name="error_block_failed">ブロックに失敗しました。</string>
+    <string name="error_vpn_revoked">システム設定または他のVPNアプリによってVPNがオフにされました。</string>
+    <string name="error_vpn_not_prepared">VPNの権限がありません – アプリを開いて保護を開始してください。</string>
+
+    <string name="notif_channel">保護ステータス</string>
+    <string name="notif_channel_description">トンネルのオン、オフ、またはブロック状態を表示します。ネットワークの監視を継続するために必要です。</string>
+
+    <!-- トンネル -->
+    <string name="tunnels_title">トンネル</string>
+    <string name="action_make_default">デフォルトに設定</string>
+    <string name="action_delete">削除</string>
+    <string name="action_import_file">ファイルからインポート</string>
+    <string name="action_import_clipboard">クリップボードから</string>
+    <string name="imported_tunnel">トンネル %1$s をインポートしました。</string>
+    <string name="deleted_tunnel">トンネル %1$s を削除しました。</string>
+    <string name="import_empty">インポートする内容がありません。</string>
+    <string name="import_too_large">WireGuard設定としてはファイルが大きすぎます。</string>
+    <string name="import_not_text">ファイルがテキスト形式の設定ではありません。</string>
+    <string name="import_invalid">有効なWireGuard設定ではありません。</string>
+    <string name="import_no_peer">設定に [Peer] セクションがありません。</string>
+    <plurals name="warn_keepalive">
+        <item quantity="other">PersistentKeepalive = %1$d 秒により、端末が1時間あたり%2$d回スリープ解除されます。可能であれば 0 に設定してください。</item>
+    </plurals>
+    <string name="warn_hostname">エンドポイント %1$s はホスト名です。IPアドレスの方が安定します。</string>
+    <string name="warn_not_full_tunnel">AllowedIPs に 0.0.0.0/0 と ::/0 が含まれていません – 一部の通信はトンネルを経由しません。</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="other">%1$d個のアプリが除外されており、トンネルを経由しません。</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="other">%1$d個のアプリのみがトンネルを使用し、その他のアプリはすべてトンネルを経由しません。</item>
+    </plurals>
+    <string name="warn_no_dns">DNSサーバーが設定されていません – 名前解決に失敗する可能性があります。</string>
+
+    <!-- ログ -->
+    <string name="log_title">ログ</string>
+    <string name="log_empty">まだ記録がありません。</string>
+    <!-- 外観 -->
+    <string name="appearance_title">外観</string>
+    <string name="theme_system">システムに従う</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <!-- Wi-Fiルール用の位置情報 -->
+    <string name="hint_background_location">Wi-Fiルールには位置情報の「常に許可」が必要です。これがないとAndroidがバックグラウンドサービスからWi-Fi名を隠すため、自宅Wi-Fiであっても不明扱いとなりトンネルがオンのままになります。</string>
+    <string name="action_allow_always">「常に許可」に設定</string>
+    <string name="hint_location_off">位置情報がオフになっています。この場合AndroidがWi-Fi名を隠すため、Wi-Fiルールが一致せずトンネルがオンのままになります。</string>
+    <string name="action_location_settings">位置情報の設定を開く</string>
+    <string name="error_wifi_hidden">サービスからWi-Fi名が隠されています（位置情報の「常に許可」が未設定、または位置情報がオフ） – Wi-Fiは不明として扱われます。</string>
+    <!-- タブ -->
+    <string name="tab_status">ステータス</string>
+    <string name="tab_tunnels">トンネル</string>
+    <string name="tab_rules">ルール</string>
+    <string name="tab_log">ログ</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_save">保存</string>
+    <string name="action_edit">編集</string>
+
+    <!-- トンネル一覧 -->
+    <string name="tunnels_empty">トンネルがまだありません。OPNsenseのピアエクスポートなど、WireGuard設定をインポートしてください。</string>
+    <string name="stats_received">受信</string>
+    <string name="stats_sent">送信</string>
+    <string name="stats_handshake">最終ハンドシェイク</string>
+    <string name="stats_handshake_never">未完了</string>
+    <string name="confirm_delete_tunnel_title">トンネル %1$s を削除しますか？</string>
+    <string name="confirm_delete_tunnel_text">秘密鍵を含む設定がこの端末から削除されます。このトンネルを使用しているルールは通信をブロックするようになります。</string>
+    <string name="saved_tunnel">トンネル %1$s を保存しました。</string>
+
+    <!-- トンネル編集 -->
+    <string name="editor_title">トンネルを編集</string>
+    <string name="editor_name">名前</string>
+    <string name="editor_name_rules">1〜15文字：英字、数字、_ = + . -</string>
+    <string name="editor_name_invalid">無効な名前、またはすでに使用されている名前です。</string>
+    <string name="editor_config">WireGuard設定</string>
+    <string name="editor_show_key">秘密鍵を表示</string>
+    <string name="editor_hide_key">秘密鍵を隠す</string>
+    <string name="editor_hint">保存時にインポート時と同様の設定チェックが行われます。編集画面を開いている間はスクリーンショットが禁止されます。</string>
+
+    <!-- ルール -->
+    <string name="rules_title">ルール</string>
+    <string name="rules_order_hint">上から順に評価され、最初に一致したルールが適用されます。</string>
+    <string name="rules_empty">ルールがまだありません。ステータスタブで自宅ネットワークを信頼済みとして保存してください。</string>
+    <string name="rules_rest_title">その他すべてのネットワーク</string>
+    <string name="rules_rest_text">モバイルデータ、テザリング、オープンWi-Fi、および不明なネットワークすべて。</string>
+    <string name="rule_uses_tunnel">トンネル %1$s</string>
+    <string name="rule_too_weak">トンネルをオフにするには条件が不十分です – このルールは無視されます。</string>
+    <string name="label_tls_pin">TLSピン</string>
+    <string name="action_move_up">上へ</string>
+    <string name="action_move_down">下へ</string>
+    <string name="confirm_delete_rule_title">ルール %1$s を削除しますか？</string>
+    <string name="confirm_delete_rule_text">このルールに一致していたネットワークは、他の一般的なネットワークと同様に扱われます。</string>
+    <string name="tunnel_running_manual">実行中 · 手動開始</string>
+    <string name="tunnel_running_auto">実行中 · 自動切り替え</string>
+    <string name="tunnel_starting">開始中…</string>
+    <string name="tunnel_switch_desc">トンネル %1$s のオン/オフ</string>
+    <string name="action_more">%1$s のその他の操作</string>
+    <string name="action_delete_ellipsis">削除…</string>
+    <string name="action_back_to_auto">自動に戻す</string>
+    <string name="manual_title">手動で切り替え中</string>
+    <string name="manual_text">この状態は次のネットワーク変更まで維持されます。その後は自動切り替えに戻ります。</string>
+    <string name="manual_unprotected_title">手動でオフ – 保護なし</string>
+    <string name="manual_unprotected_text">このネットワークは信頼済みではありません。次のネットワーク変更までトンネルなしで通信が行われます。</string>
+    <string name="access_point_added">ルール「%1$s」にアクセスポイントを追加しました。</string>
+    <string name="hint_new_access_point">ルール「%1$s」と同じネットワークですが、新しいアクセスポイントまたは周波数帯です。</string>
+    <string name="action_add_access_point">「%1$s」に追加</string>
+    <string name="action_switch_on_anyway">トンネルをオンにする</string>
+    <string name="action_switch_off_tunnel">トンネルをオフにする</string>
+    <string name="action_stop_ellipsis">保護を完全に停止…</string>
+    <string name="confirm_stop_title">保護を停止しますか？</string>
+    <string name="confirm_stop_text">再び保護を開始するまで、アプリはネットワークの監視とトンネルの切り替えを停止します。</string>
+    <string name="settings_title">設定</string>
+    <string name="action_back">戻る</string>
+    <string name="about_title">アプリについて</string>
+    <string name="about_version">バージョン</string>
+    <string name="about_license">ライセンス</string>
+    <string name="about_license_value">MIT（オープンソース）</string>
+    <string name="about_contributors">貢献者</string>
+    <string name="about_no_network">テレメトリなし、クラウドなし：アプリ自体はネットワーク接続を行いません。</string>
+    <string name="action_source_code">GitHubでソースコードを見る</string>
+    <string name="action_details">詳細</string>
+    <string name="action_less">折りたたむ</string>
+    <string name="about_support">このアプリを気に入りましたか？コーヒー1杯の支援が継続的なメンテナンスの励みになります。</string>
+    <string name="action_buy_me_a_coffee">コーヒーをおごる</string>
+    <string name="rule_editor_new">新しいルール</string>
+    <string name="rule_editor_title">ルールを編集</string>
+    <string name="rule_field_name">名前</string>
+    <string name="rule_field_kind">ネットワークの種類</string>
+    <string name="rule_field_action">このネットワークでの動作</string>
+    <string name="rule_need_tunnel">入力したすべての項目が一致する必要があります。少なくとも1項目を入力してください。</string>
+    <string name="rule_need_trusted_wifi">信頼済みにするには、SSID、1つ以上のBSSID、安全なセキュリティ方式（WPA2、WPA3、またはEnterprise）、またはSSIDとピン留めされたTLS証明書が必要です。</string>
+    <string name="rule_need_trusted_ethernet">信頼済みにするには、DNS検索ドメインとゲートウェイIP、またはピン留めされたTLS証明書と他の1つの項目が必要です。</string>
+    <string name="rule_field_bssids">BSSID</string>
+    <string name="rule_help_bssids">1行に1つ入力します。5ブロック（例：22:6a:1b:5b:f9）を指定すると、1つのアクセスポイントの全周波数帯に一致します。</string>
+    <string name="rule_security_any">指定なし（チェックしない）</string>
+    <string name="rule_group_optional">その他の項目（任意）</string>
+    <string name="rule_error_name">1〜47文字：英字、数字、_ . -</string>
+    <string name="rule_error_name_taken">この名前は別のルールですでに使用されています。</string>
+    <string name="rule_error_tunnel">このトンネルはすでに存在しません。</string>
+    <string name="rule_error_ssid">1〜32バイト、制御文字は使用できません。</string>
+    <string name="rule_error_bssid">各行に 22:6a:1b:5b:f9:64 のような4〜6ブロックを入力してください。</string>
+    <string name="rule_error_dns">英字、数字、ドット、ハイフンのみ使用できます。</string>
+    <string name="rule_error_ip">192.168.1.1 のようなIPアドレスを入力してください。</string>
+    <string name="rule_error_too_weak">「信頼済み」の条件を満たしていません。必須項目が不足しています。</string>
+    <string name="rule_error_empty">少なくとも1つの項目を入力してください。</string>
+    <string name="action_new_rule">新しいルール</string>
+    <string name="action_import_qr">QRコードをスキャン</string>
+    <string name="qr_prompt">WireGuardのQRコードにカメラを向けてください</string>
+    <string name="log_today">今日</string>
+    <string name="log_yesterday">昨日</string>
+    <string name="bssid_prefix_bands">%1$s · 全周波数帯</string>
+    <string name="bssid_prefix">%1$s · プレフィックス</string>
+    <string name="location_disclosure_title">Wi-Fiルール用の位置情報</string>
+    <string name="location_disclosure_text">WG-AutoSwitchは、アプリが閉じているときや使用していないときも含め、接続中のWi-Fiの名前（SSID）と識別子（BSSID）を読み取るために位置情報データを収集します。これにより、信頼済みネットワークを認識して自宅ではトンネルを自動的にオフにし、それ以外の場所では再びオンにすることができます。\n\nAndroidではこれらのWi-Fi情報が位置情報データとして扱われます。本アプリが現在地を特定することはありません。これらの情報はこの端末内にとどまり、外部へ送信されることは一切ありません。\n\nバックグラウンドでルールを機能させるには、最終的に位置情報の権限を「常に許可」に設定する必要があります。</string>
+    <string name="action_continue">続行</string>
+    <string name="action_not_now">今はしない</string>
+    <string name="status_title_protected">保護中</string>
+    <string name="status_via_tunnel">%1$s 経由</string>
+    <string name="stats_handshake_just_now">たった今</string>
+    <string name="tunnel_default_hint">デフォルト · 未信頼ネットワークで使用</string>
+    <string name="import_read_failed">ファイルを読み取れませんでした。</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="other">サポートされるトンネルは最大%1$d件です。</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="other">サポートされるルールは最大%1$d件です。</item>
+    </plurals>
+    <string name="tunnel_start_failed">開始失敗 · ブロック中、再試行しています…</string>
+
+    <!-- マルチAP検出、学習モード、TLS証明書ピン留め (0.2.0) -->
+    <string name="ap_picker_title">追加のアクセスポイントが見つかりました</string>
+    <string name="ap_picker_text">「%1$s」について、以下の周波数帯またはアクセスポイントも見つかりました。選択した項目は現在のアクセスポイントと一緒に保存されます。</string>
+    <string name="band_2_4">2.4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">アクセスポイントを学習（10分）</string>
+    <string name="learn_title">AP学習中：%1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="other">建物内を移動して一致するアクセスポイントを収集してください（残り%1$d分）。</item>
+    </plurals>
+    <string name="learn_expired">学習時間が終了しました。見つかった以下のアクセスポイントを確認して適用してください。</string>
+    <string name="learn_none_yet">追加のアクセスポイントはまだ見つかっていません。</string>
+    <string name="action_scan_now">今すぐスキャン</string>
+    <string name="action_apply_learned">適用（%1$d）</string>
+    <plurals name="access_points_learned">
+        <item quantity="other">ルール「%2$s」に%1$d件のアクセスポイントを追加しました。</item>
+    </plurals>
+    <string name="action_scan_visible_aps">周囲のアクセスポイントを検索</string>
+    <plurals name="scan_aps_added">
+        <item quantity="other">検出されたアクセスポイントを%1$d件追加しました。</item>
+    </plurals>
+    <string name="scan_aps_none">現在、他に一致するアクセスポイントは見つかりませんでした。</string>
+    <string name="scan_aps_no_ssid">先にSSIDを入力する（またはWi-Fiに接続する）必要があります。</string>
+    <string name="rule_group_tls">TLS証明書のピン留め（多数のアクセスポイント向け）</string>
+    <string name="rule_help_tls">任意：内部HTTPSサーバー（ルーターやOPNsenseなど）の証明書をピン留めします。BSSIDを列挙することなく、アクセスポイントの数にかかわらず機能します。</string>
+    <string name="rule_field_tls_host">内部HTTPSホストまたはIP</string>
+    <string name="rule_help_tls_host">例：192.168.1.1:443 または router.home.lan（デフォルトポート 443）。</string>
+    <string name="action_pin_tls">証明書を取得してピン留め</string>
+    <string name="action_pinning_tls">証明書を確認中…</string>
+    <string name="action_remove_tls_pin">TLSピンを削除</string>
+    <string name="tls_error_host">有効なIPアドレスまたはホスト名を入力してください（:ポート番号は任意）。</string>
+    <string name="tls_error_no_network">一致するアクティブなネットワークに接続されていません。</string>
+    <string name="tls_error_unreachable">このネットワーク上ではホストに到達できませんでした。</string>
+    <string name="tls_error_failed">TLSハンドシェイクに失敗しました – ホストとポートを確認してください。</string>
+
+    <!-- キャプティブポータル処理 -->
+    <string name="notif_portal_channel">キャプティブポータル</string>
+    <string name="notif_portal_channel_description">Wi-Fiでポータルログインが必要なときに通知し、ワンタップでログインできるボタンを表示します。</string>
+    <string name="notif_portal_title">Wi-Fiへのログインが必要です</string>
+    <string name="notif_portal_text">通信はブロックされています。Android標準のログイン画面から直接接続するか、ブラウザでのログインを5分間許可してください。</string>
+    <string name="settings_portal_title">キャプティブポータル</string>
+    <string name="settings_auto_portal_title">キャプティブポータルで一時停止する</string>
+    <string name="settings_auto_portal_desc">端末のロック解除中にAndroidがWi-Fiログインページを検出した場合、WireGuardを自動的に3分間一時停止します。この間、他のアプリもそのWi-Fi上で暗号化されていない通信を送信できます。</string>
+    <string name="settings_auto_portal_strict">厳格モードでは無効です（AndroidがVPNなしの接続をブロックします）。</string>
+    <string name="settings_portal_default_note">オフの場合でも、他のすべてのアプリをブロックしたまま、Android標準のWi-Fiログイン画面からは直接接続できます。</string>
+
+    <!-- ブロック・応答停止中のWireGuardトンネル -->
+    <string name="notif_stall_channel">トンネルの警告</string>
+    <string name="notif_stall_channel_description">VPNトンネルから応答がないとき（Wi-FiがWireGuardをブロックしている場合など）に通知します。</string>
+    <string name="notif_stall_title">VPNが応答していません</string>
+    <string name="notif_stall_text">このWi-FiがWireGuardをブロックしている可能性があります。タップして対処方法を確認してください。</string>
+    <string name="stall_title">VPNが応答していません</string>
+    <string name="stall_text_wifi">このWi-FiがWireGuardをブロックしている（またはVPNサーバーに到達できない）可能性があります。トンネルが有効な間はページを読み込めませんが、データは保護されたままです。</string>
+    <string name="stall_text_general">VPNサーバーが応答していません（オフラインか、このネットワークがWireGuardをブロックしている可能性があります）。トンネルが有効な間はページを読み込めませんが、データは保護されたままです。</string>
+    <string name="action_switch_mobile">モバイルデータに切り替え（推奨）</string>
+    <string name="stall_mobile_hint">AndroidのインターネットパネルでWi-Fiをオフにしてください – モバイルデータではWireGuardがブロックされることはほとんどありません。</string>
+    <string name="action_try_tunnel">トンネル %1$s を試す</string>
+    <string name="action_try_other_tunnel">別のトンネルを試す</string>
+    <string name="stall_other_tunnel_hint">一部のネットワークはWireGuardのデフォルトポートのみをブロックします – 別のトンネル（UDP 443など）なら接続できる場合があります。</string>
+    <string name="stall_strict_hint">厳格モードが有効です：AndroidがVPNなしの接続をブロックします。通常はモバイルデータに切り替えると解決します。</string>
+    <string name="action_continue_no_vpn_wifi">このWi-FiをVPNなしで使用…</string>
+    <string name="action_continue_no_vpn">VPNなしで続行…</string>
+    <string name="confirm_stall_off_title">このネットワークをVPNなしで使用しますか？</string>
+    <string name="confirm_stall_off_text">このネットワークから離れるまで、通信はVPNトンネルを経由せずに行われます。通常のHTTPSウェブサイトは暗号化されたままですが、アクセス先のドメインはネットワーク管理者に知られる可能性があります。ネットワークを切り替えると、保護は自動的に再びオンになります。</string>
+    <string name="action_switch_off_until_change">ネットワーク変更までオフにする</string>
+
+    <!-- バッテリー、再接続、常時接続VPN、ルールのバックアップと言語 (0.5.0) -->
+    <string name="action_remove_keepalive">Keepaliveを削除（バッテリー節約）</string>
+    <string name="action_reconnect_tunnel">トンネルを再接続</string>
+    <string name="stall_reconnect_hint">保護レベルを下げずにトンネルを再起動し、動的アドレス（DynDNS）を新しく名前解決します。</string>
+    <string name="settings_always_on_title">自動起動 &amp; 常時接続VPN</string>
+    <string name="settings_always_on_desc">AndroidのVPN設定でWG-AutoSwitchの「常時接続VPN」を有効にすると、再起動後に保護が自動的に開始されます。そこで「VPNなしの接続をブロック」を有効にすると厳格モードになります。</string>
+    <string name="action_open_vpn_settings">AndroidのVPN設定を開く</string>
+    <string name="settings_backup_title">ルールのバックアップ</string>
+    <string name="settings_backup_desc">ネットワークルールと設定をJSONファイルとしてエクスポートまたはインポートします。WireGuardトンネルと秘密鍵は一切含まれません。</string>
+    <string name="action_export_rules">ルールをエクスポート</string>
+    <string name="action_import_rules">ルールをインポート</string>
+    <string name="rules_exported">ルールをエクスポートしました。</string>
+    <plurals name="rules_imported">
+        <item quantity="other">%1$d件のルールをインポートしました。</item>
+    </plurals>
+    <string name="rules_backup_failed">ルールのエクスポートまたはインポートに失敗しました。</string>
+    <string name="settings_language_title">言語</string>
+    <string name="settings_language_desc">Androidのアプリ設定からWG-AutoSwitch専用の言語を選択できます。</string>
+    <string name="action_change_language">言語を変更</string>
+</resources>

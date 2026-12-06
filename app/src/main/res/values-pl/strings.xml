@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Current network screen -->
+    <string name="current_network_title">Bieżąca sieć</string>
+    <string name="current_network_none">Brak połączonej sieci.</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_ethernet">Ethernet</string>
+    <string name="kind_mobile">Dane komórkowe</string>
+    <string name="kind_other">Inna sieć</string>
+
+    <string name="label_ssid">SSID</string>
+    <string name="label_bssid">BSSID</string>
+    <string name="label_security">Zabezpieczenia</string>
+    <string name="label_gateway">Brama</string>
+    <string name="label_dns">Domena wyszukiwania DNS</string>
+    <string name="label_dhcp">Serwer DHCP</string>
+    <string name="label_internet">Internet</string>
+    <string name="value_unknown">nieznane</string>
+    <string name="value_hidden">ukryte</string>
+    <string name="value_no_rule">brak reguły</string>
+    <string name="network_rule_short">reguła %1$s</string>
+
+    <string name="internet_validated">zweryfikowano</string>
+    <string name="internet_captive">portal uwierzytelniający – wymagane logowanie</string>
+    <string name="internet_not_validated">niezweryfikowano</string>
+    <string name="internet_backup">tylko zapasowe (nieużywane)</string>
+    <string name="metered_hint">Sieć taryfowa – prawdopodobnie hotspot z telefonu</string>
+
+    <string name="security_open">Otwarta</string>
+    <string name="security_owe">OWE (szyfrowana, bez uwierzytelniania)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_enterprise">Enterprise (EAP)</string>
+    <string name="security_unknown">Nieznane</string>
+
+    <string name="verdict_trusted">Zaufana – tunel wyłączony</string>
+    <string name="verdict_untrusted">Niezaufana – tunel %1$s</string>
+    <string name="verdict_untrusted_no_tunnel">Niezaufana – zablokowana, brak skonfigurowanego tunelu</string>
+
+    <string name="action_save_trusted">Zapisz jako zaufaną</string>
+    <string name="action_grant_location">Zezwól na lokalizację</string>
+    <string name="saved_as_rule">Zapisano jako regułę %1$s.</string>
+    <string name="save_failed">Nie udało się zapisać reguły.</string>
+
+    <string name="why_never_trusted_kind">Dane komórkowe i inne sieci nigdy nie są zaufane.</string>
+    <string name="why_unprotected_wifi">Zaufane mogą być wyłącznie sieci Wi-Fi z WPA2, WPA3 lub Enterprise.</string>
+    <string name="why_metered_wifi">Taryfowe sieci Wi-Fi (hotspoty) nigdy nie są zaufane.</string>
+    <string name="why_wifi_identity_missing">Nie można odczytać nazwy Wi-Fi ani punktu dostępowego.</string>
+    <string name="why_domain_missing">Ta sieć nie ma domeny wyszukiwania DNS.</string>
+    <string name="why_gateway_missing">Ta sieć nie ma bramy.</string>
+
+    <string name="hint_location">Bez uprawnienia do lokalizacji Android ukrywa nazwę sieci Wi-Fi i punkt dostępowy. Taka sieć Wi-Fi jest traktowana jako nieznana i korzysta z tunelu.</string>
+    <string name="hint_security_api">W systemie Android 10 i 11 nie można odczytać typu zabezpieczeń Wi-Fi, więc sieci Wi-Fi nie mogą tam być oznaczone jako zaufane.</string>
+    <string name="rules_damaged">Plik rules.json jest uszkodzony (%1$s w „%2$s”). Pozostawiono go bez zmian; każda sieć korzysta z tunelu, dopóki nie zostanie naprawiony.</string>
+    <!-- Status -->
+    <string name="status_title_not_running">Ochrona wyłączona</string>
+    <string name="status_title_off">Wyłączono</string>
+    <string name="status_title_block">Zablokowano</string>
+    <string name="status_title_on">Chronione – %1$s</string>
+    <string name="status_not_running_hint">Aplikacja nie monitoruje sieci. Uruchom ochronę, aby przełączać automatycznie.</string>
+    <string name="status_strict">Tryb ścisły: Android blokuje połączenia bez VPN, więc tunel nigdy się nie wyłącza.</string>
+    <plurals name="status_paused_for">
+        <item quantity="one">Wstrzymano jeszcze przez %1$d minutę.</item>
+        <item quantity="few">Wstrzymano jeszcze przez %1$d minuty.</item>
+        <item quantity="many">Wstrzymano jeszcze przez %1$d minut.</item>
+        <item quantity="other">Wstrzymano jeszcze przez %1$d minuty.</item>
+    </plurals>
+    <string name="action_start">Uruchom ochronę</string>
+    <string name="action_stop">Zatrzymaj ochronę</string>
+    <string name="action_resume">Wznów</string>
+    <string name="action_pause_1h">Wstrzymaj na 1 godz.</string>
+    <string name="action_portal_login">Zezwól na logowanie w portalu (5 min)</string>
+    <string name="pause_label">Wstrzymaj automatyczne przełączanie</string>
+    <string name="pause_15min">15 min</string>
+    <string name="pause_1h">1 godz.</string>
+    <string name="pause_8h">8 godz.</string>
+    <string name="hint_no_tunnel">Nie zaimportowano jeszcze żadnego tunelu: niezaufane sieci będą blokowane zamiast tunelowane.</string>
+
+    <string name="reason_trusted">Zaufana sieć.</string>
+    <string name="reason_untrusted">Niezaufana lub nieznana sieć.</string>
+    <string name="reason_no_network">Brak sieci.</string>
+    <string name="reason_state_unknown">Niejasny stan sieci lub konfiguracji – tryb bezpieczny.</string>
+    <string name="reason_conflict">Sieci wymagają różnych tuneli – użyto domyślnego tunelu.</string>
+    <string name="reason_no_tunnel">Wymagana ochrona, ale nie skonfigurowano żadnego tunelu.</string>
+    <string name="reason_captive">Portal uwierzytelniający: wymagane logowanie przed uruchomieniem tunelu.</string>
+    <string name="reason_captive_login">Logowanie w portalu dozwolone przez kilka minut.</string>
+    <string name="reason_strict_trusted">Zaufana sieć, ale tryb ścisły utrzymuje tunel włączony.</string>
+    <string name="cause_paused">Wstrzymano przez Ciebie.</string>
+    <string name="cause_manual">Przełączono ręcznie do następnej zmiany sieci.</string>
+    <string name="cause_starting">Uruchamianie – wszystko zablokowane do czasu oceny sieci.</string>
+    <string name="cause_stopped">Ochrona zatrzymana.</string>
+
+    <string name="error_tunnel_start">Nie udało się uruchomić tunelu; blokada pozostaje aktywna, ponawiam próbę.</string>
+    <string name="error_tunnel_unreadable">Nie udało się odszyfrować konfiguracji tunelu.</string>
+    <string name="error_rules_invalid">Reguły są nieprawidłowe; każda sieć korzysta z tunelu.</string>
+    <string name="error_block_failed">Blokowanie nie powiodło się.</string>
+    <string name="error_vpn_revoked">Połączenie VPN zostało wyłączone w ustawieniach systemu lub przez inną aplikację VPN.</string>
+    <string name="error_vpn_not_prepared">Brak uprawnienia VPN – otwórz aplikację i uruchom ochronę.</string>
+
+    <string name="notif_channel">Stan ochrony</string>
+    <string name="notif_channel_description">Pokazuje, czy tunel jest włączony, wyłączony czy blokuje ruch. Wymagane do ciągłego monitorowania sieci.</string>
+
+    <!-- Tunnels -->
+    <string name="tunnels_title">Tunele</string>
+    <string name="action_make_default">Ustaw jako domyślny</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_import_file">Importuj plik</string>
+    <string name="action_import_clipboard">Ze schowka</string>
+    <string name="imported_tunnel">Zaimportowano tunel %1$s.</string>
+    <string name="deleted_tunnel">Usunięto tunel %1$s.</string>
+    <string name="import_empty">Brak danych do zaimportowania.</string>
+    <string name="import_too_large">Plik jest zbyt duży jak na konfigurację WireGuard.</string>
+    <string name="import_not_text">Plik nie jest konfiguracją tekstową.</string>
+    <string name="import_invalid">Nieprawidłowa konfiguracja WireGuard.</string>
+    <string name="import_no_peer">Konfiguracja nie zawiera sekcji [Peer].</string>
+    <plurals name="warn_keepalive">
+        <item quantity="one">PersistentKeepalive = %1$d s wybudza urządzenie %2$d raz na godzinę. Jeśli to możliwe, ustaw 0.</item>
+        <item quantity="few">PersistentKeepalive = %1$d s wybudza urządzenie %2$d razy na godzinę. Jeśli to możliwe, ustaw 0.</item>
+        <item quantity="many">PersistentKeepalive = %1$d s wybudza urządzenie %2$d razy na godzinę. Jeśli to możliwe, ustaw 0.</item>
+        <item quantity="other">PersistentKeepalive = %1$d s wybudza urządzenie %2$d razy na godzinę. Jeśli to możliwe, ustaw 0.</item>
+    </plurals>
+    <string name="warn_hostname">Punkt końcowy %1$s jest nazwą hosta; adres IP jest bardziej niezawodny.</string>
+    <string name="warn_not_full_tunnel">AllowedIPs nie obejmuje 0.0.0.0/0 i ::/0 – część ruchu omija tunel.</string>
+    <plurals name="warn_excluded_apps">
+        <item quantity="one">%1$d aplikacja jest wykluczona i omija tunel.</item>
+        <item quantity="few">%1$d aplikacje są wykluczone i omijają tunel.</item>
+        <item quantity="many">%1$d aplikacji jest wykluczonych i omija tunel.</item>
+        <item quantity="other">%1$d aplikacji jest wykluczonych i omija tunel.</item>
+    </plurals>
+    <plurals name="warn_included_apps">
+        <item quantity="one">Tylko %1$d aplikacja korzysta z tunelu; wszystkie pozostałe go omijają.</item>
+        <item quantity="few">Tylko %1$d aplikacje korzystają z tunelu; wszystkie pozostałe go omijają.</item>
+        <item quantity="many">Tylko %1$d aplikacji korzysta z tunelu; wszystkie pozostałe go omijają.</item>
+        <item quantity="other">Tylko %1$d aplikacji korzysta z tunelu; wszystkie pozostałe go omijają.</item>
+    </plurals>
+    <string name="warn_no_dns">Nie ustawiono serwera DNS – rozwiązywanie nazw może nie działać.</string>
+
+    <!-- Log -->
+    <string name="log_title">Dziennik</string>
+    <string name="log_empty">Brak wpisów.</string>
+    <!-- Appearance -->
+    <string name="appearance_title">Wygląd</string>
+    <string name="theme_system">Systemowy</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <!-- Location for Wi-Fi rules -->
+    <string name="hint_background_location">Reguły Wi-Fi wymagają dostępu do lokalizacji „Zezwalaj zawsze”. Bez niego Android ukrywa nazwę sieci Wi-Fi przed usługą w tle – nawet domowe Wi-Fi jest wtedy uznawane za nieznane, a tunel pozostaje włączony.</string>
+    <string name="action_allow_always">Ustaw „Zezwalaj zawsze”</string>
+    <string name="hint_location_off">Lokalizacja jest wyłączona. Android ukrywa wtedy nazwy sieci Wi-Fi, więc reguły Wi-Fi nie działają, a tunel pozostaje włączony.</string>
+    <string name="action_location_settings">Otwórz ustawienia lokalizacji</string>
+    <string name="error_wifi_hidden">Nazwa Wi-Fi jest ukryta przed usługą (brak uprawnienia „Zezwalaj zawsze” lub lokalizacja wyłączona) – sieć Wi-Fi jest traktowana jako nieznana.</string>
+    <!-- Tabs -->
+    <string name="tab_status">Stan</string>
+    <string name="tab_tunnels">Tunele</string>
+    <string name="tab_rules">Reguły</string>
+    <string name="tab_log">Dziennik</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_edit">Edytuj</string>
+
+    <!-- Tunnel list -->
+    <string name="tunnels_empty">Brak tuneli. Zaimportuj konfigurację WireGuard, np. eksport peera z OPNsense.</string>
+    <string name="stats_received">Odebrano</string>
+    <string name="stats_sent">Wysłano</string>
+    <string name="stats_handshake">Ostatnie uzgodnienie</string>
+    <string name="stats_handshake_never">jeszcze brak</string>
+    <string name="confirm_delete_tunnel_title">Usunąć tunel %1$s?</string>
+    <string name="confirm_delete_tunnel_text">Konfiguracja wraz z kluczem prywatnym zostanie usunięta z tego telefonu. Reguły korzystające z tego tunelu będą wtedy blokować ruch.</string>
+    <string name="saved_tunnel">Zapisano tunel %1$s.</string>
+
+    <!-- Tunnel editor -->
+    <string name="editor_title">Edytuj tunel</string>
+    <string name="editor_name">Nazwa</string>
+    <string name="editor_name_rules">1–15 znaków: litery, cyfry, _ = + . -</string>
+    <string name="editor_name_invalid">Nieprawidłowa lub już używana nazwa.</string>
+    <string name="editor_config">Konfiguracja WireGuard</string>
+    <string name="editor_show_key">Pokaż klucz prywatny</string>
+    <string name="editor_hide_key">Ukryj klucz prywatny</string>
+    <string name="editor_hint">Zapisanie sprawdza konfigurację tak samo jak import. Zrzuty ekranu są zablokowane, gdy edytor jest otwarty.</string>
+
+    <!-- Rules -->
+    <string name="rules_title">Reguły</string>
+    <string name="rules_order_hint">Sprawdzane od góry do dołu – decyduje pierwsza pasująca reguła.</string>
+    <string name="rules_empty">Brak reguł. Zapisz swoją sieć domową jako zaufaną na karcie Stan.</string>
+    <string name="rules_rest_title">Wszystkie pozostałe sieci</string>
+    <string name="rules_rest_text">Dane komórkowe, hotspoty, otwarte sieci Wi-Fi i każda nieznana sieć.</string>
+    <string name="rule_uses_tunnel">Tunel %1$s</string>
+    <string name="rule_too_weak">Zbyt słaba, aby wyłączyć tunel – ta reguła jest ignorowana.</string>
+    <string name="label_tls_pin">Przypięcie TLS</string>
+    <string name="action_move_up">W górę</string>
+    <string name="action_move_down">W dół</string>
+    <string name="confirm_delete_rule_title">Usunąć regułę %1$s?</string>
+    <string name="confirm_delete_rule_text">Sieci pasujące do tej reguły będą wtedy traktowane jak każda inna sieć.</string>
+    <string name="tunnel_running_manual">Działa · uruchomiony ręcznie</string>
+    <string name="tunnel_running_auto">Działa · przełączony automatycznie</string>
+    <string name="tunnel_starting">Uruchamianie…</string>
+    <string name="tunnel_switch_desc">Włącz lub wyłącz tunel %1$s</string>
+    <string name="action_more">Więcej działań dla %1$s</string>
+    <string name="action_delete_ellipsis">Usuń…</string>
+    <string name="action_back_to_auto">Powrót do trybu automatycznego</string>
+    <string name="manual_title">Przełączono ręcznie</string>
+    <string name="manual_text">Ten stan obowiązuje do następnej zmiany sieci. Potem znów przejmie kontrolę automatyczne przełączanie.</string>
+    <string name="manual_unprotected_title">Wyłączono ręcznie – bez ochrony</string>
+    <string name="manual_unprotected_text">Ta sieć nie jest zaufana. Ruch odbywa się poza tunelem do następnej zmiany sieci.</string>
+    <string name="access_point_added">Dodano punkt dostępowy do reguły „%1$s”.</string>
+    <string name="hint_new_access_point">Ta sama sieć co w regule „%1$s”, ale nowy punkt dostępowy lub inne pasmo.</string>
+    <string name="action_add_access_point">Dodaj do „%1$s”</string>
+    <string name="action_switch_on_anyway">Włącz tunel mimo to</string>
+    <string name="action_switch_off_tunnel">Wyłącz tunel</string>
+    <string name="action_stop_ellipsis">Całkowicie zatrzymaj ochronę…</string>
+    <string name="confirm_stop_title">Zatrzymać ochronę?</string>
+    <string name="confirm_stop_text">Aplikacja przestanie monitorować sieci i przełączać tunel, dopóki ponownie nie uruchomisz ochrony.</string>
+    <string name="settings_title">Ustawienia</string>
+    <string name="action_back">Wstecz</string>
+    <string name="about_title">O aplikacji</string>
+    <string name="about_version">Wersja</string>
+    <string name="about_license">Licencja</string>
+    <string name="about_license_value">MIT, open source</string>
+    <string name="about_contributors">Współtwórcy</string>
+    <string name="about_no_network">Bez telemetrii, bez chmury: aplikacja sama nie nawiązuje żadnych połączeń sieciowych.</string>
+    <string name="action_source_code">Kod źródłowy na GitHubie</string>
+    <string name="action_details">Szczegóły</string>
+    <string name="action_less">Mniej</string>
+    <string name="about_support">Podoba Ci się aplikacja? Kawa pomaga utrzymać jej rozwój.</string>
+    <string name="action_buy_me_a_coffee">Postaw mi kawę</string>
+    <string name="rule_editor_new">Nowa reguła</string>
+    <string name="rule_editor_title">Edytuj regułę</string>
+    <string name="rule_field_name">Nazwa</string>
+    <string name="rule_field_kind">Typ sieci</string>
+    <string name="rule_field_action">Co dzieje się w tej sieci</string>
+    <string name="rule_need_tunnel">Każda wypełniona właściwość musi pasować. Wymagana jest co najmniej jedna.</string>
+    <string name="rule_need_trusted_wifi">Zaufana sieć wymaga SSID, co najmniej jednego BSSID oraz bezpiecznego szyfrowania (WPA2, WPA3 lub Enterprise) – albo SSID i przypiętego certyfikatu TLS.</string>
+    <string name="rule_need_trusted_ethernet">Zaufana sieć wymaga domeny wyszukiwania DNS i adresu IP bramy – albo przypiętego certyfikatu TLS i jeszcze jednej właściwości.</string>
+    <string name="rule_field_bssids">Adresy BSSID</string>
+    <string name="rule_help_bssids">Po jednym w wierszu. 5 bloków (np. 22:6a:1b:5b:f9) obejmuje wszystkie pasma jednego punktu dostępowego.</string>
+    <string name="rule_security_any">Dowolne (niesprawdzane)</string>
+    <string name="rule_group_optional">Dodatkowe właściwości (opcjonalne)</string>
+    <string name="rule_error_name">1–47 znaków: litery, cyfry, _ . -</string>
+    <string name="rule_error_name_taken">Inna reguła ma już tę nazwę.</string>
+    <string name="rule_error_tunnel">Ten tunel już nie istnieje.</string>
+    <string name="rule_error_ssid">1–32 bajty, bez znaków sterujących.</string>
+    <string name="rule_error_bssid">Każdy wiersz wymaga od 4 do 6 bloków, np. 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_dns">Tylko litery, cyfry, kropki i myślniki.</string>
+    <string name="rule_error_ip">Wpisz adres IP, np. 192.168.1.1.</string>
+    <string name="rule_error_too_weak">Za mało dla statusu „zaufana”: brakuje wymaganych właściwości.</string>
+    <string name="rule_error_empty">Wypełnij co najmniej jedną właściwość.</string>
+    <string name="action_new_rule">Nowa reguła</string>
+    <string name="action_import_qr">Zeskanuj kod QR</string>
+    <string name="qr_prompt">Skieruj aparat na kod QR WireGuard</string>
+    <string name="log_today">Dzisiaj</string>
+    <string name="log_yesterday">Wczoraj</string>
+    <string name="bssid_prefix_bands">%1$s · wszystkie pasma</string>
+    <string name="bssid_prefix">%1$s · prefiks</string>
+    <string name="location_disclosure_title">Lokalizacja dla reguł Wi-Fi</string>
+    <string name="location_disclosure_text">WG-AutoSwitch pobiera dane lokalizacyjne, aby odczytywać nazwę (SSID) i identyfikator (BSSID) połączonej sieci Wi-Fi, również gdy aplikacja jest zamknięta lub nieużywana. Tylko w ten sposób może rozpoznać Twoje zaufane sieci i automatycznie wyłączać tunel w domu oraz włączać go ponownie wszędzie indziej.\n\nAndroid traktuje te dane Wi-Fi jako dane lokalizacyjne. Aplikacja nie ustala Twojego położenia. Dane pozostają na tym urządzeniu i nigdy nie są nigdzie wysyłane.\n\nAby reguły działały w tle, dostęp do lokalizacji musi być ustawiony na „Zezwalaj zawsze”.</string>
+    <string name="action_continue">Kontynuuj</string>
+    <string name="action_not_now">Nie teraz</string>
+    <string name="status_title_protected">Chronione</string>
+    <string name="status_via_tunnel">przez %1$s</string>
+    <string name="stats_handshake_just_now">przed chwilą</string>
+    <string name="tunnel_default_hint">Domyślny · używany w niezaufanych sieciach</string>
+    <string name="import_read_failed">Nie udało się odczytać pliku.</string>
+    <plurals name="error_too_many_tunnels">
+        <item quantity="one">Obsługiwany jest najwyżej %1$d tunel.</item>
+        <item quantity="few">Obsługiwane są najwyżej %1$d tunele.</item>
+        <item quantity="many">Obsługiwanych jest najwyżej %1$d tuneli.</item>
+        <item quantity="other">Obsługiwanych jest najwyżej %1$d tuneli.</item>
+    </plurals>
+    <plurals name="error_too_many_rules">
+        <item quantity="one">Obsługiwana jest najwyżej %1$d reguła.</item>
+        <item quantity="few">Obsługiwane są najwyżej %1$d reguły.</item>
+        <item quantity="many">Obsługiwanych jest najwyżej %1$d reguł.</item>
+        <item quantity="other">Obsługiwanych jest najwyżej %1$d reguł.</item>
+    </plurals>
+    <string name="tunnel_start_failed">Uruchomienie nie powiodło się · zablokowano, ponawiam…</string>
+
+    <!-- Multi-AP discovery, learning mode & TLS certificate pinning (0.2.0) -->
+    <string name="ap_picker_title">Znaleziono dodatkowe punkty dostępowe</string>
+    <string name="ap_picker_text">Znaleziono też te pasma lub punkty dostępowe dla „%1$s”. Zaznaczone pozycje zostaną zapisane razem z bieżącym punktem dostępowym.</string>
+    <string name="band_2_4">2,4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">Ucz się punktów dostępowych (10 min)</string>
+    <string name="learn_title">Uczenie punktów: %1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="one">Przejdź się po budynku, aby zebrać pasujące punkty dostępowe (pozostała %1$d min).</item>
+        <item quantity="few">Przejdź się po budynku, aby zebrać pasujące punkty dostępowe (pozostały %1$d min).</item>
+        <item quantity="many">Przejdź się po budynku, aby zebrać pasujące punkty dostępowe (pozostało %1$d min).</item>
+        <item quantity="other">Przejdź się po budynku, aby zebrać pasujące punkty dostępowe (pozostało %1$d min).</item>
+    </plurals>
+    <string name="learn_expired">Czas uczenia minął. Sprawdź i zastosuj znalezione poniżej punkty dostępowe.</string>
+    <string name="learn_none_yet">Nie znaleziono jeszcze dodatkowych punktów dostępowych.</string>
+    <string name="action_scan_now">Skanuj teraz</string>
+    <string name="action_apply_learned">Zastosuj (%1$d)</string>
+    <plurals name="access_points_learned">
+        <item quantity="one">Dodano %1$d punkt dostępowy do reguły „%2$s”.</item>
+        <item quantity="few">Dodano %1$d punkty dostępowe do reguły „%2$s”.</item>
+        <item quantity="many">Dodano %1$d punktów dostępowych do reguły „%2$s”.</item>
+        <item quantity="other">Dodano %1$d punktu dostępowego do reguły „%2$s”.</item>
+    </plurals>
+    <string name="action_scan_visible_aps">Znajdź widoczne punkty dostępowe</string>
+    <plurals name="scan_aps_added">
+        <item quantity="one">Dodano %1$d widoczny punkt dostępowy.</item>
+        <item quantity="few">Dodano %1$d widoczne punkty dostępowe.</item>
+        <item quantity="many">Dodano %1$d widocznych punktów dostępowych.</item>
+        <item quantity="other">Dodano %1$d widocznego punktu dostępowego.</item>
+    </plurals>
+    <string name="scan_aps_none">Obecnie nie widać dodatkowych pasujących punktów dostępowych.</string>
+    <string name="scan_aps_no_ssid">Najpierw wpisz SSID (lub połącz się z siecią Wi-Fi).</string>
+    <string name="rule_group_tls">Przypięcie certyfikatu TLS (wiele punktów dostępowych)</string>
+    <string name="rule_help_tls">Opcjonalnie: przypnij certyfikat wewnętrznego serwera HTTPS (np. routera lub OPNsense). Działa z dowolną liczbą punktów dostępowych Wi-Fi bez wpisywania BSSID.</string>
+    <string name="rule_field_tls_host">Wewnętrzny host HTTPS lub IP</string>
+    <string name="rule_help_tls_host">Np. 192.168.1.1:443 lub router.home.lan (domyślny port 443).</string>
+    <string name="action_pin_tls">Pobierz i przypnij certyfikat</string>
+    <string name="action_pinning_tls">Sprawdzanie certyfikatu…</string>
+    <string name="action_remove_tls_pin">Usuń przypięcie TLS</string>
+    <string name="tls_error_host">Wpisz prawidłowy adres IP lub nazwę hosta (opcjonalnie :port).</string>
+    <string name="tls_error_no_network">Brak połączonej pasującej aktywnej sieci.</string>
+    <string name="tls_error_unreachable">Host jest nieosiągalny w tej sieci.</string>
+    <string name="tls_error_failed">Uzgodnienie TLS nie powiodło się – sprawdź hosta i port.</string>
+
+    <!-- Captive portal handling -->
+    <string name="notif_portal_channel">Portal uwierzytelniający</string>
+    <string name="notif_portal_channel_description">Powiadamia, gdy sieć Wi-Fi wymaga logowania w portalu, i udostępnia przycisk logowania jednym stuknięciem.</string>
+    <string name="notif_portal_title">Wymagane logowanie do Wi-Fi</string>
+    <string name="notif_portal_text">Ruch jest zablokowany. Wbudowany ekran logowania Androida może połączyć się bezpośrednio albo możesz zezwolić na logowanie w przeglądarce na 5 min.</string>
+    <string name="settings_portal_title">Portale uwierzytelniające</string>
+    <string name="settings_auto_portal_title">Wstrzymuj krótko przy portalach uwierzytelniających</string>
+    <string name="settings_auto_portal_desc">Gdy Android wykryje stronę logowania Wi-Fi przy odblokowanym telefonie, automatycznie wstrzymaj WireGuard na 3 minuty. Inne aplikacje mogą w tym czasie wysyłać nieszyfrowany ruch w tej sieci Wi-Fi.</string>
+    <string name="settings_auto_portal_strict">Wyłączone w trybie ścisłym (Android blokuje połączenia bez VPN).</string>
+    <string name="settings_portal_default_note">Nawet gdy opcja jest wyłączona, wbudowany ekran logowania Wi-Fi Androida może łączyć się bezpośrednio, podczas gdy wszystkie pozostałe aplikacje pozostają zablokowane.</string>
+
+    <!-- Blocked / stalled WireGuard tunnel -->
+    <string name="notif_stall_channel">Alerty tunelu</string>
+    <string name="notif_stall_channel_description">Powiadamia, gdy tunel VPN nie otrzymuje odpowiedzi (np. gdy sieć Wi-Fi blokuje WireGuard).</string>
+    <string name="notif_stall_title">VPN nie odpowiada</string>
+    <string name="notif_stall_text">Ta sieć Wi-Fi może blokować WireGuard. Stuknij, aby zobaczyć dostępne opcje.</string>
+    <string name="stall_title">VPN nie odpowiada</string>
+    <string name="stall_text_wifi">Ta sieć Wi-Fi może blokować WireGuard (lub Twój serwer VPN jest nieosiągalny). Strony nie będą się ładować, dopóki tunel jest aktywny, ale Twoje dane pozostają chronione.</string>
+    <string name="stall_text_general">Twój serwer VPN nie odpowiada (może być offline albo ta sieć blokuje WireGuard). Strony nie będą się ładować, dopóki tunel jest aktywny, ale Twoje dane pozostają chronione.</string>
+    <string name="action_switch_mobile">Przełącz na dane komórkowe (zalecane)</string>
+    <string name="stall_mobile_hint">Wyłącz Wi-Fi w panelu internetu Androida – sieci komórkowe niemal nigdy nie blokują WireGuard.</string>
+    <string name="action_try_tunnel">Wypróbuj tunel %1$s</string>
+    <string name="action_try_other_tunnel">Wypróbuj inny tunel</string>
+    <string name="stall_other_tunnel_hint">Niektóre sieci blokują tylko domyślny port WireGuard – inny tunel (np. na UDP 443) może się połączyć.</string>
+    <string name="stall_strict_hint">Aktywny jest tryb ścisły: Android blokuje połączenia bez VPN. Zwykle pomaga przełączenie na dane komórkowe.</string>
+    <string name="action_continue_no_vpn_wifi">Użyj tego Wi-Fi bez VPN…</string>
+    <string name="action_continue_no_vpn">Kontynuuj bez VPN…</string>
+    <string name="confirm_stall_off_title">Użyć tej sieci bez VPN?</string>
+    <string name="confirm_stall_off_text">Ruch będzie odbywał się poza tunelem VPN, dopóki nie opuścisz tej sieci. Zwykłe strony HTTPS pozostają szyfrowane, ale operator sieci widzi, jakie domeny odwiedzasz. Po zmianie sieci ochrona włączy się ponownie automatycznie.</string>
+    <string name="action_switch_off_until_change">Wyłącz do zmiany sieci</string>
+
+    <!-- Battery, reconnect, Always-on VPN, rules backup & language (0.5.0) -->
+    <string name="action_remove_keepalive">Usuń Keepalive (oszczędza baterię)</string>
+    <string name="action_reconnect_tunnel">Połącz tunel ponownie</string>
+    <string name="stall_reconnect_hint">Ponownie uruchamia tunel i na nowo rozwiązuje dynamiczne adresy (DynDNS) bez obniżania poziomu ochrony.</string>
+    <string name="settings_always_on_title">Autostart i zawsze aktywna sieć VPN</string>
+    <string name="settings_always_on_desc">Włącz opcję „Zawsze aktywna sieć VPN” dla WG-AutoSwitch w ustawieniach VPN Androida, aby ochrona uruchamiała się automatycznie po ponownym uruchomieniu urządzenia. Włączenie tam opcji „Blokuj połączenia bez VPN” aktywuje tryb ścisły.</string>
+    <string name="action_open_vpn_settings">Otwórz ustawienia VPN Androida</string>
+    <string name="settings_backup_title">Kopia zapasowa reguł</string>
+    <string name="settings_backup_desc">Eksportuj lub importuj swoje reguły sieciowe i ustawienia jako plik JSON. Tunele WireGuard i klucze prywatne nigdy nie są dołączane.</string>
+    <string name="action_export_rules">Eksportuj reguły</string>
+    <string name="action_import_rules">Importuj reguły</string>
+    <string name="rules_exported">Wyeksportowano reguły.</string>
+    <plurals name="rules_imported">
+        <item quantity="one">Zaimportowano %1$d regułę.</item>
+        <item quantity="few">Zaimportowano %1$d reguły.</item>
+        <item quantity="many">Zaimportowano %1$d reguł.</item>
+        <item quantity="other">Zaimportowano %1$d reguły.</item>
+    </plurals>
+    <string name="rules_backup_failed">Nie udało się wyeksportować ani zaimportować reguł.</string>
+    <string name="settings_language_title">Język</string>
+    <string name="settings_language_desc">Wybierz osobny język dla WG-AutoSwitch w ustawieniach aplikacji Androida.</string>
+    <string name="action_change_language">Zmień język</string>
+</resources>

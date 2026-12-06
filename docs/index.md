@@ -52,7 +52,7 @@ Feedback and bug reports are very welcome on [GitHub Issues](https://github.com/
 - Kill switch: more protection at once, less protection only after a short, positive check
 - Captive portals (hotel, train): allow sign-in for 5 minutes, then protected again
 - Official WireGuard implementation; private keys encrypted in the Android Keystore
-- Light and dark look, 9 languages (English, German, French, Italian, Spanish, Dutch, Hausa, Yoruba, Igbo)
+- Light and dark look, 13 languages (English, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Polish, Japanese, Simplified Chinese, Hausa, Yoruba, Igbo)
 - Open source under the MIT licence
 
 ## About
