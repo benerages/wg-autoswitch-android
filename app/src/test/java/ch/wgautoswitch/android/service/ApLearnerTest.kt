@@ -61,7 +61,7 @@ class ApLearnerTest {
                 VisibleAp(ap1, "Home", setOf(Security.WPA3), 5180, -45), // already covered
             ),
         )
-        assertEquals(listOf(Mac.parse("7e:11:22:33:44", allowPrefix = true)), learner.snapshot()?.found)
+        assertEquals(listOf(Mac.parse("7e:11:22:33:44", allowPrefix = true)!!), learner.snapshot()?.found)
     }
 
     @Test fun expiresAfterDurationAndStopsCollecting() {
