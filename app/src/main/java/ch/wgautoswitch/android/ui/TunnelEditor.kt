@@ -58,8 +58,8 @@ data class EditorState(
  */
 internal object KeyMask {
     const val MASK = "••••••••••••••••"
-    private val PRIVATE = Regex("""(?im)^(\s*PrivateKey\s*=\s*)(\S+)\s*$""")
-    private val SECRET = Regex("""(?im)^(\s*(?:PrivateKey|PresharedKey)\s*=\s*)(\S+)\s*$""")
+    private val PRIVATE = Regex("""(?im)^([ \t]*PrivateKey[ \t]*=[ \t]*)(\S+)[ \t]*$""")
+    private val SECRET = Regex("""(?im)^([ \t]*(?:PrivateKey|PresharedKey)[ \t]*=[ \t]*)(\S+)[ \t]*$""")
 
     fun privateKey(text: String): String? = PRIVATE.find(text)?.groupValues?.get(2)
     fun secrets(text: String): List<String> = SECRET.findAll(text).map { it.groupValues[2] }.toList()
