@@ -223,8 +223,8 @@
     <string name="rule_field_kind">Netztyp</string>
     <string name="rule_field_action">Was in diesem Netz passiert</string>
     <string name="rule_need_tunnel">Jedes ausgefüllte Merkmal muss passen. Mindestens eines ist nötig.</string>
-    <string name="rule_need_trusted_wifi">«Vertraut» braucht SSID, mindestens eine BSSID und einen geschützten Sicherheitstyp (WPA2, WPA3 oder Enterprise).</string>
-    <string name="rule_need_trusted_ethernet">«Vertraut» braucht DNS-Suchdomäne und Gateway-IP.</string>
+    <string name="rule_need_trusted_wifi">«Vertraut» braucht SSID, mindestens eine BSSID und einen geschützten Sicherheitstyp (WPA2, WPA3 oder Enterprise) – oder SSID plus gepinntes TLS-Zertifikat.</string>
+    <string name="rule_need_trusted_ethernet">«Vertraut» braucht DNS-Suchdomäne und Gateway-IP – oder ein gepinntes TLS-Zertifikat plus ein weiteres Merkmal.</string>
     <string name="rule_field_bssids">BSSIDs</string>
     <string name="rule_help_bssids">Eine pro Zeile. 5 Blöcke (z. B. 22:6a:1b:5b:f9) decken alle Bänder eines Access Points ab.</string>
     <string name="rule_security_any">Beliebig (nicht geprüft)</string>
@@ -263,4 +263,43 @@
         <item quantity="other">Es werden höchstens %1$d Regeln unterstützt.</item>
     </plurals>
     <string name="tunnel_start_failed">Start fehlgeschlagen · gesperrt, neuer Versuch …</string>
+
+    <!-- Multi-AP-Suche, Lernmodus & TLS-Zertifikat-Pinning (0.2.0) -->
+    <string name="ap_picker_title">Weitere Access Points gefunden</string>
+    <string name="ap_picker_text">Für «%1$s» wurden weitere Bänder oder Access Points gefunden. Ausgewählte Einträge werden zusammen mit dem aktuellen Access Point gespeichert.</string>
+    <string name="band_2_4">2,4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">Access Points einlernen (10 Min.)</string>
+    <string name="learn_title">Lernmodus: %1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="one">Geh durch das Gebäude, um passende Access Points einzusammeln (noch %1$d Min.).</item>
+        <item quantity="other">Geh durch das Gebäude, um passende Access Points einzusammeln (noch %1$d Min.).</item>
+    </plurals>
+    <string name="learn_expired">Lernzeit abgelaufen. Prüfe die gefundenen Access Points und übernimm sie.</string>
+    <string name="learn_none_yet">Noch keine weiteren Access Points gefunden.</string>
+    <string name="action_scan_now">Jetzt scannen</string>
+    <string name="action_apply_learned">Übernehmen (%1$d)</string>
+    <plurals name="access_points_learned">
+        <item quantity="one">%1$d Access Point zur Regel «%2$s» hinzugefügt.</item>
+        <item quantity="other">%1$d Access Points zur Regel «%2$s» hinzugefügt.</item>
+    </plurals>
+    <string name="action_scan_visible_aps">Sichtbare Access Points suchen</string>
+    <plurals name="scan_aps_added">
+        <item quantity="one">%1$d sichtbarer Access Point hinzugefügt.</item>
+        <item quantity="other">%1$d sichtbare Access Points hinzugefügt.</item>
+    </plurals>
+    <string name="scan_aps_none">Aktuell keine weiteren passenden Access Points sichtbar.</string>
+    <string name="scan_aps_no_ssid">Erst eine SSID eingeben (oder mit dem WLAN verbinden).</string>
+    <string name="rule_group_tls">TLS-Zertifikat-Pin (viele Access Points)</string>
+    <string name="rule_help_tls">Optional: Pinnt das Zertifikat eines internen HTTPS-Servers (z. B. Router oder OPNsense). Funktioniert mit beliebig vielen Access Points ganz ohne BSSID-Liste.</string>
+    <string name="rule_field_tls_host">Interner HTTPS-Host oder IP</string>
+    <string name="rule_help_tls_host">Z. B. 192.168.1.1:443 oder router.home.lan (Standard-Port 443).</string>
+    <string name="action_pin_tls">Zertifikat abrufen &amp; pinnen</string>
+    <string name="action_pinning_tls">Prüfe Zertifikat …</string>
+    <string name="action_remove_tls_pin">TLS-Pin entfernen</string>
+    <string name="tls_error_host">Gültige IP-Adresse oder Hostname eingeben (optional :Port).</string>
+    <string name="tls_error_no_network">Kein passendes aktives Netz verbunden.</string>
+    <string name="tls_error_unreachable">Host ist in diesem Netz nicht erreichbar.</string>
+    <string name="tls_error_failed">TLS-Handshake fehlgeschlagen – Host und Port prüfen.</string>
 </resources>

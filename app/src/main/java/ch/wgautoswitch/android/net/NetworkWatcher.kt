@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import ch.wgautoswitch.decide.Iface
 import ch.wgautoswitch.decide.markMobileBackup
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Event-driven view of all non-VPN networks (A1, A7). No polling: Android calls us,
@@ -36,7 +37,11 @@ class NetworkWatcher(
 
     // Accessed only on handler's thread (all callbacks are delivered there)
     private val networks = LinkedHashMap<Network, State>()
+    private val byHandle = ConcurrentHashMap<Long, Network>()
     private var registered = false
+
+    /** Thread-safe lookup of the Android [Network] for an [Iface.handle] (e.g. for TLS pin probes). */
+    fun networkFor(handle: Long): Network? = byHandle[handle]
 
     private val callback: ConnectivityManager.NetworkCallback =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -73,11 +78,13 @@ class NetworkWatcher(
             // already unregistered
         }
         // Forget all state; on the handler's own thread at once, so a quick restart starts clean
+        byHandle.clear()
         if (Looper.myLooper() == handler.looper) networks.clear() else handler.post { networks.clear() }
     }
 
     private fun update(network: Network, caps: NetworkCapabilities?, lp: LinkProperties?) {
         val s = networks.getOrPut(network) { State() }
+        byHandle[network.networkHandle] = network
         if (caps != null) s.caps = caps
         if (lp != null) s.lp = lp
         emit()
@@ -85,6 +92,7 @@ class NetworkWatcher(
 
     private fun lost(network: Network) {
         networks.remove(network)
+        byHandle.remove(network.networkHandle)
         emit()
     }
 

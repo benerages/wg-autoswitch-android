@@ -63,6 +63,7 @@ sealed interface Message {
     data class TunnelSaved(val tunnel: String, val warnings: List<TunnelImport.Warning>) : Message
     data object TooManyTunnels : Message
     data object TooManyRules : Message
+    data class AccessPointsLearned(val ruleName: String, val count: Int) : Message
 }
 
 /**
@@ -126,6 +127,12 @@ internal fun MessageHint(m: Message) {
             R.plurals.error_too_many_rules,
             ch.wgautoswitch.decide.MAX_RULES,
             ch.wgautoswitch.decide.MAX_RULES,
+        )
+        is Message.AccessPointsLearned -> LocalResources.current.getQuantityString(
+            R.plurals.access_points_learned,
+            m.count,
+            m.count,
+            m.ruleName,
         )
     }
     val warn = m is Message.SaveFailed || m is Message.ImportFailed ||

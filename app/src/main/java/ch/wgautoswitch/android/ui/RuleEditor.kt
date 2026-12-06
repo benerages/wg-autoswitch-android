@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -39,6 +40,9 @@ import ch.wgautoswitch.android.ui.RuleForm.Field
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Security
+import ch.wgautoswitch.decide.TlsPin
+
+enum class TlsProbeError { INVALID_HOST, NO_NETWORK, UNREACHABLE, TLS_FAILED }
 
 /** What the rule editor works on. [index] null = new rule (appended at the end). */
 data class RuleEditorState(
@@ -48,7 +52,19 @@ data class RuleEditorState(
     val tunnels: List<String>,
     /** Set by the activity after a failed save. */
     val errors: Set<Error> = emptySet(),
-)
+    /** Host[:port] typed into the TLS pin helper field. */
+    val tlsHost: String = "",
+    val tlsProbing: Boolean = false,
+    val tlsError: TlsProbeError? = null,
+    /** Feedback after clicking "Find visible APs". */
+    val scanNote: ScanNote? = null,
+) {
+    sealed interface ScanNote {
+        data class Added(val count: Int) : ScanNote
+        data object NoneFound : ScanNote
+        data object NoSsid : ScanNote
+    }
+}
 
 /**
  * Rule editor (A12): every property of a rule, checked with exactly the same rules as
@@ -59,6 +75,9 @@ data class RuleEditorState(
 fun RuleEditor(
     state: RuleEditorState,
     onChange: (RuleForm) -> Unit,
+    onScanAps: () -> Unit,
+    onTlsHostChange: (String) -> Unit,
+    onProbeTls: () -> Unit,
     onSave: (index: Int?, form: RuleForm) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -150,6 +169,21 @@ fun RuleEditor(
                 monospace = true,
                 keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
             )
+            OutlinedButton(onClick = onScanAps, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_scan_visible_aps))
+            }
+            state.scanNote?.let { note ->
+                val res = LocalResources.current
+                Text(
+                    when (note) {
+                        is RuleEditorState.ScanNote.Added -> res.getQuantityString(R.plurals.scan_aps_added, note.count, note.count)
+                        RuleEditorState.ScanNote.NoneFound -> stringResource(R.string.scan_aps_none)
+                        RuleEditorState.ScanNote.NoSsid -> stringResource(R.string.scan_aps_no_ssid)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(stringResource(R.string.label_security), style = MaterialTheme.typography.bodyMedium)
             Column(Modifier.selectableGroup()) {
                 Choice(stringResource(R.string.rule_security_any), f.security == null) { onChange(f.copy(security = null)) }
@@ -164,6 +198,35 @@ fun RuleEditor(
         Field(stringResource(R.string.label_dns), f.dnsSuffix, { onChange(f.copy(dnsSuffix = it)) }, errors.messageFor(Field.DNS), keyboard = ascii)
         Field(stringResource(R.string.label_gateway), f.gatewayIp, { onChange(f.copy(gatewayIp = it)) }, errors.messageFor(Field.GATEWAY), keyboard = ascii)
         Field(stringResource(R.string.label_dhcp), f.dhcpServer, { onChange(f.copy(dhcpServer = it)) }, errors.messageFor(Field.DHCP), keyboard = ascii)
+
+        GroupTitle(stringResource(R.string.rule_group_tls))
+        Text(
+            stringResource(R.string.rule_help_tls),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        f.tlsPin?.let { pin ->
+            val display = TlsPin.parse(pin)?.let { "${it.endpoint()} · ${it.shortFingerprint()}" } ?: pin
+            Property(stringResource(R.string.label_tls_pin), display)
+            OutlinedButton(onClick = { onChange(f.copy(tlsPin = null)) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_remove_tls_pin))
+            }
+        }
+        Field(
+            label = stringResource(R.string.rule_field_tls_host),
+            value = state.tlsHost,
+            onChange = onTlsHostChange,
+            error = state.tlsError?.let { tlsErrorText(it) },
+            help = stringResource(R.string.rule_help_tls_host),
+            keyboard = ascii,
+        )
+        OutlinedButton(
+            onClick = onProbeTls,
+            enabled = !state.tlsProbing && state.tlsHost.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(if (state.tlsProbing) R.string.action_pinning_tls else R.string.action_pin_tls))
+        }
 
         errors.messageFor(Field.STRENGTH)?.let { ErrorText(it) }
         ButtonFlow {
@@ -228,6 +291,16 @@ private fun Field(
 
 /** Generous upper bound per field (the longest valid value is a 255-character domain). */
 private const val MAX_FIELD = 600
+
+@Composable
+private fun tlsErrorText(e: TlsProbeError): String = stringResource(
+    when (e) {
+        TlsProbeError.INVALID_HOST -> R.string.tls_error_host
+        TlsProbeError.NO_NETWORK -> R.string.tls_error_no_network
+        TlsProbeError.UNREACHABLE -> R.string.tls_error_unreachable
+        TlsProbeError.TLS_FAILED -> R.string.tls_error_failed
+    },
+)
 
 @Composable
 private fun Set<Error>.messageFor(field: Field): String? {

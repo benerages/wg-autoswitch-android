@@ -27,6 +27,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import ch.wgautoswitch.android.net.NetworkWatcher
+import ch.wgautoswitch.android.net.TlsProber
+import ch.wgautoswitch.android.net.WifiScanner
+import ch.wgautoswitch.android.service.ApLearner
 import ch.wgautoswitch.android.service.Command
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
@@ -36,6 +39,7 @@ import ch.wgautoswitch.android.store.RulesCodec
 import ch.wgautoswitch.android.store.RulesStore
 import ch.wgautoswitch.android.store.TunnelImport
 import ch.wgautoswitch.android.store.TunnelStore
+import ch.wgautoswitch.android.ui.ApPickerState
 import ch.wgautoswitch.android.ui.CurrentNetworkState
 import ch.wgautoswitch.android.ui.EditorState
 import ch.wgautoswitch.android.ui.LocationHint
@@ -47,6 +51,7 @@ import ch.wgautoswitch.android.ui.NetworkItem
 import ch.wgautoswitch.android.ui.RuleEditorState
 import ch.wgautoswitch.android.ui.RuleForm
 import ch.wgautoswitch.android.ui.Tab
+import ch.wgautoswitch.android.ui.TlsProbeError
 import ch.wgautoswitch.android.ui.UiState
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.android.ui.theme.ThemePreference
@@ -55,10 +60,14 @@ import ch.wgautoswitch.decide.Iface
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.MAX_RULES
 import ch.wgautoswitch.decide.MAX_TUNNELS
+import ch.wgautoswitch.decide.Mac
 import ch.wgautoswitch.decide.Rule
 import ch.wgautoswitch.decide.Security
+import ch.wgautoswitch.decide.TlsPin
 import ch.wgautoswitch.decide.classify
+import ch.wgautoswitch.decide.groupMatchingAps
 import ch.wgautoswitch.decide.isValidTunnelName
+import ch.wgautoswitch.decide.mergeBssids
 import ch.wgautoswitch.decide.suggestForNetwork
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -86,7 +95,11 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private val serviceListener: (Engine.Snapshot?) -> Unit = { s ->
         update { it.copy(snapshot = s, stats = if (s == null) null else it.stats) }
-        refreshLog()
+        refresh()
+    }
+
+    private val learningListener: (ApLearner.Session?) -> Unit = { session ->
+        update { it.copy(learning = session) }
     }
 
     private val locationRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -132,6 +145,10 @@ class MainActivity : ComponentActivity(), MainActions {
         update { (restored ?: it).copy(themeMode = themePreference.mode, appVersion = appVersion()) }
         watcher = NetworkWatcher(this, main) { list ->
             ifaces = list
+            ServiceState.feedLearningIfaces(list)
+            if (ServiceState.learningSnapshot()?.expired == false) {
+                ServiceState.feedLearningScan(WifiScanner.read(this))
+            }
             refresh()
         }
         setContent {
@@ -158,6 +175,7 @@ class MainActivity : ComponentActivity(), MainActions {
         super.onStart()
         watcher.start()
         ServiceState.observe(serviceListener)
+        ServiceState.observeLearning(learningListener)
         update { it.copy(visible = true) }
         refresh()
     }
@@ -165,6 +183,7 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun onStop() {
         watcher.stop()
         ServiceState.remove(serviceListener)
+        ServiceState.removeLearning(learningListener)
         update { it.copy(visible = false, message = null, stats = null) }
         super.onStop()
     }
@@ -191,6 +210,7 @@ class MainActivity : ComponentActivity(), MainActions {
             outState.putString(KEY_RULE_GATEWAY, f.gatewayIp)
             outState.putString(KEY_RULE_DHCP, f.dhcpServer)
             outState.putString(KEY_RULE_TLS_PIN, f.tlsPin)
+            outState.putString(KEY_RULE_TLS_HOST, re.tlsHost)
         }
         // Keep the tunnel editor draft in-process only (never write private keys into Binder IPC)
         retainedEditor = s.editor
@@ -223,6 +243,7 @@ class MainActivity : ComponentActivity(), MainActions {
                 ),
                 tunnels = b.getStringArrayList(KEY_RULE_TUNNELS).orEmpty(),
                 errors = errors,
+                tlsHost = b.getString(KEY_RULE_TLS_HOST).orEmpty(),
             )
         } else {
             null
@@ -537,8 +558,32 @@ class MainActivity : ComponentActivity(), MainActions {
 
     // ------------------------------------------------------------ rules
 
-    /** Appends the rule: existing rules keep their order (first match wins). */
+    /**
+     * Saves a trusted network rule. For Wi-Fi, runs a one-shot foreground scan so additional
+     * frequency bands and neighbouring access points of the same network can be included at once.
+     */
     override fun saveTrusted(rule: Rule) {
+        val ssid = rule.ssid
+        if (rule.kind == Kind.WIFI && rule.tunnel == null && ssid != null) {
+            val extra = groupMatchingAps(ssid, rule.security, WifiScanner.read(this), rule.bssids)
+            if (extra.isNotEmpty()) {
+                update { it.copy(apPicker = ApPickerState(rule, extra)) }
+                return
+            }
+        }
+        persistTrustedRule(rule)
+    }
+
+    override fun confirmApPicker(selected: Set<Mac>) {
+        val picker = ui.value.apPicker ?: return
+        update { it.copy(apPicker = null) }
+        val merged = picker.rule.copy(bssids = mergeBssids(picker.rule.bssids, selected))
+        persistTrustedRule(merged)
+    }
+
+    override fun dismissApPicker() = update { it.copy(apPicker = null) }
+
+    private fun persistTrustedRule(rule: Rule) {
         var addedAp = false
         var tooMany = false
         val ok = updateRules { file ->
@@ -565,6 +610,39 @@ class MainActivity : ComponentActivity(), MainActions {
         )
     }
 
+    override fun startLearning(index: Int) {
+        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
+        val rule = loaded.file.rules.getOrNull(index) ?: return
+        ServiceState.startLearning(rule) ?: return
+        ServiceState.feedLearningIfaces(ifaces)
+        ServiceState.feedLearningScan(WifiScanner.read(this))
+    }
+
+    override fun scanLearningNow() {
+        ServiceState.feedLearningIfaces(ifaces)
+        ServiceState.feedLearningScan(WifiScanner.read(this))
+    }
+
+    override fun applyLearning() {
+        val session = ServiceState.learningSnapshot() ?: return
+        val found = session.found
+        if (found.isEmpty()) {
+            ServiceState.stopLearning()
+            return
+        }
+        val ok = updateRules { file ->
+            val at = file.rules.indexOfFirst { it.name.equals(session.ruleName, ignoreCase = true) }
+            if (at < 0) return@updateRules null
+            val target = file.rules[at]
+            val merged = target.copy(bssids = mergeBssids(target.bssids, found))
+            file.copy(rules = file.rules.mapIndexed { i, r -> if (i == at) merged else r })
+        }
+        ServiceState.stopLearning()
+        show(if (ok) Message.AccessPointsLearned(session.ruleName, found.size) else Message.SaveFailed)
+    }
+
+    override fun cancelLearning() = ServiceState.stopLearning()
+
     override fun moveRule(index: Int, delta: Int) {
         updateRules { file ->
             val rules = file.rules.toMutableList()
@@ -578,19 +656,126 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun editRule(index: Int) {
         val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
         val r = loaded.file.rules.getOrNull(index) ?: return
-        update { it.copy(ruleEditor = RuleEditorState(index, RuleForm.of(r), tunnelStore.names().sorted()), message = null) }
+        val defaultHost = r.tlsPin?.let { TlsPin.parse(it)?.endpoint() } ?: r.gatewayIp.orEmpty()
+        update {
+            it.copy(
+                ruleEditor = RuleEditorState(index, RuleForm.of(r), tunnelStore.names().sorted(), tlsHost = defaultHost),
+                message = null,
+            )
+        }
     }
 
     override fun newRule() {
         val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
         val taken = loaded.file.rules.map { it.name.lowercase() }.toSet()
         val name = generateSequence(1) { it + 1 }.map { "rule-$it" }.first { it !in taken }
-        update { it.copy(ruleEditor = RuleEditorState(null, RuleForm(name = name), tunnelStore.names().sorted()), message = null) }
+        val activeGw = ifaces.firstOrNull { it.carriesTraffic }?.gatewayIp.orEmpty()
+        update {
+            it.copy(
+                ruleEditor = RuleEditorState(null, RuleForm(name = name), tunnelStore.names().sorted(), tlsHost = activeGw),
+                message = null,
+            )
+        }
     }
 
     override fun updateRuleForm(form: RuleForm) = update {
         val editor = it.ruleEditor ?: return@update it
-        it.copy(ruleEditor = editor.copy(form = form))
+        it.copy(ruleEditor = editor.copy(form = form, scanNote = null))
+    }
+
+    override fun scanApsForRuleEditor() {
+        val editor = ui.value.ruleEditor ?: return
+        var form = editor.form
+        // If SSID is still empty, prefill from the currently connected Wi-Fi
+        if (form.ssid.isEmpty()) {
+            val activeWifi = ifaces.firstOrNull { it.kind == Kind.WIFI && it.ssid != null }
+            val activeSsid = activeWifi?.ssid
+            if (activeWifi != null && activeSsid != null) {
+                form = form.copy(
+                    ssid = activeSsid,
+                    security = form.security ?: activeWifi.security?.takeIf { it.isProtected },
+                    gatewayIp = form.gatewayIp.ifEmpty { activeWifi.gatewayIp.orEmpty() },
+                )
+            }
+        }
+        if (form.ssid.isEmpty()) {
+            update { it.copy(ruleEditor = editor.copy(scanNote = RuleEditorState.ScanNote.NoSsid)) }
+            return
+        }
+        val currentMacs = form.bssids.split('\n', '\r', ',', ';')
+            .map { it.trim() }.filter { it.isNotEmpty() }
+            .mapNotNull { Mac.parse(it, allowPrefix = true) }
+        val groups = groupMatchingAps(form.ssid, form.security, WifiScanner.read(this), currentMacs)
+        // Also include the currently connected AP in case cached scan results are stale
+        val activeBssid = ifaces.firstOrNull {
+            it.kind == Kind.WIFI && it.ssid == form.ssid && it.security?.isProtected == true &&
+                (form.security == null || it.security == form.security)
+        }?.bssid?.takeIf { b -> currentMacs.none { it.matches(b) } }
+        val discovered = (groups.map { it.mac } + listOfNotNull(activeBssid)).distinct()
+        if (discovered.isEmpty()) {
+            update { it.copy(ruleEditor = editor.copy(form = form, scanNote = RuleEditorState.ScanNote.NoneFound)) }
+            return
+        }
+        val merged = mergeBssids(currentMacs, discovered)
+        val updatedForm = form.copy(bssids = merged.joinToString("\n"))
+        update {
+            it.copy(
+                ruleEditor = editor.copy(
+                    form = updatedForm,
+                    scanNote = RuleEditorState.ScanNote.Added(discovered.size),
+                ),
+            )
+        }
+    }
+
+    override fun updateTlsHost(host: String) = update {
+        val editor = it.ruleEditor ?: return@update it
+        it.copy(ruleEditor = editor.copy(tlsHost = host, tlsError = null))
+    }
+
+    override fun probeTlsPin() {
+        val editor = ui.value.ruleEditor ?: return
+        val endpoint = TlsPin.parseEndpoint(editor.tlsHost)
+        if (endpoint == null) {
+            update { it.copy(ruleEditor = editor.copy(tlsError = TlsProbeError.INVALID_HOST)) }
+            return
+        }
+        val targetIface = ifaces.firstOrNull { it.kind == editor.form.kind && it.carriesTraffic }
+            ?: ifaces.firstOrNull { it.kind == editor.form.kind }
+            ?: ifaces.firstOrNull { it.carriesTraffic }
+        val net = targetIface?.let { watcher.networkFor(it.handle) }
+        if (net == null) {
+            update { it.copy(ruleEditor = editor.copy(tlsError = TlsProbeError.NO_NETWORK)) }
+            return
+        }
+        val (host, port) = endpoint
+        update { it.copy(ruleEditor = editor.copy(tlsProbing = true, tlsError = null)) }
+        io.execute {
+            val result = TlsProber.fetchPin(net, host, port) { sock ->
+                WgasVpnService.instance?.protectSocket(sock) ?: true
+            }
+            main.post {
+                update { state ->
+                    val current = state.ruleEditor ?: return@update state
+                    when (result) {
+                        is TlsProber.FetchResult.Ok -> state.copy(
+                            ruleEditor = current.copy(
+                                form = current.form.copy(tlsPin = result.pin.format()),
+                                tlsHost = result.pin.endpoint(),
+                                tlsProbing = false,
+                                tlsError = null,
+                            ),
+                        )
+                        TlsProber.FetchResult.Unreachable -> state.copy(
+                            ruleEditor = current.copy(tlsProbing = false, tlsError = TlsProbeError.UNREACHABLE),
+                        )
+                        TlsProber.FetchResult.TlsFailed -> state.copy(
+                            ruleEditor = current.copy(tlsProbing = false, tlsError = TlsProbeError.TLS_FAILED),
+                        )
+                    }
+                }
+            }
+        }
     }
 
     override fun saveRule(index: Int?, form: RuleForm) {
@@ -652,13 +837,18 @@ class MainActivity : ComponentActivity(), MainActions {
         val failed = loaded as? RulesCodec.Result.Failed
         val tunnels = tunnelStore.names()
         val settings = file.settings(tunnels, lockdown = false)
+        val pinsOk = ServiceState.tlsPinsOk
+        val enriched = ifaces.map { f ->
+            val ok = pinsOk[f.handle]
+            if (ok.isNullOrEmpty()) f else f.copy(tlsPinsOk = ok)
+        }
         update {
             it.copy(
                 defaultTunnel = file.defaultTunnel,
                 rules = file.rules,
                 locationHint = computeLocationHint(file.rules),
                 network = CurrentNetworkState(
-                    networks = ifaces.map { f -> NetworkItem(classify(f, file.rules, settings), suggestForNetwork(f, file.rules)) },
+                    networks = enriched.map { f -> NetworkItem(classify(f, file.rules, settings), suggestForNetwork(f, file.rules)) },
                     tunnels = tunnels,
                     rulesError = failed?.let { e -> e.code.name to e.path },
                     locationGranted = granted(Manifest.permission.ACCESS_FINE_LOCATION),
@@ -727,6 +917,7 @@ class MainActivity : ComponentActivity(), MainActions {
         const val KEY_RULE_GATEWAY = "rule_gateway"
         const val KEY_RULE_DHCP = "rule_dhcp"
         const val KEY_RULE_TLS_PIN = "rule_tls_pin"
+        const val KEY_RULE_TLS_HOST = "rule_tls_host"
 
         /** Survives configuration changes in-process without placing private keys into Binder IPC. */
         var retainedEditor: EditorState? = null

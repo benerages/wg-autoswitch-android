@@ -40,9 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.theme.WgasTheme
+import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.MAX_RULES
 import ch.wgautoswitch.decide.Mac
 import ch.wgautoswitch.decide.Rule
+import ch.wgautoswitch.decide.TlsPin
 import ch.wgautoswitch.decide.ruleStrongEnough
 
 interface RuleActions {
@@ -50,6 +52,7 @@ interface RuleActions {
     fun deleteRule(index: Int)
     fun editRule(index: Int)
     fun newRule()
+    fun startLearning(index: Int)
 }
 
 /**
@@ -192,6 +195,12 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
                                 text = { Text(stringResource(R.string.action_edit)) },
                                 onClick = { menuOpen = false; actions.editRule(index) },
                             )
+                            if (r.kind == Kind.WIFI && r.tunnel == null && r.ssid != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_learn_aps)) },
+                                    onClick = { menuOpen = false; actions.startLearning(index) },
+                                )
+                            }
                             if (!isFirst) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.action_move_up)) },
@@ -225,7 +234,10 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
             r.dnsSuffix?.let { Property(stringResource(R.string.label_dns), it) }
             r.gatewayIp?.let { Property(stringResource(R.string.label_gateway), it) }
             r.dhcpServer?.let { Property(stringResource(R.string.label_dhcp), it) }
-            r.tlsPin?.let { Property(stringResource(R.string.label_tls_pin), it.ifEmpty { unknown }) }
+            r.tlsPin?.let {
+                val display = TlsPin.parse(it)?.let { p -> "${p.endpoint()} · ${p.shortFingerprint()}" } ?: it.ifEmpty { unknown }
+                Property(stringResource(R.string.label_tls_pin), display)
+            }
             if (!ruleStrongEnough(r)) {
                 Text(stringResource(R.string.rule_too_weak), color = sc.warnOnSurface, style = MaterialTheme.typography.bodyMedium)
             }
@@ -252,7 +264,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
 
 /** A full BSSID as is; a prefix with its open blocks shown as "xx", so it does not look cut off. */
 @Composable
-private fun bssidText(b: Mac): String {
+internal fun bssidText(b: Mac): String {
     if (!b.isPrefix) return b.toString()
     val pattern = b.toString() + ":xx".repeat(6 - b.size)
     return stringResource(if (b.size == 5) R.string.bssid_prefix_bands else R.string.bssid_prefix, pattern)

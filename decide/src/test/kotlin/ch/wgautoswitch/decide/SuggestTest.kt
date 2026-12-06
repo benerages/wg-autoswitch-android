@@ -117,4 +117,38 @@ class SuggestTest {
         val s = suggestForNetwork(net("22:6a:1b:5b:f9:64"), listOf(override, home))
         assertIs<Suggestion.Ok>(s)
     }
+
+    @Test fun parseScanCapabilitiesDetectsTransitionAndOpen() {
+        assertEquals(setOf(Security.WPA3, Security.WPA2), parseScanCapabilities("[WPA2-PSK+SAE-CCMP][RSN-PSK+SAE-CCMP][ESS]"))
+        assertEquals(setOf(Security.ENTERPRISE), parseScanCapabilities("[WPA2-EAP-CCMP][ESS]"))
+        assertEquals(setOf(Security.OPEN), parseScanCapabilities("[ESS]"))
+        assertEquals(setOf(Security.OWE), parseScanCapabilities("[RSN-OWE-CCMP][ESS]"))
+    }
+
+    @Test fun groupMatchingApsCollapsesBandsAndFiltersUnprotected() {
+        val scanned = listOf(
+            VisibleAp(Mac.parse("22:6a:1b:5b:f9:64")!!, "Mojo", setOf(Security.WPA2, Security.WPA3), 5180, -52),
+            VisibleAp(Mac.parse("22:6a:1b:5b:f9:62")!!, "Mojo", setOf(Security.WPA2, Security.WPA3), 2437, -48),
+            VisibleAp(Mac.parse("7e:11:22:33:44:01")!!, "Mojo", setOf(Security.WPA3), 6115, -65),
+            VisibleAp(Mac.parse("de:ad:be:ef:00:01")!!, "Mojo", setOf(Security.OPEN), 2412, -30),
+            VisibleAp(Mac.parse("aa:bb:cc:dd:ee:01")!!, "Other", setOf(Security.WPA3), 5180, -40),
+        )
+        val groups = groupMatchingAps("Mojo", Security.WPA3, scanned)
+        assertEquals(2, groups.size)
+        assertEquals(Mac.parse("22:6a:1b:5b:f9", allowPrefix = true), groups[0].mac)
+        assertEquals(setOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5), groups[0].bands)
+        assertEquals(Mac.parse("7e:11:22:33:44:01"), groups[1].mac)
+        assertEquals(setOf(WifiBand.GHZ_6), groups[1].bands)
+    }
+
+    @Test fun mergeBssidsCollapsesSiblingsAndDropsCovered() {
+        val merged = mergeBssids(
+            listOf(Mac.parse("22:6a:1b:5b:f9:64")!!),
+            listOf(Mac.parse("22:6a:1b:5b:f9:62")!!, Mac.parse("22:6a:1b:5b:f9:66")!!, Mac.parse("7e:11:22:33:44:01")!!),
+        )
+        assertEquals(
+            listOf(Mac.parse("22:6a:1b:5b:f9", allowPrefix = true), Mac.parse("7e:11:22:33:44:01")),
+            merged,
+        )
+    }
 }

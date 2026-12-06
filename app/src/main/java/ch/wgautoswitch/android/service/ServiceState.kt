@@ -2,6 +2,10 @@ package ch.wgautoswitch.android.service
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import ch.wgautoswitch.decide.Iface
+import ch.wgautoswitch.decide.Rule
+import ch.wgautoswitch.decide.VisibleAp
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -18,8 +22,16 @@ object ServiceState {
     var log: EventLog? = null
         internal set
 
+    /** Verified TLS pins per network handle, published by the service for the Status tab. */
+    @Volatile
+    var tlsPinsOk: Map<Long, Set<String>> = emptyMap()
+        internal set
+
+    private val learner = ApLearner(SystemClock::elapsedRealtime)
+
     private val main = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<(Engine.Snapshot?) -> Unit>()
+    private val learningListeners = CopyOnWriteArraySet<(ApLearner.Session?) -> Unit>()
 
     internal fun publish(s: Engine.Snapshot?) {
         snapshot = s
@@ -34,6 +46,46 @@ object ServiceState {
 
     fun remove(l: (Engine.Snapshot?) -> Unit) {
         listeners -= l
+    }
+
+    // ------------------------------------------------------------ AP learning session
+
+    fun learningSnapshot(): ApLearner.Session? = learner.snapshot()
+
+    fun startLearning(rule: Rule): ApLearner.Session? {
+        val s = learner.start(rule)
+        notifyLearning(s)
+        return s
+    }
+
+    fun stopLearning() {
+        learner.stop()
+        notifyLearning(null)
+    }
+
+    fun feedLearningIfaces(ifaces: List<Iface>) {
+        val before = learner.snapshot() ?: return
+        val after = learner.observeIfaces(ifaces)
+        if (after != before) notifyLearning(after)
+    }
+
+    fun feedLearningScan(scanned: List<VisibleAp>) {
+        val before = learner.snapshot() ?: return
+        val after = learner.observeScan(scanned)
+        if (after != before) notifyLearning(after)
+    }
+
+    fun observeLearning(l: (ApLearner.Session?) -> Unit) {
+        learningListeners += l
+        l(learner.snapshot())
+    }
+
+    fun removeLearning(l: (ApLearner.Session?) -> Unit) {
+        learningListeners -= l
+    }
+
+    private fun notifyLearning(s: ApLearner.Session?) {
+        main.post { learningListeners.forEach { it(s) } }
     }
 }
 

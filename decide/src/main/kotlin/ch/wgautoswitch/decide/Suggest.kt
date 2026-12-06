@@ -97,6 +97,101 @@ fun addBssid(list: List<Mac>, b: Mac): List<Mac> {
     return list.map { if (it == sibling) ap else it }
 }
 
+/**
+ * Merges [additional] into [base] (preserving existing prefixes and collapsing sibling
+ * bands of the same access point into 5-octet prefixes).
+ */
+fun mergeBssids(base: List<Mac>, additional: Collection<Mac>): List<Mac> {
+    var out = base
+    for (mac in additional) {
+        out = if (mac.isPrefix) {
+            if (out.any { it == mac }) out else out.filterNot { !it.isPrefix && mac.matches(it) } + mac
+        } else {
+            addBssid(out, mac)
+        }
+    }
+    return out
+}
+
+/** Wi-Fi frequency band derived from channel frequency in MHz. */
+enum class WifiBand { GHZ_2_4, GHZ_5, GHZ_6 }
+
+fun wifiBandOf(frequencyMhz: Int): WifiBand? = when (frequencyMhz) {
+    in 2400..2500 -> WifiBand.GHZ_2_4
+    in 4900..5900 -> WifiBand.GHZ_5
+    in 5925..7125 -> WifiBand.GHZ_6
+    else -> null
+}
+
+/** One access point radio seen in a foreground Wi-Fi scan. */
+data class VisibleAp(
+    val bssid: Mac,
+    val ssid: String,
+    /** Supported security types from capabilities (e.g. WPA2 + WPA3 in transition mode). */
+    val securities: Set<Security>,
+    val frequencyMhz: Int = 0,
+    val levelDbm: Int = -100,
+)
+
+/**
+ * Parses Android's ScanResult.capabilities string (e.g. "[WPA2-PSK+SAE-CCMP][RSN-PSK+SAE-CCMP][ESS]")
+ * into the set of supported [Security] types. Unknown/unprotected types never pass [Security.isProtected].
+ */
+fun parseScanCapabilities(capabilities: String): Set<Security> {
+    val upper = capabilities.uppercase()
+    val out = linkedSetOf<Security>()
+    if ("EAP" in upper) out += Security.ENTERPRISE
+    if ("SAE" in upper) out += Security.WPA3
+    if ("PSK" in upper) out += Security.WPA2
+    if ("WEP" in upper) out += Security.WEP
+    if ("OWE" in upper) out += Security.OWE
+    if (out.isEmpty()) out += Security.OPEN
+    return out
+}
+
+/**
+ * One selectable entry in the AP picker: either a single radio (6-octet MAC) or a collapsed
+ * multi-band access point (5-octet prefix) when several bands of the same AP were seen.
+ */
+data class ApGroup(
+    val mac: Mac,
+    val bands: Set<WifiBand>,
+    val radioCount: Int,
+    val bestLevelDbm: Int,
+)
+
+/**
+ * Filters scanned APs matching [ssid] and [security] (always protected) and groups sibling
+ * bands of the same access point (identical first 5 octets) into one [ApGroup].
+ */
+fun groupMatchingAps(
+    ssid: String,
+    security: Security?,
+    scanned: Collection<VisibleAp>,
+    alreadyCovered: List<Mac> = emptyList(),
+): List<ApGroup> {
+    val filtered = scanned.filter { ap ->
+        ap.ssid == ssid &&
+            ap.securities.any { it.isProtected } &&
+            (security == null || security in ap.securities) &&
+            alreadyCovered.none { it.matches(ap.bssid) }
+    }
+    if (filtered.isEmpty()) return emptyList()
+    // Group by 5-octet AP prefix so multi-band APs appear once with all their bands
+    val byPrefix = filtered.groupBy { it.bssid.prefix(5) }
+    return byPrefix.map { (prefix, radios) ->
+        val distinctMacs = radios.map { it.bssid }.distinct()
+        val mac = if (distinctMacs.size > 1) prefix else distinctMacs.single()
+        val bands = radios.mapNotNull { wifiBandOf(it.frequencyMhz) }.toSortedSet()
+        ApGroup(
+            mac = mac,
+            bands = bands,
+            radioCount = distinctMacs.size,
+            bestLevelDbm = radios.maxOf { it.levelDbm },
+        )
+    }.sortedByDescending { it.bestLevelDbm }
+}
+
 /** Keeps [A-Za-z0-9_.-], replaces everything else with '-', at most 40 characters. */
 private fun slug(s: String): String {
     val out = s.map { if (it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_.-") it else '-' }

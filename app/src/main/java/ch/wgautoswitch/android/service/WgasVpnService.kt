@@ -11,6 +11,7 @@ import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.service.quicksettings.TileService
 import ch.wgautoswitch.android.net.NetworkWatcher
+import ch.wgautoswitch.android.net.TlsProber
 import ch.wgautoswitch.android.service.Engine.Failure
 import ch.wgautoswitch.android.service.Engine.Timer
 import ch.wgautoswitch.android.service.EventLog.ErrorCode
@@ -22,13 +23,18 @@ import ch.wgautoswitch.decide.ConfigError
 import ch.wgautoswitch.decide.Iface
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Target
+import ch.wgautoswitch.decide.TlsPin
+import ch.wgautoswitch.decide.ruleMatches
 import ch.wgautoswitch.decide.validate
 import com.wireguard.android.backend.BackendException
 import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
 import java.io.File
 import java.io.IOException
+import java.net.Socket
 import java.util.EnumMap
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * WgasVpnService – VpnService and foreground service in one (A8, A9).
@@ -62,12 +68,17 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private var stopping = false
     private val timers = EnumMap<Timer, Runnable>(Timer::class.java)
     private val mainHandler = Handler(android.os.Looper.getMainLooper())
+    private lateinit var probeExecutor: ExecutorService
+    private var rawIfaces: List<Iface> = emptyList()
+    private val tlsOk = HashMap<Long, MutableSet<String>>()
+    private val tlsChecked = HashMap<Long, MutableSet<String>>()
 
     override fun onCreate() {
         super.onCreate()                       // completes GoBackend's service future with this instance
         instance = this
         thread = HandlerThread("wgas").apply { start() }
         handler = Handler(thread.looper)
+        probeExecutor = Executors.newSingleThreadExecutor()
         backend = GoBackend(applicationContext)
         rulesStore = RulesStore(this)
         tunnelStore = TunnelStore(this)
@@ -113,10 +124,14 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
                 Command.Reload -> {
                     if (wifiHidden) watcher?.let { it.stop(); it.start() }
+                    tlsChecked.clear()
+                    probeNeededTls(rawIfaces)
+                    e?.onNetworks(enrichWithTls(rawIfaces))
                     e?.reload()
                 }
                 Command.RefreshNetworks -> {
                     watcher?.let { it.stop(); it.start() }
+                    tlsChecked.clear()
                     e?.reload()
                 }
                 is Command.TunnelChanged -> e?.tunnelChanged(c.oldName, c.newName)
@@ -145,15 +160,75 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         }
     }
 
+    /** Protects a socket opened by the UI (e.g. TLS pin capture while the VPN is active). */
+    fun protectSocket(socket: Socket): Boolean = protect(socket)
+
     private fun ensureStarted() {
         if (engine != null) return
         val e = Engine(this, ::inputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis)
         engine = e
         e.start()
         watcher = NetworkWatcher(this, handler) { list ->
+            rawIfaces = list
             noteHiddenWifi(list)
-            e.onNetworks(list)
+            ServiceState.feedLearningIfaces(list)
+            pruneTlsCaches(list)
+            e.onNetworks(enrichWithTls(list))
+            probeNeededTls(list)
         }.also { it.start() }
+    }
+
+    private fun pruneTlsCaches(list: List<Iface>) {
+        val handles = list.mapTo(HashSet()) { it.handle }
+        val changed = tlsOk.keys.retainAll(handles)
+        tlsChecked.keys.retainAll(handles)
+        if (changed) publishTlsPins()
+    }
+
+    private fun enrichWithTls(list: List<Iface>): List<Iface> = list.map { f ->
+        val ok = tlsOk[f.handle]
+        if (ok.isNullOrEmpty()) f else f.copy(tlsPinsOk = ok.toSet())
+    }
+
+    private fun publishTlsPins() {
+        ServiceState.tlsPinsOk = tlsOk.mapValues { (_, v) -> v.toSet() }
+    }
+
+    /**
+     * Runs a one-shot TLS certificate pin probe on [probeExecutor] only when a rule with a valid
+     * [TlsPin] already matches an active interface in all other properties. Never polls.
+     */
+    private fun probeNeededTls(list: List<Iface>) {
+        if (list.isEmpty()) return
+        val inp = inputs()
+        val pinRules = inp.rules.mapNotNull { r ->
+            val raw = r.tlsPin ?: return@mapNotNull null
+            val parsed = TlsPin.parse(raw) ?: return@mapNotNull null
+            Triple(r, raw, parsed)
+        }
+        if (pinRules.isEmpty()) return
+
+        val relevant = list.filter { it.carriesTraffic }.ifEmpty { list }
+        for (f in relevant) {
+            val handle = f.handle
+            val net = watcher?.networkFor(handle) ?: continue
+            for ((rule, rawPin, parsed) in pinRules) {
+                if (!ruleMatches(rule.copy(tlsPin = null), f)) continue
+                val checked = tlsChecked.getOrPut(handle) { mutableSetOf() }
+                if (!checked.add(rawPin)) continue
+                probeExecutor.execute {
+                    val ok = TlsProber.verify(net, parsed) { sock -> protect(sock) }
+                    handler.post {
+                        if (rawIfaces.none { it.handle == handle }) return@post
+                        if (ok) {
+                            tlsOk.getOrPut(handle) { mutableSetOf() } += rawPin
+                            publishTlsPins()
+                            engine?.onNetworks(enrichWithTls(rawIfaces))
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -309,6 +384,10 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         watcher?.stop()
         watcher = null
         engine = null
+        rawIfaces = emptyList()
+        tlsOk.clear()
+        tlsChecked.clear()
+        ServiceState.tlsPinsOk = emptyMap()
         off()
         ServiceState.publish(null)
         TileService.requestListeningState(this, ComponentName(this, WgasTileService::class.java))
@@ -318,6 +397,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     override fun onDestroy() {
         stopping = true
+        probeExecutor.shutdownNow()
         handler.removeCallbacksAndMessages(null)
         handler.post {
             watcher?.stop()
@@ -334,6 +414,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         watcher?.stop()
         blockFd?.closeQuietly()
         blockFd = null
+        ServiceState.tlsPinsOk = emptyMap()
         if (instance === this) instance = null
         ServiceState.publish(null)
         TileService.requestListeningState(this, ComponentName(this, WgasTileService::class.java))

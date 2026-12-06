@@ -31,10 +31,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
+import ch.wgautoswitch.android.service.ApLearner
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
 import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.ui.theme.ThemeMode
+import ch.wgautoswitch.decide.Mac
 import ch.wgautoswitch.decide.Rule
 import ch.wgautoswitch.decide.Target
 import kotlinx.coroutines.delay
@@ -55,6 +57,8 @@ data class UiState(
     val message: Message? = null,
     val editor: EditorState? = null,
     val ruleEditor: RuleEditorState? = null,
+    val apPicker: ApPickerState? = null,
+    val learning: ApLearner.Session? = null,
     /** Prominent disclosure before a location permission prompt (Google Play policy). */
     val locationDisclosure: LocationRequest? = null,
     /** Settings page (appearance, about) behind the gear on the status tab. */
@@ -74,8 +78,16 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun saveTunnel(oldName: String, newName: String, text: String)
     fun closeEditor()
     fun updateRuleForm(form: RuleForm)
+    fun scanApsForRuleEditor()
+    fun updateTlsHost(host: String)
+    fun probeTlsPin()
     fun saveRule(index: Int?, form: RuleForm)
     fun closeRuleEditor()
+    fun confirmApPicker(selected: Set<Mac>)
+    fun dismissApPicker()
+    fun scanLearningNow()
+    fun applyLearning()
+    fun cancelLearning()
     fun acceptLocationDisclosure()
     fun dismissLocationDisclosure()
     fun closeSettings()
@@ -91,6 +103,9 @@ fun MainScreen(state: UiState, actions: MainActions) {
     if (state.locationDisclosure != null) {
         LocationDisclosureDialog(actions::acceptLocationDisclosure, actions::dismissLocationDisclosure)
     }
+    state.apPicker?.let { picker ->
+        ApPickerDialog(picker, actions::confirmApPicker, actions::dismissApPicker)
+    }
     val editor = state.editor
     if (editor != null) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
@@ -101,7 +116,16 @@ fun MainScreen(state: UiState, actions: MainActions) {
     val ruleEditor = state.ruleEditor
     if (ruleEditor != null) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-            RuleEditor(ruleEditor, actions::updateRuleForm, actions::saveRule, actions::closeRuleEditor, Modifier.padding(inner))
+            RuleEditor(
+                ruleEditor,
+                actions::updateRuleForm,
+                actions::scanApsForRuleEditor,
+                actions::updateTlsHost,
+                actions::probeTlsPin,
+                actions::saveRule,
+                actions::closeRuleEditor,
+                Modifier.padding(inner),
+            )
         }
         return
     }
@@ -141,6 +165,12 @@ fun MainScreen(state: UiState, actions: MainActions) {
     ) { inner ->
         val content: LazyListScope.() -> Unit = {
             state.message?.let { m -> item(key = "message") { MessageHint(m) } }
+            val learn = state.learning
+            if (learn != null && (state.tab == Tab.STATUS || state.tab == Tab.RULES)) {
+                item(key = "learning") {
+                    LearningBanner(learn, state.visible, actions::scanLearningNow, actions::applyLearning, actions::cancelLearning)
+                }
+            }
             when (state.tab) {
                 Tab.STATUS -> {
                     statusSection(state.snapshot, state.network.tunnels.isNotEmpty(), state.locationHint, state.stats, state.visible, actions)

@@ -225,8 +225,8 @@
     <string name="rule_field_kind">Network type</string>
     <string name="rule_field_action">What happens on this network</string>
     <string name="rule_need_tunnel">Every property you fill in must match. At least one is needed.</string>
-    <string name="rule_need_trusted_wifi">Trusted needs SSID, at least one BSSID and a protected security type (WPA2, WPA3 or Enterprise).</string>
-    <string name="rule_need_trusted_ethernet">Trusted needs DNS search domain and gateway IP.</string>
+    <string name="rule_need_trusted_wifi">Trusted needs SSID, at least one BSSID and a protected security type (WPA2, WPA3 or Enterprise) – or SSID plus a pinned TLS certificate.</string>
+    <string name="rule_need_trusted_ethernet">Trusted needs DNS search domain and gateway IP – or a pinned TLS certificate plus one other property.</string>
     <string name="rule_field_bssids">BSSIDs</string>
     <string name="rule_help_bssids">One per line. 5 blocks (e.g. 22:6a:1b:5b:f9) cover all bands of one access point.</string>
     <string name="rule_security_any">Any (not checked)</string>
@@ -265,4 +265,43 @@
         <item quantity="other">At most %1$d rules are supported.</item>
     </plurals>
     <string name="tunnel_start_failed">Start failed · blocked, retrying …</string>
+
+    <!-- Multi-AP discovery, learning mode & TLS certificate pinning (0.2.0) -->
+    <string name="ap_picker_title">Additional access points found</string>
+    <string name="ap_picker_text">Also found these bands or access points for “%1$s”. Selected entries are saved together with the current access point.</string>
+    <string name="band_2_4">2.4 GHz</string>
+    <string name="band_5">5 GHz</string>
+    <string name="band_6">6 GHz</string>
+    <string name="action_learn_aps">Learn access points (10 min)</string>
+    <string name="learn_title">Learning APs: %1$s</string>
+    <plurals name="learn_active_for">
+        <item quantity="one">Walk through the building to collect matching access points (%1$d min left).</item>
+        <item quantity="other">Walk through the building to collect matching access points (%1$d min left).</item>
+    </plurals>
+    <string name="learn_expired">Learning time ended. Review and apply the access points found below.</string>
+    <string name="learn_none_yet">No additional access points found yet.</string>
+    <string name="action_scan_now">Scan now</string>
+    <string name="action_apply_learned">Apply (%1$d)</string>
+    <plurals name="access_points_learned">
+        <item quantity="one">Added %1$d access point to rule “%2$s”.</item>
+        <item quantity="other">Added %1$d access points to rule “%2$s”.</item>
+    </plurals>
+    <string name="action_scan_visible_aps">Find visible access points</string>
+    <plurals name="scan_aps_added">
+        <item quantity="one">Added %1$d visible access point.</item>
+        <item quantity="other">Added %1$d visible access points.</item>
+    </plurals>
+    <string name="scan_aps_none">No additional matching access points visible right now.</string>
+    <string name="scan_aps_no_ssid">Enter an SSID first (or connect to the Wi-Fi).</string>
+    <string name="rule_group_tls">TLS certificate pin (many access points)</string>
+    <string name="rule_help_tls">Optional: pin the certificate of an internal HTTPS server (e.g. router or OPNsense). Works with any number of Wi-Fi access points without listing BSSIDs.</string>
+    <string name="rule_field_tls_host">Internal HTTPS host or IP</string>
+    <string name="rule_help_tls_host">E.g. 192.168.1.1:443 or router.home.lan (default port 443).</string>
+    <string name="action_pin_tls">Fetch and pin certificate</string>
+    <string name="action_pinning_tls">Checking certificate …</string>
+    <string name="action_remove_tls_pin">Remove TLS pin</string>
+    <string name="tls_error_host">Enter a valid IP address or hostname (optional :port).</string>
+    <string name="tls_error_no_network">No matching active network connected.</string>
+    <string name="tls_error_unreachable">Host could not be reached on this network.</string>
+    <string name="tls_error_failed">TLS handshake failed – check host and port.</string>
 </resources>

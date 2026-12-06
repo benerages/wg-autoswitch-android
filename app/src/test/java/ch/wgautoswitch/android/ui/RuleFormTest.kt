@@ -65,4 +65,22 @@ class RuleFormTest {
         assertTrue(r.bssids.isEmpty())
         assertEquals(null, r.security)
     }
+
+    @Test fun bssidsAcceptCommaAndSemicolonSeparators() {
+        val r = assertIs<RuleForm.Result.Ok>(
+            home.copy(bssids = "22:6a:1b:5b:f9, 7e:11:22:33:44:01; aa:bb:cc:dd:ee:ff").toRule(emptyList(), tunnels),
+        ).rule
+        assertEquals(3, r.bssids.size)
+    }
+
+    @Test fun tlsPinAloneWithSsidIsStrongEnoughWithoutBssids() {
+        val tls = RuleForm(
+            name = "office-wifi",
+            kind = Kind.WIFI,
+            tunnel = null,
+            ssid = "CorpWiFi",
+            tlsPin = "192.168.1.1:443#sha256=" + "a".repeat(64),
+        )
+        assertIs<RuleForm.Result.Ok>(tls.toRule(emptyList(), tunnels))
+    }
 }
