@@ -20,6 +20,15 @@ More protection applies at once; less protection only after debouncing and a pos
 
 App languages: English (default), German.
 
+## Google Play Closed Beta
+
+Want to try WG-AutoSwitch via Google Play and help unlock the public release?
+
+1. Join the Google Group: [wg-autoswitch-testers](https://groups.google.com/g/wg-autoswitch-testers)
+2. Opt in and install from Google Play: [Join the test](https://play.google.com/apps/testing/ch.wgautoswitch.android)
+
+Please keep the app installed for at least 14 days and open [an issue](https://github.com/benerages/wg-autoswitch-android/issues) if you spot anything.
+
 ## Layout
 
 | Module | Contents |

@@ -37,6 +37,15 @@ else – with its own kill switch.** No account, no cloud, no ads, no tracking.
 </figure>
 </div>
 
+## Google Play Closed Beta
+
+Help test WG-AutoSwitch on Android and unlock the public Play Store release:
+
+1. Join the tester Google Group: [wg-autoswitch-testers](https://groups.google.com/g/wg-autoswitch-testers)
+2. Opt in and install via Google Play: [Join the test](https://play.google.com/apps/testing/ch.wgautoswitch.android)
+
+Feedback and bug reports are very welcome on [GitHub Issues](https://github.com/benerages/wg-autoswitch-android/issues).
+
 ## Features
 
 - Automatic switching on Wi-Fi, mobile data and Ethernet (USB-C dock), event-driven – no polling, no wake-ups
