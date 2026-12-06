@@ -342,4 +342,26 @@
     <string name="confirm_stall_off_title">Usare questa rete senza VPN?</string>
     <string name="confirm_stall_off_text">Il traffico scorrerà senza tunnel VPN finché non lasci questa rete. I siti HTTPS restano cifrati, ma il gestore della rete può vedere i domini visitati. Al prossimo cambio di rete la protezione si riattiva automaticamente.</string>
     <string name="action_switch_off_until_change">Disattiva fino al cambio di rete</string>
+
+    <!-- Batteria, riconnessione, VPN sempre attiva, backup regole & lingua (0.5.0) -->
+    <string name="action_remove_keepalive">Rimuovi Keepalive (risparmia batteria)</string>
+    <string name="action_reconnect_tunnel">Riconnetti tunnel</string>
+    <string name="stall_reconnect_hint">Riavvia il tunnel e risolve nuovamente gli indirizzi dinamici (DynDNS) senza interrompere la protezione.</string>
+    <string name="settings_always_on_title">Avvio automatico &amp; VPN sempre attiva</string>
+    <string name="settings_always_on_desc">Attiva “VPN sempre attiva” per WG-AutoSwitch nelle impostazioni VPN di Android così la protezione parte automaticamente dopo il riavvio. “Blocca connessioni senza VPN” attiva la modalità rigorosa.</string>
+    <string name="action_open_vpn_settings">Apri impostazioni VPN di Android</string>
+    <string name="settings_backup_title">Backup regole</string>
+    <string name="settings_backup_desc">Esporta o importa le tue regole di rete e impostazioni come file JSON. I tunnel WireGuard e le chiavi private non vengono mai inclusi.</string>
+    <string name="action_export_rules">Esporta regole</string>
+    <string name="action_import_rules">Importa regole</string>
+    <string name="rules_exported">Regole esportate.</string>
+    <plurals name="rules_imported">
+        <item quantity="one">%1$d regola importata.</item>
+        <item quantity="many">%1$d regole importate.</item>
+        <item quantity="other">%1$d regole importate.</item>
+    </plurals>
+    <string name="rules_backup_failed">Impossibile esportare o importare le regole.</string>
+    <string name="settings_language_title">Lingua</string>
+    <string name="settings_language_desc">Scegli una lingua dedicata per WG-AutoSwitch nelle impostazioni app di Android.</string>
+    <string name="action_change_language">Cambia lingua</string>
 </resources>

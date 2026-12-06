@@ -112,4 +112,12 @@ object TunnelImport {
         val cleaned = base.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_=+.-" }.take(15)
         return cleaned.takeIf { isValidTunnelName(it) }
     }
+
+    private val POSITIVE_KEEPALIVE = Regex("""(?im)^[ \t]*PersistentKeepalive[ \t]*=[ \t]*0*[1-9]\d*[ \t]*\r?\n?""")
+
+    /** true if the configuration text sets PersistentKeepalive to a positive number of seconds. */
+    fun hasPositiveKeepalive(text: String): Boolean = POSITIVE_KEEPALIVE.containsMatchIn(text)
+
+    /** Removes positive PersistentKeepalive lines (WireGuard defaults to 0 / off, saving battery). */
+    fun stripKeepalive(text: String): String = POSITIVE_KEEPALIVE.replace(text, "")
 }

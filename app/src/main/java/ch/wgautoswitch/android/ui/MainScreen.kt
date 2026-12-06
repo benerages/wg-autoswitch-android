@@ -77,6 +77,11 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun grantLocation()
     fun setThemeMode(mode: ThemeMode)
     fun setAutoPortalLogin(enabled: Boolean)
+    fun openVpnSettings()
+    fun exportRules()
+    fun importRules()
+    fun openAppLanguage()
+    fun removeKeepalive(tunnel: String)
     fun requestStats()
     fun updateEditor(state: EditorState)
     fun saveTunnel(oldName: String, newName: String, text: String)
@@ -146,6 +151,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
                     autoPortalLogin = state.autoPortalLogin,
                     strict = state.snapshot?.strict == true,
                     rulesDamaged = state.network.rulesError != null,
+                    message = state.message,
                     version = state.appVersion,
                     actions = actions,
                 )
@@ -175,7 +181,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
         },
     ) { inner ->
         val content: LazyListScope.() -> Unit = {
-            state.message?.let { m -> item(key = "message") { MessageHint(m) } }
+            state.message?.let { m -> item(key = "message") { MessageHint(m, actions::removeKeepalive) } }
             val learn = state.learning
             if (learn != null && (state.tab == Tab.STATUS || state.tab == Tab.RULES)) {
                 item(key = "learning") {

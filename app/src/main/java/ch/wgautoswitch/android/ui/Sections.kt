@@ -88,6 +88,8 @@ interface StatusActions {
     fun openInternetPanel()
     /** Switch directly to [tunnel], or open the Tunnels tab if null (more than one alternative). */
     fun tryOtherTunnel(tunnel: String?)
+    /** Restart the active tunnel cleanly through BLOCK (e.g. fresh DNS for DynDNS). */
+    fun reconnect()
 }
 
 /**
@@ -552,6 +554,16 @@ private fun TunnelStallCard(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+            OutlinedButton(
+                onClick = actions::reconnect,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = sc.warnOnSurface),
+                border = BorderStroke(1.dp, sc.warnOnSurface.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.action_reconnect_tunnel)) }
+            Text(
+                stringResource(R.string.stall_reconnect_hint),
+                style = MaterialTheme.typography.bodySmall,
+            )
             if (otherTunnels.isNotEmpty()) {
                 val single = otherTunnels.singleOrNull()
                 OutlinedButton(

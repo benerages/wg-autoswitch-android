@@ -38,6 +38,7 @@ class NetworkWatcher(
     // Accessed only on handler's thread (all callbacks are delivered there)
     private val networks = LinkedHashMap<Network, State>()
     private val byHandle = ConcurrentHashMap<Long, Network>()
+    private var lastEmitted: List<Iface>? = null
     private var registered = false
 
     /** Thread-safe lookup of the Android [Network] for an [Iface.handle] (e.g. for TLS pin probes). */
@@ -79,7 +80,15 @@ class NetworkWatcher(
         }
         // Forget all state; on the handler's own thread at once, so a quick restart starts clean
         byHandle.clear()
-        if (Looper.myLooper() == handler.looper) networks.clear() else handler.post { networks.clear() }
+        if (Looper.myLooper() == handler.looper) {
+            networks.clear()
+            lastEmitted = null
+        } else {
+            handler.post {
+                networks.clear()
+                lastEmitted = null
+            }
+        }
     }
 
     private fun update(network: Network, caps: NetworkCapabilities?, lp: LinkProperties?) {
@@ -101,7 +110,11 @@ class NetworkWatcher(
             val caps = s.caps ?: return@mapNotNull null
             IfaceReader.read(net, caps, s.lp, wifiInfo(caps))
         }
-        onChange(markMobileBackup(list))
+        val out = markMobileBackup(list)
+        // Android fires onCapabilitiesChanged on every RSSI/link-speed tick; skip no-op updates
+        if (out == lastEmitted) return
+        lastEmitted = out
+        onChange(out)
     }
 
     private fun wifiInfo(caps: NetworkCapabilities): WifiInfo? {

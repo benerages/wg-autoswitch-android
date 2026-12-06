@@ -64,6 +64,9 @@ sealed interface Message {
     data object TooManyTunnels : Message
     data object TooManyRules : Message
     data class AccessPointsLearned(val ruleName: String, val count: Int) : Message
+    data object RulesExported : Message
+    data class RulesImported(val count: Int) : Message
+    data object RulesBackupFailed : Message
 }
 
 /**
@@ -107,7 +110,7 @@ fun LazyListScope.networkSection(
 }
 
 @Composable
-internal fun MessageHint(m: Message) {
+internal fun MessageHint(m: Message, onRemoveKeepalive: ((String) -> Unit)? = null) {
     val text = when (m) {
         is Message.Saved -> stringResource(R.string.saved_as_rule, m.ruleName)
         is Message.AccessPointAdded -> stringResource(R.string.access_point_added, m.ruleName)
@@ -134,11 +137,31 @@ internal fun MessageHint(m: Message) {
             m.count,
             m.ruleName,
         )
+        Message.RulesExported -> stringResource(R.string.rules_exported)
+        is Message.RulesImported -> LocalResources.current.getQuantityString(
+            R.plurals.rules_imported,
+            m.count,
+            m.count,
+        )
+        Message.RulesBackupFailed -> stringResource(R.string.rules_backup_failed)
     }
-    val warn = m is Message.SaveFailed || m is Message.ImportFailed ||
+    val warn = m is Message.SaveFailed || m is Message.ImportFailed || m is Message.RulesBackupFailed ||
         m is Message.TooManyTunnels || m is Message.TooManyRules ||
         (m is Message.Imported && m.warnings.isNotEmpty()) || (m is Message.TunnelSaved && m.warnings.isNotEmpty())
-    Hint(text, warn = warn)
+    val keepaliveTunnel = when (m) {
+        is Message.Imported -> m.tunnel.takeIf { m.warnings.any { it is TunnelImport.Warning.KeepaliveSet } }
+        is Message.TunnelSaved -> m.tunnel.takeIf { m.warnings.any { it is TunnelImport.Warning.KeepaliveSet } }
+        else -> null
+    }
+    if (keepaliveTunnel != null && onRemoveKeepalive != null) {
+        Hint(text, warn = warn) {
+            OutlinedButton(onClick = { onRemoveKeepalive(keepaliveTunnel) }) {
+                Text(stringResource(R.string.action_remove_keepalive))
+            }
+        }
+    } else {
+        Hint(text, warn = warn)
+    }
 }
 
 @Composable

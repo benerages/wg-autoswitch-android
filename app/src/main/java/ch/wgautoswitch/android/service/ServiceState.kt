@@ -130,4 +130,6 @@ sealed interface Command {
     data object RefreshNetworks : Command
     /** A tunnel configuration was edited or renamed; restart if currently active. */
     data class TunnelChanged(val oldName: String, val newName: String = oldName) : Command
+    /** Restart the active tunnel cleanly through BLOCK (e.g. fresh DNS resolution for DynDNS). */
+    data object Reconnect : Command
 }

@@ -57,6 +57,7 @@ import ch.wgautoswitch.android.ui.UiState
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.android.ui.theme.ThemePreference
 import ch.wgautoswitch.android.ui.theme.WgasTheme
+import ch.wgautoswitch.decide.ConfigError
 import ch.wgautoswitch.decide.Iface
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.MAX_RULES
@@ -70,6 +71,7 @@ import ch.wgautoswitch.decide.groupMatchingAps
 import ch.wgautoswitch.decide.isValidTunnelName
 import ch.wgautoswitch.decide.mergeBssids
 import ch.wgautoswitch.decide.suggestForNetwork
+import ch.wgautoswitch.decide.validate
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import java.io.File
@@ -135,6 +137,14 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private val openConf = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importFrom(uri)
+    }
+
+    private val createRulesBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) exportRulesTo(uri)
+    }
+
+    private val openRulesBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importRulesFrom(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -321,6 +331,8 @@ class MainActivity : ComponentActivity(), MainActions {
         }
     }
 
+    override fun reconnect() = WgasVpnService.send(this, Command.Reconnect)
+
     override fun auto() = WgasVpnService.send(this, Command.Auto)
 
     override fun switchTunnel(name: String, on: Boolean) =
@@ -383,6 +395,116 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun setAutoPortalLogin(enabled: Boolean) {
         updateRules { file ->
             if (file.autoPortalLogin == enabled) null else file.copy(autoPortalLogin = enabled)
+        }
+    }
+
+    override fun openVpnSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            // no system VPN settings activity on this device
+        }
+    }
+
+    override fun exportRules() {
+        createRulesBackup.launch(RULES_BACKUP_NAME)
+    }
+
+    override fun importRules() {
+        openRulesBackup.launch(arrayOf("application/json", "text/plain", "*/*"))
+    }
+
+    override fun openAppLanguage() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        try {
+            startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", packageName, null)))
+        } catch (_: ActivityNotFoundException) {
+            // no system app-locale activity on this device
+        }
+    }
+
+    private fun exportRulesTo(uri: Uri) {
+        io.execute {
+            val ok = try {
+                val loaded = rulesStore.load() as? RulesCodec.Result.Ok
+                val json = loaded?.let { RulesCodec.encode(it.file) }
+                if (json == null) {
+                    false
+                } else {
+                    contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(Charsets.UTF_8))
+                        true
+                    } ?: false
+                }
+            } catch (_: IOException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
+            main.post { show(if (ok) Message.RulesExported else Message.RulesBackupFailed) }
+        }
+    }
+
+    private fun importRulesFrom(uri: Uri) {
+        io.execute {
+            val count = try {
+                val raw = contentResolver.openInputStream(uri)?.use { it.readAtMost(RulesCodec.MAX_CHARS + 1) }
+                val text = raw?.let { String(it, Charsets.UTF_8) }
+                val parsed = text?.let { RulesCodec.decode(it) } as? RulesCodec.Result.Ok
+                val file = parsed?.file
+                if (file == null) {
+                    null
+                } else {
+                    val settings = file.settings(tunnelStore.names(), lockdown = false)
+                    val fatal = validate(file.rules, settings).filter { it.code != ConfigError.Code.RULE_TUNNEL_MISSING }
+                    if (fatal.isNotEmpty()) {
+                        null
+                    } else {
+                        rulesStore.save(file)
+                        file.rules.size
+                    }
+                }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+            main.post {
+                if (count != null) {
+                    WgasVpnService.send(this, Command.Reload)
+                    refresh()
+                    show(Message.RulesImported(count))
+                } else {
+                    show(Message.RulesBackupFailed)
+                }
+            }
+        }
+    }
+
+    override fun removeKeepalive(tunnel: String) {
+        io.execute {
+            val res = try {
+                val loaded = tunnelStore.load(tunnel) as? TunnelStore.Loaded.Ok ?: return@execute
+                val stripped = TunnelImport.stripKeepalive(loaded.config.toWgQuickString())
+                when (val parsed = TunnelImport.parse(stripped)) {
+                    is TunnelImport.Result.Ok -> {
+                        tunnelStore.save(tunnel, parsed.config)
+                        Message.TunnelSaved(tunnel, parsed.warnings)
+                    }
+                    is TunnelImport.Result.Failed -> null
+                }
+            } catch (_: IOException) {
+                null
+            }
+            main.post {
+                if (res != null) {
+                    WgasVpnService.send(this, Command.TunnelChanged(tunnel))
+                    refresh()
+                    show(res)
+                } else {
+                    show(Message.SaveFailed)
+                }
+            }
         }
     }
 
@@ -930,6 +1052,7 @@ class MainActivity : ComponentActivity(), MainActions {
     private companion object {
         const val SOURCE_URL = "https://github.com/benerages/wg-autoswitch-android"
         const val SUPPORT_URL = "https://buymeacoffee.com/benerages"
+        const val RULES_BACKUP_NAME = "wg-autoswitch-rules.json"
         /** Same scrims as androidx' defaults; only visible with 3-button navigation. */
         val LIGHT_NAV_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_NAV_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)

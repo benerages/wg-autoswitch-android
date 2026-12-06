@@ -342,4 +342,26 @@
     <string name="confirm_stall_off_title">Utiliser ce réseau sans VPN ?</string>
     <string name="confirm_stall_off_text">Le trafic circulera sans tunnel VPN jusqu’à ce que vous quittiez ce réseau. Les sites HTTPS restent chiffrés, mais l’opérateur du réseau peut voir les domaines visités. Dès que vous changez de réseau, la protection se réactive automatiquement.</string>
     <string name="action_switch_off_until_change">Désactiver jusqu’au changement de réseau</string>
+
+    <!-- Batterie, reconnexion, VPN permanent, sauvegarde des règles & langue (0.5.0) -->
+    <string name="action_remove_keepalive">Supprimer Keepalive (économise la batterie)</string>
+    <string name="action_reconnect_tunnel">Reconnecter le tunnel</string>
+    <string name="stall_reconnect_hint">Redémarre le tunnel et résout de nouveau les adresses dynamiques (DynDNS) sans interrompre la protection.</string>
+    <string name="settings_always_on_title">Démarrage auto &amp; VPN permanent</string>
+    <string name="settings_always_on_desc">Activez « VPN permanent » pour WG-AutoSwitch dans les paramètres VPN d’Android afin que la protection démarre automatiquement après un redémarrage. « Bloquer les connexions sans VPN » active le mode strict.</string>
+    <string name="action_open_vpn_settings">Ouvrir les paramètres VPN d’Android</string>
+    <string name="settings_backup_title">Sauvegarder les règles</string>
+    <string name="settings_backup_desc">Exportez ou importez vos règles réseau et réglages en fichier JSON. Les tunnels WireGuard et clés privées ne sont jamais inclus.</string>
+    <string name="action_export_rules">Exporter les règles</string>
+    <string name="action_import_rules">Importer des règles</string>
+    <string name="rules_exported">Règles exportées.</string>
+    <plurals name="rules_imported">
+        <item quantity="one">%1$d règle importée.</item>
+        <item quantity="many">%1$d règles importées.</item>
+        <item quantity="other">%1$d règles importées.</item>
+    </plurals>
+    <string name="rules_backup_failed">Impossible d’exporter ou d’importer les règles.</string>
+    <string name="settings_language_title">Langue</string>
+    <string name="settings_language_desc">Choisissez une langue spécifique pour WG-AutoSwitch dans les paramètres d’application d’Android.</string>
+    <string name="action_change_language">Changer de langue</string>
 </resources>

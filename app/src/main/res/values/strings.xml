@@ -335,4 +335,25 @@
     <string name="confirm_stall_off_title">Use this network without VPN?</string>
     <string name="confirm_stall_off_text">Traffic will flow without the VPN tunnel until you leave this network. Normal HTTPS websites remain encrypted, but the network operator can see which domains you visit. When you change networks, protection turns back on automatically.</string>
     <string name="action_switch_off_until_change">Switch off until network change</string>
+
+    <!-- Battery, reconnect, Always-on VPN, rules backup & language (0.5.0) -->
+    <string name="action_remove_keepalive">Remove Keepalive (saves battery)</string>
+    <string name="action_reconnect_tunnel">Reconnect tunnel</string>
+    <string name="stall_reconnect_hint">Restarts the tunnel and resolves dynamic addresses (DynDNS) fresh without lowering protection.</string>
+    <string name="settings_always_on_title">Autostart &amp; Always-on VPN</string>
+    <string name="settings_always_on_desc">Enable “Always-on VPN” for WG-AutoSwitch in Android’s VPN settings so protection starts automatically after a reboot. Enabling “Block connections without VPN” there turns on strict mode.</string>
+    <string name="action_open_vpn_settings">Open Android VPN settings</string>
+    <string name="settings_backup_title">Backup rules</string>
+    <string name="settings_backup_desc">Export or import your network rules and settings as a JSON file. WireGuard tunnels and private keys are never included.</string>
+    <string name="action_export_rules">Export rules</string>
+    <string name="action_import_rules">Import rules</string>
+    <string name="rules_exported">Rules exported.</string>
+    <plurals name="rules_imported">
+        <item quantity="one">Imported %1$d rule.</item>
+        <item quantity="other">Imported %1$d rules.</item>
+    </plurals>
+    <string name="rules_backup_failed">Could not export or import rules.</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_desc">Choose a separate language for WG-AutoSwitch in Android’s app settings.</string>
+    <string name="action_change_language">Change language</string>
 </resources>

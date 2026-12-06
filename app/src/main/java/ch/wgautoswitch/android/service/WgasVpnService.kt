@@ -93,6 +93,8 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private var rawIfaces: List<Iface> = emptyList()
     private val tlsOk = HashMap<Long, MutableSet<String>>()
     private val tlsChecked = HashMap<Long, MutableSet<String>>()
+    private data class CachedStore(val loaded: RulesCodec.Result, val tunnels: Set<String>)
+    private var cachedStore: CachedStore? = null
 
     override fun onCreate() {
         super.onCreate()                       // completes GoBackend's service future with this instance
@@ -144,6 +146,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 Command.Auto -> e?.auto()
                 Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
                 Command.Reload -> {
+                    cachedStore = null
                     if (wifiHidden) watcher?.let { it.stop(); it.start() }
                     tlsChecked.clear()
                     probeNeededTls(rawIfaces)
@@ -155,7 +158,11 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                     tlsChecked.clear()
                     e?.reload()
                 }
-                is Command.TunnelChanged -> e?.tunnelChanged(c.oldName, c.newName)
+                is Command.TunnelChanged -> {
+                    cachedStore = null
+                    e?.tunnelChanged(c.oldName, c.newName)
+                }
+                Command.Reconnect -> e?.reconnect()
             }
         }
     }
@@ -222,6 +229,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     private fun ensureStarted() {
         if (engine != null) return
+        cachedStore = null
         val e = Engine(this, ::inputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis, ::isDeviceUnlocked)
         engine = e
         e.start()
@@ -308,11 +316,12 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         wifiHidden = hidden
     }
 
-    /** Fresh on every evaluation: the files are tiny and only read after an event. */
+    /** Cached in memory and invalidated on Reload / TunnelChanged; lockdown is always read fresh. */
     private fun inputs(): Engine.Inputs {
-        val loaded = rulesStore.load()
+        val store = cachedStore ?: CachedStore(rulesStore.load(), tunnelStore.names()).also { cachedStore = it }
+        val loaded = store.loaded
         val file = (loaded as? RulesCodec.Result.Ok)?.file ?: RulesCodec.RulesFile()
-        val settings = file.settings(tunnelStore.names(), lockdown = isLockdownEnabled)
+        val settings = file.settings(store.tunnels, lockdown = isLockdownEnabled)
         val errors = validate(file.rules, settings)
         // A rule referencing a deleted tunnel blocks matching networks in decide() rather than
         // invalidating every other rule (as promised in the tunnel deletion dialog).
@@ -499,6 +508,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         watcher?.stop()
         watcher = null
         engine = null
+        cachedStore = null
         rawIfaces = emptyList()
         tlsOk.clear()
         tlsChecked.clear()

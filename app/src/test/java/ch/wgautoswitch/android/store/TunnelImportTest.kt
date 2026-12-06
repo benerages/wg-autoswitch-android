@@ -5,6 +5,7 @@ import ch.wgautoswitch.android.store.TunnelImport.Result
 import ch.wgautoswitch.android.store.TunnelImport.Warning
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -81,6 +82,15 @@ class TunnelImportTest {
 
     @Test fun keepaliveZeroIsNotWarned() {
         assertEquals(emptyList(), ok("$GOOD\nPersistentKeepalive = 0").warnings)
+        assertFalse(TunnelImport.hasPositiveKeepalive("$GOOD\nPersistentKeepalive = 0"))
+    }
+
+    @Test fun stripKeepaliveRemovesPositiveLinesAndClearsWarning() {
+        val withKeepalive = "$GOOD\nPersistentKeepalive = 25\n"
+        assertTrue(TunnelImport.hasPositiveKeepalive(withKeepalive))
+        val stripped = TunnelImport.stripKeepalive(withKeepalive)
+        assertFalse(TunnelImport.hasPositiveKeepalive(stripped))
+        assertEquals(emptyList(), ok(stripped).warnings)
     }
 
     @Test fun hostnameEndpointIsWarned() {

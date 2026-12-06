@@ -1,5 +1,6 @@
 package ch.wgautoswitch.android.ui
 
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -31,14 +32,15 @@ import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.theme.ThemeMode
 
 /**
- * Settings page behind the gear on the status tab: captive-portal handling, appearance
- * (set once, rarely touched) and "About" with version, licence and contributors.
+ * Settings page behind the gear on the status tab: captive-portal handling, Always-on VPN,
+ * rules backup, appearance, language (Android 13+) and "About".
  */
 fun LazyListScope.settingsScreen(
     themeMode: ThemeMode,
     autoPortalLogin: Boolean,
     strict: Boolean,
     rulesDamaged: Boolean,
+    message: Message?,
     version: String,
     actions: MainActions,
 ) {
@@ -50,6 +52,7 @@ fun LazyListScope.settingsScreen(
             Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
     }
+    message?.let { m -> item(key = "settings-message") { MessageHint(m) } }
     item(key = "portal-title") { SectionTitle(stringResource(R.string.settings_portal_title)) }
     item(key = "portal") {
         Card(
@@ -98,7 +101,79 @@ fun LazyListScope.settingsScreen(
             }
         }
     }
+    item(key = "always-on-title") { SectionTitle(stringResource(R.string.settings_always_on_title)) }
+    item(key = "always-on") {
+        Card(
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.settings_always_on_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = actions::openVpnSettings) {
+                    Text(stringResource(R.string.action_open_vpn_settings))
+                }
+            }
+        }
+    }
+    item(key = "backup-title") { SectionTitle(stringResource(R.string.settings_backup_title)) }
+    item(key = "backup") {
+        Card(
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.settings_backup_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ButtonFlow {
+                    OutlinedButton(
+                        onClick = actions::exportRules,
+                        enabled = !rulesDamaged,
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_export_rules)) }
+                    OutlinedButton(
+                        onClick = actions::importRules,
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_import_rules)) }
+                }
+            }
+        }
+    }
     appearanceSection(themeMode, actions::setThemeMode)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        item(key = "language-title") { SectionTitle(stringResource(R.string.settings_language_title)) }
+        item(key = "language") {
+            Card(
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        stringResource(R.string.settings_language_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(onClick = actions::openAppLanguage) {
+                        Text(stringResource(R.string.action_change_language))
+                    }
+                }
+            }
+        }
+    }
     item(key = "about-title") { SectionTitle(stringResource(R.string.about_title)) }
     item(key = "about") {
         Card(

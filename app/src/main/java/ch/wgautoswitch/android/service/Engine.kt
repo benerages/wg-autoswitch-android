@@ -174,6 +174,19 @@ class Engine(
         evaluate(networkChanged = false)
     }
 
+    /** Restarts the running tunnel gaplessly through BLOCK (re-resolves dynamic hostnames). */
+    fun reconnect() {
+        if (!started || current != Target.ON) return
+        val active = tunnel ?: return
+        val w = desired()
+        if (w.target == Target.ON && w.tunnel == active) {
+            setBlock(w.cause)
+            apply(w)
+        } else {
+            evaluate(networkChanged = false)
+        }
+    }
+
     /** User actions apply at once – the user asked for exactly this state. */
     fun pause(durationMs: Long) {
         if (!started) return

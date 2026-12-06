@@ -333,4 +333,25 @@
     <string name="confirm_stall_off_title">Dit netwerk zonder VPN gebruiken?</string>
     <string name="confirm_stall_off_text">Verkeer loopt zonder VPN-tunnel totdat je dit netwerk verlaat. Gewone HTTPS-websites blijven versleuteld, maar de netwerkbeheerder ziet welke domeinen je bezoekt. Zodra je van netwerk wisselt, schakelt de bescherming automatisch weer in.</string>
     <string name="action_switch_off_until_change">Uitschakelen tot netwerkwissel</string>
+
+    <!-- Batterij, opnieuw verbinden, Always-on VPN, regelback-up & taal (0.5.0) -->
+    <string name="action_remove_keepalive">Keepalive verwijderen (bespaart batterij)</string>
+    <string name="action_reconnect_tunnel">Tunnel opnieuw verbinden</string>
+    <string name="stall_reconnect_hint">Herstart de tunnel en lost dynamische adressen (DynDNS) opnieuw op zonder de bescherming te onderbreken.</string>
+    <string name="settings_always_on_title">Autostart &amp; Always-on VPN</string>
+    <string name="settings_always_on_desc">Schakel “Altijd actieve VPN” voor WG-AutoSwitch in via Androids VPN-instellingen zodat bescherming automatisch start na opnieuw opstarten. “Verbindingen zonder VPN blokkeren” schakelt daar de strenge modus in.</string>
+    <string name="action_open_vpn_settings">Android VPN-instellingen openen</string>
+    <string name="settings_backup_title">Regels back-uppen</string>
+    <string name="settings_backup_desc">Exporteer of importeer je netwerkregels en instellingen als JSON-bestand. WireGuard-tunnels en privésleutels worden nooit meegenomen.</string>
+    <string name="action_export_rules">Regels exporteren</string>
+    <string name="action_import_rules">Regels importeren</string>
+    <string name="rules_exported">Regels geëxporteerd.</string>
+    <plurals name="rules_imported">
+        <item quantity="one">%1$d regel geïmporteerd.</item>
+        <item quantity="other">%1$d regels geïmporteerd.</item>
+    </plurals>
+    <string name="rules_backup_failed">Kon regels niet exporteren of importeren.</string>
+    <string name="settings_language_title">Taal</string>
+    <string name="settings_language_desc">Kies een aparte taal voor WG-AutoSwitch in Androids app-instellingen.</string>
+    <string name="action_change_language">Taal wijzigen</string>
 </resources>

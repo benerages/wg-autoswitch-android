@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -154,6 +155,12 @@ fun TunnelEditor(
             }) {
                 Text(stringResource(if (state.revealed) R.string.editor_hide_key else R.string.editor_show_key))
             }
+        }
+        if (TunnelImport.hasPositiveKeepalive(state.text)) {
+            OutlinedButton(
+                onClick = { onChange(state.copy(text = TunnelImport.stripKeepalive(state.text))) },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.action_remove_keepalive)) }
         }
         state.failure?.let {
             Hint(listOfNotNull(stringResource(it.label()), state.failureDetail).joinToString(" – "), warn = true)

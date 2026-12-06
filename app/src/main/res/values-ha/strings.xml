@@ -333,4 +333,25 @@
     <string name="confirm_stall_off_title">A yi amfani da wannan cibiyar sadarwa ba tare da VPN ba?</string>
     <string name="confirm_stall_off_text">Bayanai za su riƙa wucewa ba tare da hanyar VPN ba har sai ka bar wannan cibiyar sadarwa. Shafukan HTTPS na yau da kullum suna ci gaba da kasancewa a ɓoye, amma mai kula da cibiyar sadarwar zai iya ganin sunayen shafukan da kake ziyarta. Idan ka canza cibiyar sadarwa, kariya za ta sake kunnuwa ta atomatik.</string>
     <string name="action_switch_off_until_change">Kashe har zuwa sauyin cibiyar sadarwa</string>
+
+    <!-- Baturi, sake haɗawa, Always-on VPN, ajiyar dokoki & harshe (0.5.0) -->
+    <string name="action_remove_keepalive">Cire Keepalive (yana ceton baturi)</string>
+    <string name="action_reconnect_tunnel">Sake haɗa hanyar VPN</string>
+    <string name="stall_reconnect_hint">Yana sake kunna hanyar VPN tare da sake nemo adiresoshin DynDNS sabo ba tare da rage kariya ba.</string>
+    <string name="settings_always_on_title">Fara ta atomatik &amp; Always-on VPN</string>
+    <string name="settings_always_on_desc">Kunna “Always-on VPN” don WG-AutoSwitch a saitunan VPN na Android don kariya ta fara ta atomatik bayan sake kunna waya. Kunna “Block connections without VPN” a can yana kunna yanayin tsauri.</string>
+    <string name="action_open_vpn_settings">Buɗe saitunan VPN na Android</string>
+    <string name="settings_backup_title">Ajiyar dokoki</string>
+    <string name="settings_backup_desc">Fitar ko shigo da dokokin cibiyar sadarwarka da saituna a matsayin fayil ɗin JSON. Ba a taɓa haɗawa da hanyoyin WireGuard ko maɓallan sirri ba.</string>
+    <string name="action_export_rules">Fitar da dokoki</string>
+    <string name="action_import_rules">Shigo da dokoki</string>
+    <string name="rules_exported">An fitar da dokoki.</string>
+    <plurals name="rules_imported">
+        <item quantity="one">An shigo da doka %1$d.</item>
+        <item quantity="other">An shigo da dokoki %1$d.</item>
+    </plurals>
+    <string name="rules_backup_failed">Ba a iya fitar ko shigo da dokoki ba.</string>
+    <string name="settings_language_title">Harshe</string>
+    <string name="settings_language_desc">Zaɓi harshe na musamman don WG-AutoSwitch a saitunan manhajar Android.</string>
+    <string name="action_change_language">Canza harshe</string>
 </resources>

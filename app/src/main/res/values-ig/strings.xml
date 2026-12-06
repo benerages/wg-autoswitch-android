@@ -323,4 +323,24 @@
     <string name="confirm_stall_off_title">Jiri netwọk a n’enweghị VPN?</string>
     <string name="confirm_stall_off_text">Data ga-agafe n’enweghị ọwa VPN ruo mgbe ị hapụrụ netwọk a. Webụsaịtị HTTPS nkịtị ga-anọgide e zoro ezo, mana onye na-elekọta netwọk nwere ike ịhụ dọmen ị na-aga. Mgbe ị gbanwere netwọk, nchedo ga-agbanyeghachi n’akpaaka.</string>
     <string name="action_switch_off_until_change">Gbanyụọ ruo mgbe netwọk gbanwere</string>
+
+    <!-- Batrị, ijikọ ọzọ, Always-on VPN, nchekwa iwu na asụsụ (0.5.0) -->
+    <string name="action_remove_keepalive">Wepụ Keepalive (na-echekwa batrị)</string>
+    <string name="action_reconnect_tunnel">Jikọọ ọwa ọzọ</string>
+    <string name="stall_reconnect_hint">Na-amaliteghachi ọwa VPN ma chọpụta adreesị DynDNS ọhụrụ n’ebelataghị nchedo.</string>
+    <string name="settings_always_on_title">Mbido akpaaka &amp; Always-on VPN</string>
+    <string name="settings_always_on_desc">Gbanye “Always-on VPN” maka WG-AutoSwitch na ntọala VPN nke Android ka nchedo malite n’akpaaka mgbe ekwentị maliteghachiri. Ịgbanye “Block connections without VPN” ebe ahụ na-agbanye ọnọdụ siri ike.</string>
+    <string name="action_open_vpn_settings">Mepee ntọala VPN nke Android</string>
+    <string name="settings_backup_title">Nchekwa iwu</string>
+    <string name="settings_backup_desc">Bupụ ma ọ bụ bubata iwu netwọk na ntọala gị dịka faịlụ JSON. A naghị etinye ọwa WireGuard ma ọ bụ mkpịsị ugodi nzuzo ma ọlị.</string>
+    <string name="action_export_rules">Bupụ iwu</string>
+    <string name="action_import_rules">Bubata iwu</string>
+    <string name="rules_exported">E bupụrụ iwu.</string>
+    <plurals name="rules_imported">
+        <item quantity="other">E bubatara iwu %1$d.</item>
+    </plurals>
+    <string name="rules_backup_failed">Enweghị ike ibupụ ma ọ bụ ibubata iwu.</string>
+    <string name="settings_language_title">Asụsụ</string>
+    <string name="settings_language_desc">Họrọ asụsụ dị iche maka WG-AutoSwitch na ntọala ngwa nke Android.</string>
+    <string name="action_change_language">Gbanwee asụsụ</string>
 </resources>

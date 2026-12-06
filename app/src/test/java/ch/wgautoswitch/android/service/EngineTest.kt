@@ -313,6 +313,22 @@ class EngineTest {
         assertEquals("wg-work", state.manualTunnel)
     }
 
+    @Test fun reconnectRestartsActiveTunnelGaplesslyThroughBlock() {
+        startedAt(listOf(MOBILE))
+        fx.calls.clear()
+        engine.reconnect()
+        assertEquals(listOf("block", "on:wg-home"), fx.calls)
+        assertEquals(Target.ON, state.current)
+        assertEquals("wg-home", state.tunnel)
+    }
+
+    @Test fun reconnectDoesNothingWhenOff() {
+        startedAt(listOf(HOME))
+        fx.calls.clear()
+        engine.reconnect()
+        assertTrue(fx.calls.isEmpty())
+    }
+
     @Test fun captivePortalBlocksThenSignInThenOnAfterStability() {
         val portal = HOTEL.copy(captive = true, validated = false)
         startedAt(listOf(portal))
