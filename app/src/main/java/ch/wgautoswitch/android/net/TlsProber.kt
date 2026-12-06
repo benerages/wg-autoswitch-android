@@ -1,5 +1,6 @@
 package ch.wgautoswitch.android.net
 
+import android.annotation.SuppressLint
 import android.net.Network
 import ch.wgautoswitch.decide.TlsPin
 import ch.wgautoswitch.decide.isValidIp
@@ -117,6 +118,9 @@ internal object TlsProber {
         }
     }
 
+    // Intentional: self-signed internal router certificates cannot use public system CAs;
+    // checkServerTrusted strictly enforces exact SPKI SHA-256 pin equality and sends no app data.
+    @SuppressLint("CustomX509TrustManager")
     private class PinVerifyTrustManager(private val expectedSpkiSha256: ByteArray) : X509TrustManager {
         override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {
             throw CertificateException("client certificates not supported")
@@ -133,6 +137,9 @@ internal object TlsProber {
         override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
     }
 
+    // Intentional: unconditionally aborts the handshake via PinCapturedException right after hashing
+    // the leaf SPKI so the user can review and pin the server certificate without trusting it.
+    @SuppressLint("CustomX509TrustManager")
     private class PinCaptureTrustManager : X509TrustManager {
         override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {
             throw CertificateException("client certificates not supported")
