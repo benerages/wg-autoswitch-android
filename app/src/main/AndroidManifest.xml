@@ -66,12 +66,19 @@
             </intent-filter>
         </activity>
 
-        <!-- QR scanner of zxing-android-embedded: not exported, only started by MainActivity.
-             The library's fixed landscape orientation is removed: it follows the device. -->
+        <!-- Remove the library's built-in CaptureActivity: QrCaptureActivity replaces it with
+             edge-to-edge support and WindowInsets handling for the prompt text. -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            tools:node="remove" />
+
+        <!-- QR scanner: not exported, only started by MainActivity; follows device orientation. -->
+        <activity
+            android:name=".QrCaptureActivity"
             android:exported="false"
-            tools:remove="android:screenOrientation" />
+            android:stateNotNeeded="true"
+            android:theme="@style/Theme.Wgas.Qr"
+            android:windowSoftInputMode="stateAlwaysHidden" />
 
         <!-- Remove the tunnel library's built-in service: WgasVpnService (our GoBackend
              extension with the BLOCK state) takes over this role. -->

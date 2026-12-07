@@ -5,4 +5,9 @@
     <style name="Theme.Wgas" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/wgas_background</item>
     </style>
+
+    <!-- Dark full-bleed window for QrCaptureActivity (camera preview is always dark). -->
+    <style name="Theme.Wgas.Qr" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
 </resources>

@@ -535,6 +535,7 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun importQr() {
         qrScan.launch(
             ScanOptions()
+                .setCaptureActivity(QrCaptureActivity::class.java)
                 .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                 .setBeepEnabled(false)
                 .setOrientationLocked(false)
