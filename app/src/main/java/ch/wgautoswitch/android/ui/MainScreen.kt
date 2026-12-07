@@ -66,6 +66,7 @@ data class UiState(
     val editor: EditorState? = null,
     val ruleEditor: RuleEditorState? = null,
     val apPicker: ApPickerState? = null,
+    val keepaliveImport: KeepaliveImportState? = null,
     val learning: ApLearner.Session? = null,
     /** Prominent disclosure before a location permission prompt (Google Play policy). */
     val locationDisclosure: LocationRequest? = null,
@@ -98,6 +99,8 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun closeRuleEditor()
     fun confirmApPicker(selected: Set<Mac>)
     fun dismissApPicker()
+    fun confirmKeepaliveImport(removeKeepalive: Boolean)
+    fun dismissKeepaliveImport()
     fun scanLearningNow()
     fun applyLearning()
     fun cancelLearning()
@@ -118,6 +121,9 @@ fun MainScreen(state: UiState, actions: MainActions) {
     }
     state.apPicker?.let { picker ->
         ApPickerDialog(picker, actions::confirmApPicker, actions::dismissApPicker)
+    }
+    state.keepaliveImport?.let { ka ->
+        KeepaliveImportDialog(ka, actions::confirmKeepaliveImport, actions::dismissKeepaliveImport)
     }
     val editor = state.editor
     if (editor != null) {

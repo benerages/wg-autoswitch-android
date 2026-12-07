@@ -43,6 +43,7 @@ import ch.wgautoswitch.android.store.TunnelStore
 import ch.wgautoswitch.android.ui.ApPickerState
 import ch.wgautoswitch.android.ui.CurrentNetworkState
 import ch.wgautoswitch.android.ui.EditorState
+import ch.wgautoswitch.android.ui.KeepaliveImportState
 import ch.wgautoswitch.android.ui.LocationHint
 import ch.wgautoswitch.android.ui.LocationRequest
 import ch.wgautoswitch.android.ui.MainActions
@@ -156,7 +157,10 @@ class MainActivity : ComponentActivity(), MainActions {
         rulesStore = RulesStore(this)
         tunnelStore = TunnelStore(this)
         val restored = savedInstanceState?.let(::restoreUiState)
-        if (savedInstanceState == null) retainedEditor = null
+        if (savedInstanceState == null) {
+            retainedEditor = null
+            retainedPendingImport = null
+        }
         update { (restored ?: it).copy(themeMode = themePreference.mode, appVersion = appVersion()) }
         watcher = NetworkWatcher(this, main) { list ->
             ifaces = list
@@ -265,17 +269,25 @@ class MainActivity : ComponentActivity(), MainActions {
         } else {
             null
         }
+        val pendingKeepalive = retainedPendingImport?.result?.warnings
+            ?.filterIsInstance<TunnelImport.Warning.KeepaliveSet>()
+            ?.firstOrNull()
+            ?.let { KeepaliveImportState(it.seconds) }
         return UiState(
             tab = tab,
             settings = b.getBoolean(KEY_SETTINGS, false),
             locationDisclosure = disclosure,
             editor = retainedEditor,
             ruleEditor = ruleEditor,
+            keepaliveImport = pendingKeepalive,
         )
     }
 
     override fun onDestroy() {
-        if (isFinishing) retainedEditor = null
+        if (isFinishing) {
+            retainedEditor = null
+            retainedPendingImport = null
+        }
         io.shutdown()
         super.onDestroy()
     }
@@ -581,22 +593,55 @@ class MainActivity : ComponentActivity(), MainActions {
     private fun importParsed(r: TunnelImport.Result, suggested: String?) {
         when (r) {
             is TunnelImport.Result.Failed -> show(Message.ImportFailed(r.failure, r.detail))
-            is TunnelImport.Result.Ok -> io.execute {
-                val existing = tunnelStore.names()
-                if (existing.size >= MAX_TUNNELS) {
-                    main.post { show(Message.TooManyTunnels) }
-                    return@execute
+            is TunnelImport.Result.Ok -> {
+                val keepalive = r.warnings.filterIsInstance<TunnelImport.Warning.KeepaliveSet>().firstOrNull()
+                if (keepalive != null) {
+                    retainedPendingImport = PendingImport(r, suggested)
+                    update { it.copy(keepaliveImport = KeepaliveImportState(keepalive.seconds)) }
+                } else {
+                    persistImported(r, suggested)
                 }
-                val name = uniqueTunnelName(suggested?.let { TunnelImport.suggestName(it) } ?: "wg", existing)
-                val msg = try {
-                    tunnelStore.save(name, r.config)
-                    rulesStore.update { f -> if (f.defaultTunnel == null) f.copy(defaultTunnel = name) else null }
-                    Message.Imported(name, r.warnings)
-                } catch (_: IOException) {
-                    Message.ImportFailed(TunnelImport.Failure.INVALID_CONFIG, null)
-                }
-                main.post { afterTunnelChange(msg) }
             }
+        }
+    }
+
+    override fun confirmKeepaliveImport(removeKeepalive: Boolean) {
+        val pending = retainedPendingImport
+        retainedPendingImport = null
+        update { it.copy(keepaliveImport = null) }
+        if (pending == null) return
+        if (!removeKeepalive) {
+            persistImported(pending.result, pending.suggested)
+            return
+        }
+        val stripped = TunnelImport.stripKeepalive(pending.result.config.toWgQuickString())
+        when (val parsed = TunnelImport.parse(stripped)) {
+            is TunnelImport.Result.Ok -> persistImported(parsed, pending.suggested)
+            is TunnelImport.Result.Failed -> show(Message.ImportFailed(parsed.failure, parsed.detail))
+        }
+    }
+
+    override fun dismissKeepaliveImport() {
+        retainedPendingImport = null
+        update { it.copy(keepaliveImport = null) }
+    }
+
+    private fun persistImported(r: TunnelImport.Result.Ok, suggested: String?) {
+        io.execute {
+            val existing = tunnelStore.names()
+            if (existing.size >= MAX_TUNNELS) {
+                main.post { show(Message.TooManyTunnels) }
+                return@execute
+            }
+            val name = uniqueTunnelName(suggested?.let { TunnelImport.suggestName(it) } ?: "wg", existing)
+            val msg = try {
+                tunnelStore.save(name, r.config)
+                rulesStore.update { f -> if (f.defaultTunnel == null) f.copy(defaultTunnel = name) else null }
+                Message.Imported(name, r.warnings)
+            } catch (_: IOException) {
+                Message.ImportFailed(TunnelImport.Failure.INVALID_CONFIG, null)
+            }
+            main.post { afterTunnelChange(msg) }
         }
     }
 
@@ -1079,5 +1124,8 @@ class MainActivity : ComponentActivity(), MainActions {
 
         /** Survives configuration changes in-process without placing private keys into Binder IPC. */
         var retainedEditor: EditorState? = null
+        var retainedPendingImport: PendingImport? = null
     }
+
+    private data class PendingImport(val result: TunnelImport.Result.Ok, val suggested: String?)
 }

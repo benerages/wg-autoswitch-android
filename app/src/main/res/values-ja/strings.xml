@@ -350,4 +350,8 @@
     <plurals name="learn_scan_found">
         <item quantity="other">新しいアクセスポイントを%1$d件見つけました。</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive はバッテリー消費を増やします</string>
+    <string name="keepalive_import_desc">この設定には PersistentKeepalive が含まれており、モバイル端末のバッテリー消費が大きく増えることがあります。この行がなくても WireGuard は自動で再接続します。</string>
+    <string name="keepalive_import_remove">PersistentKeepalive の行を削除（推奨）</string>
+    <string name="action_import">インポート</string>
 </resources>

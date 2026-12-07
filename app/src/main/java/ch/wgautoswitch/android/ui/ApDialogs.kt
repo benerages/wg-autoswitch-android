@@ -113,6 +113,72 @@ internal fun ApPickerDialog(
     )
 }
 
+/** Shown during tunnel import when the configuration sets a positive PersistentKeepalive. */
+data class KeepaliveImportState(
+    val seconds: Int,
+)
+
+@Composable
+internal fun KeepaliveImportDialog(
+    state: KeepaliveImportState,
+    onConfirm: (removeKeepalive: Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val res = LocalResources.current
+    var removeKeepalive by remember(state) { mutableStateOf(true) }
+    val perHour = (3600 / state.seconds.coerceAtLeast(1)).coerceAtLeast(1)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.keepalive_import_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    res.getQuantityString(R.plurals.warn_keepalive, perHour, state.seconds, perHour),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    stringResource(R.string.keepalive_import_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = removeKeepalive,
+                            role = Role.Checkbox,
+                            onValueChange = { removeKeepalive = it },
+                        ),
+                ) {
+                    Checkbox(checked = removeKeepalive, onCheckedChange = null)
+                    Text(
+                        stringResource(R.string.keepalive_import_remove),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(start = 10.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(removeKeepalive) }) {
+                Text(stringResource(R.string.action_import))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
 /** Active 10-minute AP learning banner shown on the Status and Rules tabs. */
 @Composable
 internal fun LearningBanner(

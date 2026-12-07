@@ -93,6 +93,15 @@ class TunnelImportTest {
         assertEquals(emptyList(), ok(stripped).warnings)
     }
 
+    @Test fun stripKeepaliveRoundTripsFromParsedConfig() {
+        val initial = ok("${GOOD.replace("203.0.113.10", "vpn.example.org")}\nPersistentKeepalive = 25\n")
+        assertTrue(Warning.KeepaliveSet(25) in initial.warnings)
+        assertTrue(Warning.EndpointIsHostname("vpn.example.org") in initial.warnings)
+        val stripped = ok(TunnelImport.stripKeepalive(initial.config.toWgQuickString()))
+        assertTrue(stripped.warnings.none { it is Warning.KeepaliveSet }, stripped.warnings.toString())
+        assertEquals(listOf(Warning.EndpointIsHostname("vpn.example.org")), stripped.warnings)
+    }
+
     @Test fun hostnameEndpointIsWarned() {
         val r = ok(GOOD.replace("203.0.113.10", "vpn.example.org"))
         assertTrue(Warning.EndpointIsHostname("vpn.example.org") in r.warnings, r.warnings.toString())

@@ -372,4 +372,8 @@
         <item quantity="many">Trovati %1$d nuovi access point.</item>
         <item quantity="other">Trovati %1$d nuovi access point.</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive aumenta il consumo della batteria</string>
+    <string name="keepalive_import_desc">Questa configurazione imposta PersistentKeepalive, che può aumentare sensibilmente il consumo della batteria sui dispositivi mobili. WireGuard si riconnette automaticamente anche senza.</string>
+    <string name="keepalive_import_remove">Rimuovi la riga PersistentKeepalive (consigliato)</string>
+    <string name="action_import">Importa</string>
 </resources>

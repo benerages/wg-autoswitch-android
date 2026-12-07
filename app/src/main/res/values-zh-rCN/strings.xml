@@ -349,4 +349,8 @@
     <plurals name="learn_scan_found">
         <item quantity="other">找到 %1$d 个新接入点。</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive 会增加耗电</string>
+    <string name="keepalive_import_desc">此配置包含 PersistentKeepalive，可能会明显增加移动设备的电池消耗。移除该行后，WireGuard 仍会自动重新连接。</string>
+    <string name="keepalive_import_remove">移除 PersistentKeepalive 行（推荐）</string>
+    <string name="action_import">导入</string>
 </resources>

@@ -361,4 +361,8 @@
         <item quantity="one">An samo sabon wurin haɗi %1$d.</item>
         <item quantity="other">An samo sababbin wuraren haɗi %1$d.</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive yana ƙara cin baturi</string>
+    <string name="keepalive_import_desc">Wannan saitin yana ɗauke da PersistentKeepalive, wanda zai iya ƙara amfani da baturi sosai a waya. WireGuard yana sake haɗawa da kansa ko ba tare da wannan layin ba.</string>
+    <string name="keepalive_import_remove">Cire layin PersistentKeepalive (an ba da shawara)</string>
+    <string name="action_import">Shigo da</string>
 </resources>

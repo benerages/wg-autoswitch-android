@@ -361,4 +361,8 @@
         <item quantity="one">%1$d neuer Access Point gefunden.</item>
         <item quantity="other">%1$d neue Access Points gefunden.</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive erhöht den Akkuverbrauch</string>
+    <string name="keepalive_import_desc">Diese Konfiguration setzt PersistentKeepalive, was den Akkuverbrauch auf Mobilgeräten spürbar erhöhen kann. WireGuard verbindet sich auch ohne diese Zeile automatisch wieder.</string>
+    <string name="keepalive_import_remove">Zeile PersistentKeepalive entfernen (empfohlen)</string>
+    <string name="action_import">Importieren</string>
 </resources>

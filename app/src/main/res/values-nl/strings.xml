@@ -361,4 +361,8 @@
         <item quantity="one">%1$d nieuw toegangspunt gevonden.</item>
         <item quantity="other">%1$d nieuwe toegangspunten gevonden.</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive verhoogt het batterijverbruik</string>
+    <string name="keepalive_import_desc">Deze configuratie stelt PersistentKeepalive in, wat het batterijverbruik op mobiele apparaten merkbaar kan verhogen. WireGuard maakt ook zonder deze regel automatisch opnieuw verbinding.</string>
+    <string name="keepalive_import_remove">Regel PersistentKeepalive verwijderen (aanbevolen)</string>
+    <string name="action_import">Importeren</string>
 </resources>

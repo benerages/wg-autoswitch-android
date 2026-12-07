@@ -350,4 +350,8 @@
     <plurals name="learn_scan_found">
         <item quantity="other">A rí access point tuntun %1$d.</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive ń mú ìlò bátìrì pọ̀ sí i</string>
+    <string name="keepalive_import_desc">Ètò yìí ní PersistentKeepalive nínú, èyí lè mú kí bátìrì tètè tán lórí fóònù. WireGuard yóò tún so pọ̀ fúnra rẹ̀ láìsí ìlà yìí.</string>
+    <string name="keepalive_import_remove">Yọ ìlà PersistentKeepalive kúrò (a dábàá)</string>
+    <string name="action_import">Gbe wọlé</string>
 </resources>

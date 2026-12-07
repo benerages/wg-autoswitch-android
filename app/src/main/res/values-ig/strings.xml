@@ -349,4 +349,8 @@
     <plurals name="learn_scan_found">
         <item quantity="other">A chọtara access point ọhụrụ %1$d.</item>
     </plurals>
+    <string name="keepalive_import_title">Keepalive na-abawanye ojiji batrị</string>
+    <string name="keepalive_import_desc">Nhazi a nwere PersistentKeepalive, nke nwere ike ime ka batrị gwụ ngwa ngwa na ekwentị. WireGuard na-ejikọghachi n’onwe ya ọbụlagodi na ahịrị a adịghị.</string>
+    <string name="keepalive_import_remove">Wepụ ahịrị PersistentKeepalive (atụ aro)</string>
+    <string name="action_import">Bubata</string>
 </resources>
