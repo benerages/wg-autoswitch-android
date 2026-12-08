@@ -1166,17 +1166,18 @@ class MainActivity : ComponentActivity(), MainActions {
             postMain {
                 val current = ui.value.ruleEditor
                 val errs = invalidErrors
+                val finalName = savedName
                 when {
                     errs != null -> if (current != null) update { it.copy(ruleEditor = current.copy(form = form, errors = errs, saving = false)) }
                     tooMany -> {
                         if (current != null) update { it.copy(ruleEditor = current.copy(saving = false)) }
                         show(Message.TooManyRules)
                     }
-                    ok && savedName != null -> {
+                    ok && finalName != null -> {
                         WgasVpnService.send(this, Command.Reload)
                         refresh()
                         update { it.copy(ruleEditor = null) }
-                        show(Message.Saved(savedName))
+                        show(Message.Saved(finalName))
                     }
                     else -> {
                         if (current != null) update { it.copy(ruleEditor = current.copy(saving = false)) }
