@@ -35,12 +35,32 @@ class KeyMaskTest {
     @Test fun masksAndUnmasksPresharedKeyToo() {
         val psk = "presharedSecretKeyValue12345678901234567890="
         val withPsk = text + "PresharedKey = $psk\n"
-        val secrets = KeyMask.secrets(withPsk)
-        assertEquals(listOf(key, psk), secrets)
-        val masked = KeyMask.mask(withPsk)
+        val (masked, entries) = KeyMask.maskEntries(withPsk)
+        assertEquals(listOf(key, psk), KeyMask.secrets(withPsk))
         assertFalse(key in masked)
         assertFalse(psk in masked)
-        assertEquals(withPsk, KeyMask.unmask(masked, secrets))
+        assertEquals(withPsk, KeyMask.unmaskEntries(masked, entries))
+    }
+
+    @Test fun addingOrRemovingKeyLineWhileMaskedPreservesOtherSecrets() {
+        val psk1 = "presharedKeyOne1111111111111111111111111111="
+        val psk2 = "presharedKeyTwo2222222222222222222222222222="
+        val original = "[Interface]\nPrivateKey = $key\n\n[Peer]\nPresharedKey = $psk1\n\n[Peer]\nPresharedKey = $psk2\n"
+        val (masked, entries) = KeyMask.maskEntries(original)
+
+        // Inserting a new PresharedKey above the masked PrivateKey must not corrupt PrivateKey
+        val inserted = "PresharedKey = newInlineKey=\n$masked"
+        val unmaskedInserted = KeyMask.unmaskEntries(inserted, entries)
+        assertEquals("PresharedKey = newInlineKey=\n$original", unmaskedInserted)
+
+        // Deleting PrivateKey and the first PresharedKey must still restore the second PresharedKey accurately
+        val pruned = masked.lines()
+            .filterNot { it.startsWith("PrivateKey =") || it == "PresharedKey = ${KeyMask.MASK}" }
+            .joinToString("\n")
+        val unmaskedPruned = KeyMask.unmaskEntries(pruned, entries)
+        assertFalse(key in unmaskedPruned)
+        assertFalse(psk1 in unmaskedPruned)
+        assertEquals("[Interface]\n\n[Peer]\n\n[Peer]\nPresharedKey = $psk2", unmaskedPruned)
     }
 
     @Test fun unmaskOnlyReplacesSecretKeyLines() {

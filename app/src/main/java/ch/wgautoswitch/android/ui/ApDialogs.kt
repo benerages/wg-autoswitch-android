@@ -198,11 +198,12 @@ internal fun LearningBanner(
     val scanAction by rememberUpdatedState(onScanNow)
 
     LaunchedEffect(visible, session.endsAtElapsedMs, session.expired) {
-        while (visible && !session.expired) {
+        while (visible && !session.expired && SystemClock.elapsedRealtime() < session.endsAtElapsedMs) {
             nowElapsed = SystemClock.elapsedRealtime()
             scanAction()
             delay(15_000)
         }
+        nowElapsed = SystemClock.elapsedRealtime()
     }
     LaunchedEffect(scanNonce) {
         if (scanNonce == 0) return@LaunchedEffect

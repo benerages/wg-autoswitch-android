@@ -418,8 +418,8 @@ fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Un
 }
 
 /** Ring log, newest first (A10), grouped by day; a dot in the state colour marks each entry. */
-internal fun LazyListScope.logSection(lines: List<LogLine>) {
-    item(key = "log-title") { SectionTitle(stringResource(R.string.log_title)) }
+internal fun LazyListScope.logSection(lines: List<LogLine>, onClear: () -> Unit) {
+    item(key = "log-title") { LogHeader(hasEntries = lines.isNotEmpty(), onClear = onClear) }
     if (lines.isEmpty()) {
         item(key = "log-empty") { Hint(stringResource(R.string.log_empty), warn = false) }
     }
@@ -431,6 +431,42 @@ internal fun LazyListScope.logSection(lines: List<LogLine>) {
             item(key = "log-day-$i-$day") { LogDay(day) }
         }
         item(key = "log-$i-${line.atMillis}") { LogRow(line) }
+    }
+}
+
+@Composable
+private fun LogHeader(hasEntries: Boolean, onClear: () -> Unit) {
+    var confirmClear by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.log_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f).padding(start = 4.dp, top = 12.dp).semantics { heading() },
+        )
+        if (hasEntries) {
+            TextButton(onClick = { confirmClear = true }) {
+                Text(stringResource(R.string.action_clear_log))
+            }
+        }
+    }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.confirm_clear_log_title)) },
+            text = { DialogText(stringResource(R.string.confirm_clear_log_text)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmClear = false
+                        onClear()
+                    },
+                ) { Text(stringResource(R.string.action_clear_log)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
     }
 }
 

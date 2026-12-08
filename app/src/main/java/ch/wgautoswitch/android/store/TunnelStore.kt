@@ -84,6 +84,21 @@ class TunnelStore(context: Context) {
         }
     }
 
+    /**
+     * Atomically saves [config] under [newName] (and deletes [oldName] if renamed) while holding
+     * the store lock. Returns false without modifying anything if [newName] already exists when
+     * renaming.
+     */
+    @Throws(IOException::class)
+    fun saveOrRename(oldName: String, newName: String, config: Config): Boolean = synchronized(lock) {
+        require(isValidTunnelName(newName)) { "invalid tunnel name" }
+        val renamed = newName != oldName
+        if (renamed && newName in names()) return false
+        save(newName, config)
+        if (renamed) delete(oldName)
+        true
+    }
+
     fun delete(name: String) = synchronized(lock) {
         if (isValidTunnelName(name)) fileFor(name).delete()
     }

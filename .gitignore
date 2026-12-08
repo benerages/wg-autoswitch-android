@@ -6,6 +6,8 @@ local.properties
 captures/
 *.apk
 *.aab
+__pycache__/
+*.pyc
 
 # IDE
 .idea/

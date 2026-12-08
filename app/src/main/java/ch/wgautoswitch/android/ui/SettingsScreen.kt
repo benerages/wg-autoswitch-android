@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -22,6 +23,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -194,27 +201,7 @@ fun LazyListScope.settingsScreen(
         }
     }
     item(key = "about-title") { SectionTitle(stringResource(R.string.about_title)) }
-    item(key = "about") {
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Property(stringResource(R.string.about_version), version)
-                Property(stringResource(R.string.about_license), stringResource(R.string.about_license_value))
-                Property(stringResource(R.string.about_contributors), CONTRIBUTORS.joinToString(", "))
-                Text(
-                    stringResource(R.string.about_no_network),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedButton(onClick = actions::openSourceCode) { Text(stringResource(R.string.action_source_code)) }
-            }
-        }
-    }
+    item(key = "about") { AboutCard(version, actions::openSourceCode) }
     item(key = "support") {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
             Text(
@@ -235,5 +222,74 @@ fun LazyListScope.settingsScreen(
     }
 }
 
+@Composable
+private fun AboutCard(version: String, onOpenSourceCode: () -> Unit) {
+    var showLicenses by remember { mutableStateOf(false) }
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Property(stringResource(R.string.about_version), version)
+            Property(stringResource(R.string.about_license), stringResource(R.string.about_license_value))
+            Property(stringResource(R.string.about_contributors), CONTRIBUTORS.joinToString(", "))
+            Text(
+                stringResource(R.string.about_no_network),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.about_trademark),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ButtonFlow {
+                OutlinedButton(
+                    onClick = onOpenSourceCode,
+                    contentPadding = CompactButtonPadding,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.action_source_code)) }
+                OutlinedButton(
+                    onClick = { showLicenses = true },
+                    contentPadding = CompactButtonPadding,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.action_open_source_licenses)) }
+            }
+        }
+    }
+    if (showLicenses) {
+        AlertDialog(
+            onDismissRequest = { showLicenses = false },
+            title = { Text(stringResource(R.string.licenses_title)) },
+            text = { DialogText(OPEN_SOURCE_NOTICES) },
+            confirmButton = {
+                TextButton(onClick = { showLicenses = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
 /** GitHub accounts that contributed; shown in "About" and listed in the README. */
 private val CONTRIBUTORS = listOf("benerages")
+
+private const val OPEN_SOURCE_NOTICES = """WG-AutoSwitch for Android
+Copyright © 2026 Cornel Ackermann (benerages)
+Licensed under the MIT License.
+
+WireGuard Tunnel Library (com.wireguard.android:tunnel)
+Copyright © WireGuard LLC
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+ZXing & ZXing Android Embedded (com.journeyapps:zxing-android-embedded)
+Copyright © ZXing authors & Journey Mobile
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+AndroidX, Jetpack Compose & Kotlin Standard Library
+Copyright © The Android Open Source Project & JetBrains s.r.o.
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0"""

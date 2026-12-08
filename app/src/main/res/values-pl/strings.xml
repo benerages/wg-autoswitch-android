@@ -218,7 +218,7 @@
     <string name="about_license">Licencja</string>
     <string name="about_license_value">MIT, open source</string>
     <string name="about_contributors">Współtwórcy</string>
-    <string name="about_no_network">Bez telemetrii, bez chmury: aplikacja sama nie nawiązuje żadnych połączeń sieciowych.</string>
+    <string name="about_no_network">Brak telemetrii i serwerów twórcy: łączy się wyłącznie ze skonfigurowanymi serwerami WireGuard oraz (jeśli włączono) z lokalnym routerem w celu sprawdzenia certyfikatu TLS.</string>
     <string name="action_source_code">Kod źródłowy na GitHubie</string>
     <string name="action_details">Szczegóły</string>
     <string name="action_less">Mniej</string>
@@ -386,4 +386,13 @@
     <string name="keepalive_import_desc">Ta konfiguracja ustawia PersistentKeepalive, co może wyraźnie zwiększyć zużycie baterii na urządzeniach mobilnych. WireGuard łączy się ponownie automatycznie również bez tej linii.</string>
     <string name="keepalive_import_remove">Usuń linię PersistentKeepalive (zalecane)</string>
     <string name="action_import">Importuj</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Niezależna aplikacja, niepowiązana z WireGuard. WireGuard jest zastrzeżonym znakiem towarowym Jasona A. Donenfelda.</string>
+    <string name="action_open_source_licenses">Licencje open source</string>
+    <string name="licenses_title">Licencje open source</string>
+    <string name="action_clear_log">Wyczyść dziennik</string>
+    <string name="confirm_clear_log_title">Wyczyścić dziennik zdarzeń?</string>
+    <string name="confirm_clear_log_text">Usunie to wszystkie zapisane wpisy z lokalnego dziennika zdarzeń na tym urządzeniu.</string>
+    <string name="confirm_import_rules_title">Zaimportować kopię reguł?</string>
+    <string name="confirm_import_rules_text">Zastąpi to wszystkie obecne reguły i ustawienia zawartością pliku kopii zapasowej.</string>
 </resources>

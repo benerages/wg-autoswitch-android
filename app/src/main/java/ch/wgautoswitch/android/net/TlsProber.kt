@@ -5,12 +5,18 @@ import android.net.Network
 import ch.wgautoswitch.decide.TlsPin
 import ch.wgautoswitch.decide.isValidIp
 import java.io.IOException
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
@@ -70,13 +76,33 @@ internal object TlsProber {
         return try {
             handshake(network, host, port, PinCaptureTrustManager(), protectSocket)
             FetchResult.TlsFailed
-        } catch (t: Throwable) {
-            val captured = generateSequence(t) { it.cause }.filterIsInstance<PinCapturedException>().firstOrNull()
+        } catch (e: Exception) {
+            val captured = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<PinCapturedException>().firstOrNull()
             when {
                 captured != null -> FetchResult.Ok(TlsPin(host, port, captured.sha256Hex))
-                t is IOException && t !is javax.net.ssl.SSLException -> FetchResult.Unreachable
+                e is IOException && e !is javax.net.ssl.SSLException -> FetchResult.Unreachable
                 else -> FetchResult.TlsFailed
             }
+        }
+    }
+
+    private val dnsExecutor = Executors.newCachedThreadPool { r ->
+        Thread(r, "wgas-dns").apply { isDaemon = true }
+    }
+
+    private fun resolveHost(network: Network, host: String, timeoutMs: Int): InetAddress {
+        if (isValidIp(host)) return InetAddress.getByName(host)
+        val future = dnsExecutor.submit(Callable { network.getAllByName(host).firstOrNull() })
+        return try {
+            future.get(timeoutMs.toLong(), TimeUnit.MILLISECONDS) ?: throw IOException("no address for $host")
+        } catch (_: TimeoutException) {
+            future.cancel(true)
+            throw IOException("DNS lookup timed out for $host")
+        } catch (e: ExecutionException) {
+            throw (e.cause as? IOException) ?: IOException("DNS lookup failed for $host", e.cause)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw IOException("DNS lookup interrupted", e)
         }
     }
 
@@ -87,19 +113,25 @@ internal object TlsProber {
         trustManager: X509TrustManager,
         protectSocket: ((Socket) -> Unit)?,
     ) {
-        val addrs = network.getAllByName(host)
-        val addr = addrs.firstOrNull() ?: throw IOException("no address for $host")
+        val deadlineNs = System.nanoTime() + TIMEOUT_MS * 1_000_000L
+        fun remainingMs(): Int {
+            val rem = ((deadlineNs - System.nanoTime()) / 1_000_000L).toInt()
+            if (rem <= 0) throw IOException("TLS probe timed out")
+            return rem
+        }
+
+        val addr = resolveHost(network, host, remainingMs())
         val raw = network.socketFactory.createSocket()
         var ssl: SSLSocket? = null
         try {
             protectSocket?.invoke(raw)
-            raw.connect(InetSocketAddress(addr, port), TIMEOUT_MS)
-            raw.soTimeout = TIMEOUT_MS
+            raw.connect(InetSocketAddress(addr, port), remainingMs())
+            raw.soTimeout = remainingMs()
 
             val ctx = SSLContext.getInstance("TLS")
             ctx.init(null, arrayOf(trustManager), null)
             ssl = ctx.socketFactory.createSocket(raw, host, port, true) as SSLSocket
-            ssl.soTimeout = TIMEOUT_MS
+            ssl.soTimeout = remainingMs()
             if (!isValidIp(host)) {
                 val params = ssl.sslParameters
                 params.serverNames = listOf(SNIHostName(host))

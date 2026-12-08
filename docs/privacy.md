@@ -4,7 +4,7 @@ title: WG-AutoSwitch – Privacy policy / Datenschutzerklärung
 
 # WG-AutoSwitch for Android – Privacy policy
 
-*Effective: 29 November 2026 · Developer: Cornel Ackermann (GitHub: benerages)*
+*Effective: 8 December 2026 · Developer: Cornel Ackermann (GitHub: benerages)*
 
 **In short: WG-AutoSwitch collects no personal data, sends nothing to the developer
 or to third parties, and contains no analytics, advertising or tracking.**
@@ -16,15 +16,17 @@ or to third parties, and contains no analytics, advertising or tracking.**
 | WireGuard tunnel configurations (including private keys) | to set up the tunnels you imported | on the device, encrypted with AES-256-GCM, key in the Android Keystore; excluded from backups |
 | Rules (network names, BSSIDs, gateway addresses, DNS domains) | to recognise trusted networks | on the device; excluded from backups |
 | Name (SSID) and identifier (BSSID) of the connected Wi-Fi, security type, gateway, DNS domain | to decide whether a network is trusted | read when the network changes, kept in memory; written to a rule only when you save one, and the Wi-Fi name (not the BSSID) to the event log |
-| Event log (state changes with the network name – Wi-Fi SSID or Ethernet DNS domain – and errors, at most 200 entries) | to show you what the app did and where | on the device; excluded from backups; deleted with the app |
+| Event log (state changes with the network name – Wi-Fi SSID or Ethernet DNS domain – and errors, at most 200 entries) | to show you what the app did and where | on the device; excluded from backups; can be cleared anytime in the Log tab or deleted with the app |
 
 ### Location permission
 
 Android treats Wi-Fi names and identifiers as location data. The app asks for location
 access (including "Allow all the time") **only** to read the SSID and BSSID of the
 connected Wi-Fi in the background, so it can switch the tunnel off on your trusted
-networks and on everywhere else. The app never determines your position (no GPS, no
-Wi-Fi scans, no location requests) and never sends these details anywhere.
+networks and on everywhere else. When you save a trusted Wi-Fi rule or actively run the
+foreground access-point learning helper, the app also reads Android's cached nearby Wi-Fi
+scan results locally on the device to detect additional bands or access points of that same
+network. The app never determines your GPS position and never sends these details anywhere.
 
 ### Camera permission
 
@@ -33,8 +35,14 @@ device to read the code and are neither stored nor transmitted.
 
 ## Network connections
 
-The app itself makes no network connections. Your VPN traffic goes through the WireGuard
-tunnels you configured to servers **you** chose; the developer has no access to them.
+The app makes no connections to developer servers, analytics services, or third parties.
+Network connections occur only for:
+1. **Your WireGuard tunnels:** Your VPN traffic goes directly to the WireGuard servers **you**
+   configured; the developer has no access to them.
+2. **Optional local TLS certificate pinning:** Only if you explicitly configure a TLS pin on
+   a rule (or tap "Pin router certificate"), the app opens a brief local TLS handshake to the
+   router or host **you** entered to verify its certificate fingerprint (no HTTP data is sent).
+
 The links "Source code on GitHub" and "Buy me a coffee" open your browser; the privacy
 policies of those websites apply there.
 
@@ -44,8 +52,8 @@ an app cannot prevent this.
 ## Sharing, retention, deletion
 
 No data is shared, sold or transferred. Everything is stored only on your device and is
-deleted completely when you uninstall the app. You can also delete tunnels and rules in
-the app at any time.
+deleted completely when you uninstall the app. You can also clear the event log and delete
+tunnels or rules in the app at any time.
 
 ## Children
 
@@ -60,7 +68,7 @@ Questions: [github.com/benerages/wg-autoswitch-android/issues](https://github.co
 
 # WG-AutoSwitch für Android – Datenschutzerklärung
 
-*Gültig ab: 29. November 2026 · Entwickler: Cornel Ackermann (GitHub: benerages)*
+*Gültig ab: 8. Dezember 2026 · Entwickler: Cornel Ackermann (GitHub: benerages)*
 
 **Kurz: WG-AutoSwitch erhebt keine personenbezogenen Daten, sendet nichts an den
 Entwickler oder an Dritte und enthält weder Analyse noch Werbung noch Tracking.**
@@ -72,15 +80,18 @@ Entwickler oder an Dritte und enthält weder Analyse noch Werbung noch Tracking.
 | WireGuard-Tunnelkonfigurationen (inkl. privater Schlüssel) | um die importierten Tunnel aufzubauen | auf dem Gerät, verschlüsselt mit AES-256-GCM, Schlüssel im Android Keystore; von Sicherungen ausgenommen |
 | Regeln (Netznamen, BSSIDs, Gateway-Adressen, DNS-Domänen) | um vertraute Netze zu erkennen | auf dem Gerät; von Sicherungen ausgenommen |
 | Name (SSID) und Kennung (BSSID) des verbundenen WLANs, Sicherheitstyp, Gateway, DNS-Domäne | um zu entscheiden, ob ein Netz vertraut ist | bei einem Netzwechsel gelesen, im Arbeitsspeicher; in eine Regel nur, wenn du sie speicherst, und der WLAN-Name (nicht die BSSID) ins Ereignisprotokoll |
-| Ereignisprotokoll (Zustandswechsel mit Netzname – WLAN-SSID oder DNS-Domäne bei Ethernet – und Fehler, höchstens 200 Einträge) | um dir zu zeigen, was die App wo getan hat | auf dem Gerät; von Sicherungen ausgenommen; wird mit der App gelöscht |
+| Ereignisprotokoll (Zustandswechsel mit Netzname – WLAN-SSID oder DNS-Domäne bei Ethernet – und Fehler, höchstens 200 Einträge) | um dir zu zeigen, was die App wo getan hat | auf dem Gerät; von Sicherungen ausgenommen; jederzeit im Protokoll-Tab oder mit der App löschbar |
 
 ### Standortberechtigung
 
 Android behandelt WLAN-Namen und -Kennungen als Standortdaten. Die App fragt nach dem
 Standort (auch «Immer zulassen») **nur**, um SSID und BSSID des verbundenen WLANs im
 Hintergrund zu lesen. So schaltet sie den Tunnel in deinen vertrauten Netzen aus und
-überall sonst ein. Die App ermittelt nie deine Position (kein GPS, keine WLAN-Suche,
-keine Standortabfragen) und überträgt diese Angaben nirgendwohin.
+überall sonst ein. Wenn du eine vertraute WLAN-Regel speicherst oder im Vordergrund aktiv
+die Access-Point-Lernfunktion startest, liest die App ausserdem lokal die von Android
+zwischengespeicherten WLAN-Scan-Ergebnisse, um weitere Bänder oder Access Points desselben
+Netzes zu erkennen. Die App ermittelt nie deine GPS-Position und überträgt diese Angaben
+nirgendwohin.
 
 ### Kameraberechtigung
 
@@ -89,10 +100,17 @@ werden auf dem Gerät ausgewertet und weder gespeichert noch übertragen.
 
 ## Netzverbindungen
 
-Die App selbst baut keine Netzverbindungen auf. Dein VPN-Verkehr läuft durch die von dir
-eingerichteten WireGuard-Tunnel zu Servern, die **du** gewählt hast; der Entwickler hat
-keinen Zugriff darauf. Die Links «Quellcode auf GitHub» und «Buy me a coffee» öffnen
-deinen Browser; dort gelten die Datenschutzbestimmungen dieser Websites.
+Die App baut keine Verbindungen zu Servern des Entwicklers, zu Analysediensten oder zu
+Dritten auf. Netzverbindungen entstehen ausschliesslich für:
+1. **Deine WireGuard-Tunnel:** Dein VPN-Verkehr läuft direkt zu den von **dir**
+   eingerichteten WireGuard-Servern; der Entwickler hat keinen Zugriff darauf.
+2. **Optionales lokales TLS-Zertifikat-Pinning:** Nur wenn du bei einer Regel ausdrücklich
+   einen TLS-Pin einrichtest (oder «Router-Zertifikat anheften» antippst), führt die App
+   einen kurzen lokalen TLS-Handshake mit dem von **dir** angegebenen Router/Host durch, um
+   dessen Zertifikats-Fingerabdruck zu prüfen (ohne HTTP-Daten zu senden).
+
+Die Links «Quellcode auf GitHub» und «Buy me a coffee» öffnen deinen Browser; dort gelten
+die Datenschutzbestimmungen dieser Websites.
 
 Android kann eigene Konnektivitätsprüfungen und die Zeitsynchronisation am VPN vorbei
 senden; das kann keine App verhindern.
@@ -100,8 +118,8 @@ senden; das kann keine App verhindern.
 ## Weitergabe, Aufbewahrung, Löschung
 
 Es werden keine Daten weitergegeben, verkauft oder übertragen. Alles liegt nur auf deinem
-Gerät und wird beim Deinstallieren vollständig gelöscht. Tunnel und Regeln kannst du
-jederzeit auch in der App löschen.
+Gerät und wird beim Deinstallieren vollständig gelöscht. Ereignisprotokoll, Tunnel und
+Regeln kannst du jederzeit auch in der App löschen.
 
 ## Kinder
 

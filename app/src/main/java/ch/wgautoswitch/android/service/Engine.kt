@@ -148,14 +148,45 @@ class Engine(
         evaluate(networkChanged = false)
     }
 
+    /** Re-checks pause and portal deadlines (e.g. on screen-on after Doze sleep). */
+    fun checkDeadlines() {
+        if (!started) return
+        val now = clock()
+        var expired = false
+        if (pausedUntil?.let { it <= now } == true) {
+            pausedUntil = null
+            fx.cancel(Timer.PAUSE_END)
+            expired = true
+        }
+        if (portalUntil?.let { it <= now } == true) {
+            portalUntil = null
+            fx.cancel(Timer.PORTAL_END)
+            expired = true
+        }
+        if (expired) evaluate(networkChanged = false)
+    }
+
     fun onTimer(timer: Timer) {
+        if (!started) return
         when (timer) {
             Timer.DEBOUNCE, Timer.BACKOFF -> apply(desired())
             Timer.PAUSE_END -> {
+                val until = pausedUntil ?: return
+                val rem = until - clock()
+                if (rem > 0) {
+                    fx.schedule(Timer.PAUSE_END, rem)
+                    return
+                }
                 pausedUntil = null
                 evaluate(networkChanged = false)
             }
             Timer.PORTAL_END -> {
+                val until = portalUntil ?: return
+                val rem = until - clock()
+                if (rem > 0) {
+                    fx.schedule(Timer.PORTAL_END, rem)
+                    return
+                }
                 portalUntil = null
                 evaluate(networkChanged = false)
             }
@@ -322,6 +353,7 @@ class Engine(
         }
         val p = plan(current, w.target, networkChanged)
         p.now?.let { if (it == Target.BLOCK) setBlock(w.cause, allowPortalApp = w.allowPortalApp) }
+        val blockFailed = p.now == Target.BLOCK && current != Target.BLOCK
         val tunnelSwitch = w.target == Target.ON && current == Target.ON && w.tunnel != tunnel
         if (p.later != null || tunnelSwitch) {
             if (current == Target.BLOCK && blockAllowsPortal && !w.allowPortalApp) {
@@ -330,7 +362,10 @@ class Engine(
             fx.schedule(Timer.DEBOUNCE, w.debounceMs)
         } else {
             fx.cancel(Timer.DEBOUNCE)
-            if (w.target == Target.BLOCK && current == Target.BLOCK) {
+            if (blockFailed) {
+                // Transient BLOCK failure from OFF with no later debounce step: retry with backoff
+                fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
+            } else if (w.target == Target.BLOCK && current == Target.BLOCK) {
                 // Keep cause and CaptivePortalLogin bypass in sync when already in BLOCK
                 setBlock(w.cause, allowPortalApp = w.allowPortalApp)
             } else if (w.target == current && w.tunnel == tunnel) {

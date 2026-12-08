@@ -121,7 +121,7 @@ sha256sum -c SHA256SUMS.txt     # file hashes, published with every release
 
 ## Privacy
 
-No data collection, no analytics, no network use by the app itself:
+No data collection, no analytics, no connections to developer or third-party servers (only your configured WireGuard endpoints and optional local router TLS pin checks):
 [privacy policy](https://benerages.github.io/wg-autoswitch-android/privacy.html) ([source](docs/privacy.md)).
 
 ## Contributors
@@ -130,6 +130,8 @@ No data collection, no analytics, no network use by the app itself:
 
 Like the app? [Buy me a coffee](https://buymeacoffee.com/benerages).
 
-## License
+## License & Trademarks
 
-MIT (see `LICENSE.txt`). Bundled: WireGuard tunnel library (Apache 2.0).
+MIT (see `LICENSE.txt`). Bundled libraries (Apache 2.0): WireGuard tunnel library (`com.wireguard.android:tunnel`), ZXing Android Embedded, AndroidX / Jetpack Compose.
+
+WG-AutoSwitch is an independent project and is not affiliated with WireGuard. WireGuard is a registered trademark of Jason A. Donenfeld.

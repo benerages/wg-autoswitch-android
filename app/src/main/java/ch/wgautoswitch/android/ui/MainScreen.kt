@@ -76,6 +76,7 @@ data class UiState(
     val ruleEditor: RuleEditorState? = null,
     val apPicker: ApPickerState? = null,
     val keepaliveImport: KeepaliveImportState? = null,
+    val confirmRulesImport: Boolean = false,
     val learning: ApLearner.Session? = null,
     /** Prominent disclosure before a location permission prompt (Google Play policy). */
     val locationDisclosure: LocationRequest? = null,
@@ -94,6 +95,9 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun setAutoPortalLogin(enabled: Boolean)
     fun exportRules()
     fun importRules()
+    fun confirmImportRules()
+    fun dismissImportRules()
+    fun clearLog()
     fun openAppLanguage()
     fun removeKeepalive(tunnel: String)
     fun requestStats()
@@ -104,7 +108,7 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun scanApsForRuleEditor()
     fun updateTlsHost(host: String)
     fun probeTlsPin()
-    fun saveRule(index: Int?, form: RuleForm)
+    fun saveRule(originalName: String?, form: RuleForm)
     fun closeRuleEditor()
     fun confirmApPicker(selected: Set<Mac>)
     fun dismissApPicker()
@@ -133,6 +137,15 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
     }
     state.keepaliveImport?.let { ka ->
         KeepaliveImportDialog(ka, actions::confirmKeepaliveImport, actions::dismissKeepaliveImport)
+    }
+    if (state.confirmRulesImport) {
+        AlertDialog(
+            onDismissRequest = actions::dismissImportRules,
+            title = { Text(stringResource(R.string.confirm_import_rules_title)) },
+            text = { DialogText(stringResource(R.string.confirm_import_rules_text)) },
+            confirmButton = { TextButton(onClick = actions::confirmImportRules) { Text(stringResource(R.string.action_import)) } },
+            dismissButton = { TextButton(onClick = actions::dismissImportRules) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
     val editor = state.editor
     if (editor != null) {
@@ -212,7 +225,7 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
             }
             Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, statsProvider, actions)
             Tab.RULES -> rulesTab(state.rules, state.defaultTunnel, state.network.rulesError, actions)
-            Tab.LOG -> logSection(reversedLogLines)
+            Tab.LOG -> logSection(reversedLogLines, actions::clearLog)
         }
     }
 

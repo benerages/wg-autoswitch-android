@@ -215,7 +215,7 @@
     <string name="about_license">Licence</string>
     <string name="about_license_value">MIT, open source</string>
     <string name="about_contributors">Contributeurs</string>
-    <string name="about_no_network">Aucune télémétrie, aucun cloud : l’application n’établit elle-même aucune connexion réseau.</string>
+    <string name="about_no_network">Aucune télémétrie, aucun serveur du développeur : se connecte uniquement à vos serveurs WireGuard configurés et (si activé) à votre routeur local pour vérifier son certificat TLS.</string>
     <string name="action_source_code">Code source sur GitHub</string>
     <string name="action_details">Détails</string>
     <string name="action_less">Moins</string>
@@ -376,4 +376,13 @@
     <string name="keepalive_import_desc">Cette configuration définit PersistentKeepalive, ce qui peut augmenter sensiblement la consommation de batterie sur mobile. WireGuard se reconnecte automatiquement sans cette ligne.</string>
     <string name="keepalive_import_remove">Supprimer la ligne PersistentKeepalive (recommandé)</string>
     <string name="action_import">Importer</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Application indépendante, non affiliée à WireGuard. WireGuard est une marque déposée de Jason A. Donenfeld.</string>
+    <string name="action_open_source_licenses">Licences open source</string>
+    <string name="licenses_title">Licences open source</string>
+    <string name="action_clear_log">Effacer le journal</string>
+    <string name="confirm_clear_log_title">Effacer le journal d\'événements ?</string>
+    <string name="confirm_clear_log_text">Cela supprime toutes les entrées enregistrées du journal local sur cet appareil.</string>
+    <string name="confirm_import_rules_title">Importer la sauvegarde des règles ?</string>
+    <string name="confirm_import_rules_text">Cela remplace toutes les règles et paramètres existants par le contenu du fichier de sauvegarde.</string>
 </resources>

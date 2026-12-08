@@ -466,4 +466,37 @@ class EngineTest {
         assertEquals(Target.OFF, last.target)
         assertEquals(listOf(EventLog.Net(Kind.WIFI, "MyWiFi")), last.nets)   // backup mobile data is left out
     }
+
+    @Test fun offToBlockFailureRetriesWithBackoff() {
+        startedAt(listOf(HOME))
+        val portal = HOTEL.copy(captive = true, validated = false)
+        fx.failBlock = Failure(ErrorCode.BLOCK_FAILED, "transient")
+        engine.onNetworks(listOf(portal))
+        assertEquals(Target.OFF, state.current)
+        assertEquals(30_000L, fx.timers[Timer.BACKOFF])
+        fx.failBlock = null
+        fire(Timer.BACKOFF)
+        assertEquals(Target.BLOCK, state.current)
+        assertNull(state.lastError)
+        assertFalse(Timer.BACKOFF in fx.timers)
+    }
+
+    @Test fun checkDeadlinesEndsExpiredPauseAfterDoze() {
+        startedAt(listOf(MOBILE))
+        engine.pause(60_000L)
+        assertEquals(Target.OFF, state.current)
+        now += 120_000L
+        engine.checkDeadlines()
+        assertEquals(Target.BLOCK, state.current)
+        assertNull(state.pausedUntilElapsedMs)
+    }
+
+    @Test fun earlyPauseTimerReschedulesRemainingTime() {
+        startedAt(listOf(MOBILE))
+        engine.pause(60_000L)
+        now += 20_000L
+        fire(Timer.PAUSE_END)
+        assertEquals(Target.OFF, state.current)
+        assertEquals(40_000L, fx.timers[Timer.PAUSE_END])
+    }
 }

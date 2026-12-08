@@ -104,6 +104,7 @@ data class ConfigError(val code: Code, val subject: String? = null, val detail: 
         INVALID_DNS_SUFFIX,
         INVALID_GATEWAY_IP,
         INVALID_DHCP_SERVER,
+        INVALID_TLS_PIN,
         WIFI_PROPERTIES_ON_NON_WIFI_RULE,
         /** A rule with tunnel = none lacks the required properties. */
         RULE_TOO_WEAK,
@@ -138,6 +139,7 @@ fun validate(rules: List<Rule>, s: Settings): List<ConfigError> {
         if (r.dnsSuffix != null && !isValidDnsSuffix(r.dnsSuffix)) err(ConfigError.Code.INVALID_DNS_SUFFIX, n)
         if (r.gatewayIp != null && !isValidIp(r.gatewayIp)) err(ConfigError.Code.INVALID_GATEWAY_IP, n)
         if (r.dhcpServer != null && !isValidIp(r.dhcpServer)) err(ConfigError.Code.INVALID_DHCP_SERVER, n)
+        if (r.tlsPin != null && TlsPin.parse(r.tlsPin) == null) err(ConfigError.Code.INVALID_TLS_PIN, n)
         if (r.kind != Kind.WIFI && (r.ssid != null || r.bssids.isNotEmpty() || r.security != null)) {
             err(ConfigError.Code.WIFI_PROPERTIES_ON_NON_WIFI_RULE, n)
         }

@@ -1,5 +1,6 @@
 package ch.wgautoswitch.android.ui
 
+import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,47 +40,73 @@ data class EditorState(
     val name: String,
     val text: String,
     val revealed: Boolean = false,
-    /** PrivateKey and PresharedKey values behind the masks, in order of appearance. */
-    val hiddenSecrets: List<String> = emptyList(),
+    /** PrivateKey and PresharedKey values behind the masks, bound by key type and token. */
+    val hiddenSecrets: List<KeyMask.SecretEntry> = emptyList(),
     /** Set by the activity after a failed save. */
     val failure: TunnelImport.Failure? = null,
     val failureDetail: String? = null,
     val nameError: Boolean = false,
+    val saving: Boolean = false,
 ) {
     companion object {
-        fun open(name: String, fullText: String) = EditorState(
-            originalName = name,
-            name = name,
-            text = KeyMask.mask(fullText),
-            revealed = false,
-            hiddenSecrets = KeyMask.secrets(fullText),
-        )
+        fun open(name: String, fullText: String): EditorState {
+            val (masked, entries) = KeyMask.maskEntries(fullText)
+            return EditorState(
+                originalName = name,
+                name = name,
+                text = masked,
+                revealed = false,
+                hiddenSecrets = entries,
+            )
+        }
     }
 }
 
 /**
  * Masks the value of every `PrivateKey = …` and `PresharedKey = …` line, so secrets are
- * not on screen unless the user asks for them. [unmask] restores masked key lines only.
+ * not on screen unless the user asks for them. Each secret is bound to its key name and
+ * mask token (first per key uses [MASK], additional ones of the same key use `MASK#2`, …),
+ * so adding, removing or reordering lines while masked never swaps or corrupts secrets.
  */
-internal object KeyMask {
+object KeyMask {
     const val MASK = "••••••••••••••••"
     private val PRIVATE = Regex("""(?im)^([ \t]*PrivateKey[ \t]*=[ \t]*)(\S+)[ \t]*$""")
-    private val SECRET = Regex("""(?im)^([ \t]*(?:PrivateKey|PresharedKey)[ \t]*=[ \t]*)(\S+)[ \t]*$""")
+    private val SECRET = Regex("""(?im)^([ \t]*(PrivateKey|PresharedKey)[ \t]*=[ \t]*)(\S+)[ \t]*$""")
+
+    data class SecretEntry(val key: String, val token: String, val value: String)
 
     fun privateKey(text: String): String? = PRIVATE.find(text)?.groupValues?.get(2)
-    fun secrets(text: String): List<String> = SECRET.findAll(text).map { it.groupValues[2] }.toList()
-    fun mask(text: String): String = SECRET.replace(text) { it.groupValues[1] + MASK }
-    fun unmask(text: String, original: String?): String =
-        if (original == null) text else unmask(text, listOf(original))
+    fun secrets(text: String): List<String> = SECRET.findAll(text).map { it.groupValues[3] }.toList()
+    fun mask(text: String): String = maskEntries(text).first
 
-    fun unmask(text: String, originals: List<String>): String {
-        if (originals.isEmpty()) return text
-        var idx = 0
+    fun maskEntries(text: String): Pair<String, List<SecretEntry>> {
+        val counts = HashMap<String, Int>()
+        val entries = mutableListOf<SecretEntry>()
+        val masked = SECRET.replace(text) { m ->
+            val prefix = m.groupValues[1]
+            val key = m.groupValues[2].lowercase()
+            val value = m.groupValues[3]
+            val occ = (counts[key] ?: 0) + 1
+            counts[key] = occ
+            val token = if (occ == 1) MASK else "$MASK#$occ"
+            entries += SecretEntry(key = key, token = token, value = value)
+            prefix + token
+        }
+        return masked to entries
+    }
+
+    fun unmask(text: String, original: String?): String =
+        if (original == null) text else unmaskEntries(text, listOf(SecretEntry("privatekey", MASK, original)))
+
+    fun unmaskEntries(text: String, entries: List<SecretEntry>): String {
+        if (entries.isEmpty()) return text
+        val byKeyToken = entries.associateBy { it.key to it.token }
         return SECRET.replace(text) { m ->
             val prefix = m.groupValues[1]
-            val value = m.groupValues[2]
-            val orig = originals.getOrNull(idx++)
-            if (value == MASK && orig != null) prefix + orig else m.value
+            val key = m.groupValues[2].lowercase()
+            val value = m.groupValues[3]
+            val entry = byKeyToken[key to value]
+            if (entry != null) prefix + entry.value else m.value
         }
     }
 }
@@ -86,6 +116,7 @@ internal object KeyMask {
  * sets FLAG_SECURE while this is shown, so the key cannot end up in screenshots or the
  * recent-apps preview.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TunnelEditor(
     state: EditorState,
@@ -99,11 +130,14 @@ fun TunnelEditor(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
-            Button(onClick = {
-                val full = if (state.revealed) state.text else KeyMask.unmask(state.text, state.hiddenSecrets)
-                onSave(state.originalName, state.name.trim(), full)
-            }) { Text(stringResource(R.string.action_save)) }
+            TextButton(onClick = onCancel, enabled = !state.saving) { Text(stringResource(R.string.action_cancel)) }
+            Button(
+                onClick = {
+                    val full = if (state.revealed) state.text else KeyMask.unmaskEntries(state.text, state.hiddenSecrets)
+                    onSave(state.originalName, state.name.trim(), full)
+                },
+                enabled = !state.saving,
+            ) { Text(stringResource(R.string.action_save)) }
         }
         Text(
             stringResource(R.string.editor_title),
@@ -121,33 +155,45 @@ fun TunnelEditor(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
-            value = state.text,
-            onValueChange = { onChange(state.copy(text = it)) },
-            label = { Text(stringResource(R.string.editor_config)) },
-            textStyle = TextStyle(fontFamily = FontFamily.Monospace),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Ascii,
-            ),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp),
-        )
+        // Ask the software keyboard not to learn WireGuard private keys in its user dictionary.
+        InterceptPlatformTextInput(
+            interceptor = { request, nextHandler ->
+                val noLearn = PlatformTextInputMethodRequest { outAttributes ->
+                    request.createInputConnection(outAttributes).also {
+                        outAttributes.imeOptions = outAttributes.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+                    }
+                }
+                nextHandler.startInputMethod(noLearn)
+            },
+        ) {
+            OutlinedTextField(
+                value = state.text,
+                onValueChange = { onChange(state.copy(text = it)) },
+                label = { Text(stringResource(R.string.editor_config)) },
+                textStyle = TextStyle(fontFamily = FontFamily.Monospace),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Ascii,
+                ),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp),
+            )
+        }
         if (state.hiddenSecrets.isNotEmpty() || KeyMask.secrets(state.text).isNotEmpty()) {
             TextButton(onClick = {
                 if (state.revealed) {
-                    val current = KeyMask.secrets(state.text)
+                    val (masked, entries) = KeyMask.maskEntries(state.text)
                     onChange(
                         state.copy(
-                            hiddenSecrets = current.ifEmpty { state.hiddenSecrets },
-                            text = KeyMask.mask(state.text),
+                            hiddenSecrets = entries.ifEmpty { state.hiddenSecrets },
+                            text = masked,
                             revealed = false,
                         ),
                     )
                 } else {
                     onChange(
                         state.copy(
-                            text = KeyMask.unmask(state.text, state.hiddenSecrets),
+                            text = KeyMask.unmaskEntries(state.text, state.hiddenSecrets),
                             revealed = true,
                         ),
                     )

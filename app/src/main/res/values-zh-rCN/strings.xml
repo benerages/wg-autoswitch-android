@@ -206,7 +206,7 @@
     <string name="about_license">许可证</string>
     <string name="about_license_value">MIT，开源</string>
     <string name="about_contributors">贡献者</string>
-    <string name="about_no_network">无遥测，无云服务：本应用自身不会发起任何网络连接。</string>
+    <string name="about_no_network">无遥测、无开发者服务器：仅连接到你配置的 WireGuard 节点，以及（若启用）用于 TLS 证书校验的本地路由器。</string>
     <string name="action_source_code">在 GitHub 上查看源代码</string>
     <string name="action_details">详情</string>
     <string name="action_less">收起</string>
@@ -353,4 +353,13 @@
     <string name="keepalive_import_desc">此配置包含 PersistentKeepalive，可能会明显增加移动设备的电池消耗。移除该行后，WireGuard 仍会自动重新连接。</string>
     <string name="keepalive_import_remove">移除 PersistentKeepalive 行（推荐）</string>
     <string name="action_import">导入</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">独立应用，与 WireGuard 无关联。WireGuard 是 Jason A. Donenfeld 的注册商标。</string>
+    <string name="action_open_source_licenses">开源许可证</string>
+    <string name="licenses_title">开源许可证</string>
+    <string name="action_clear_log">清除日志</string>
+    <string name="confirm_clear_log_title">清除事件日志？</string>
+    <string name="confirm_clear_log_text">这将删除此设备本地事件日志中保存的所有记录。</string>
+    <string name="confirm_import_rules_title">导入规则备份？</string>
+    <string name="confirm_import_rules_text">这将用备份文件中的内容替换当前所有规则和设置。</string>
 </resources>

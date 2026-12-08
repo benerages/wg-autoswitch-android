@@ -211,7 +211,7 @@
     <string name="about_license">Lasisi</string>
     <string name="about_license_value">MIT, buɗaɗɗen lamba (open source)</string>
     <string name="about_contributors">Masu ba da gudummawa</string>
-    <string name="about_no_network">Babu bin diddigi, babu gajimare (cloud): ita kanta manhajar ba ta yin wani haɗin intanet.</string>
+    <string name="about_no_network">Babu bincike ko sabar mai ƙirƙira: yana haɗuwa ne kawai da sabar WireGuard da ka saita kuma (idan an kunna) na\'urar router ta gida don duba takardar TLS.</string>
     <string name="action_source_code">Lambar tushe a GitHub</string>
     <string name="action_details">Cikakken bayani</string>
     <string name="action_less">Rage</string>
@@ -365,4 +365,13 @@
     <string name="keepalive_import_desc">Wannan saitin yana ɗauke da PersistentKeepalive, wanda zai iya ƙara amfani da baturi sosai a waya. WireGuard yana sake haɗawa da kansa ko ba tare da wannan layin ba.</string>
     <string name="keepalive_import_remove">Cire layin PersistentKeepalive (an ba da shawara)</string>
     <string name="action_import">Shigo da</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Manhaja ce mai zaman kanta, ba ta da alaƙa da WireGuard. WireGuard alamar kasuwanci ce mai rijista ta Jason A. Donenfeld.</string>
+    <string name="action_open_source_licenses">Lasisin buɗaɗɗen lamba</string>
+    <string name="licenses_title">Lasisin buɗaɗɗen lamba</string>
+    <string name="action_clear_log">Share rajista</string>
+    <string name="confirm_clear_log_title">A share rajistar abubuwan da suka faru?</string>
+    <string name="confirm_clear_log_text">Wannan zai goge duk bayanan da aka adana a rajistar wannan na\'ura.</string>
+    <string name="confirm_import_rules_title">A shigo da ajiyar dokoki?</string>
+    <string name="confirm_import_rules_text">Wannan zai maye gurbin duk dokoki da saitunan da ake da su da abin da ke cikin fayil ɗin ajiyar.</string>
 </resources>

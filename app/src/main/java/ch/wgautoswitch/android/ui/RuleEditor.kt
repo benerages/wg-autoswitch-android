@@ -46,9 +46,9 @@ import ch.wgautoswitch.decide.TlsPin
 
 enum class TlsProbeError { INVALID_HOST, NO_NETWORK, UNREACHABLE, TLS_FAILED }
 
-/** What the rule editor works on. [index] null = new rule (appended at the end). */
+/** What the rule editor works on. [originalName] null = new rule (appended at the end). */
 data class RuleEditorState(
-    val index: Int?,
+    val originalName: String?,
     val form: RuleForm,
     /** Existing tunnels, offered as the rule's action. */
     val tunnels: List<String>,
@@ -60,6 +60,7 @@ data class RuleEditorState(
     val tlsError: TlsProbeError? = null,
     /** Feedback after clicking "Find visible APs". */
     val scanNote: ScanNote? = null,
+    val saving: Boolean = false,
 ) {
     sealed interface ScanNote {
         data class Added(val count: Int) : ScanNote
@@ -80,7 +81,7 @@ fun RuleEditor(
     onScanAps: () -> Unit,
     onTlsHostChange: (String) -> Unit,
     onProbeTls: () -> Unit,
-    onSave: (index: Int?, form: RuleForm) -> Unit,
+    onSave: (originalName: String?, form: RuleForm) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -98,7 +99,7 @@ fun RuleEditor(
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onCancel) { Icon(BACK_ICON, contentDescription = stringResource(R.string.action_back)) }
             Text(
-                stringResource(if (state.index == null) R.string.rule_editor_new else R.string.rule_editor_title),
+                stringResource(if (state.originalName == null) R.string.rule_editor_new else R.string.rule_editor_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
@@ -239,12 +240,13 @@ fun RuleEditor(
             Text(stringResource(if (state.tlsProbing) R.string.action_pinning_tls else R.string.action_pin_tls))
         }
 
+        errors.messageFor(Field.TLS_PIN)?.let { ErrorText(it) }
         errors.messageFor(Field.STRENGTH)?.let { ErrorText(it) }
         ButtonFlow {
-            TextButton(onClick = onCancel, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+            TextButton(onClick = onCancel, enabled = !state.saving, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.action_cancel))
             }
-            Button(onClick = { onSave(state.index, f) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+            Button(onClick = { onSave(state.originalName, f) }, enabled = !state.saving, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.action_save))
             }
         }
@@ -330,6 +332,7 @@ private fun Set<Error>.messageFor(field: Field): String? {
             Error.BSSID_INVALID -> R.string.rule_error_bssid
             Error.DNS_INVALID -> R.string.rule_error_dns
             Error.GATEWAY_INVALID, Error.DHCP_INVALID -> R.string.rule_error_ip
+            Error.TLS_PIN_INVALID -> R.string.tls_error_failed
             Error.TOO_WEAK -> R.string.rule_error_too_weak
             Error.EMPTY -> R.string.rule_error_empty
         },

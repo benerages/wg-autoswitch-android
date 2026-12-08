@@ -206,7 +206,7 @@
     <string name="about_license">Ikikere</string>
     <string name="about_license_value">MIT, open source</string>
     <string name="about_contributors">Ndị nyere aka</string>
-    <string name="about_no_network">Enweghị nsuso, enweghị igwe ojii (cloud): ngwa a n’onwe ya anaghị eme njikọ netwọk ọ bụla.</string>
+    <string name="about_no_network">Enweghị nsochi ma ọ bụ seva onye mmepe: ọ na-ejikọ naanị na seva WireGuard ị haziri yana (ọ bụrụ na agbanyere ya) ruta mpaghara gị maka nlele asambodo TLS.</string>
     <string name="action_source_code">Koodu isi iyi na GitHub</string>
     <string name="action_details">Nkọwa</string>
     <string name="action_less">Obere</string>
@@ -353,4 +353,13 @@
     <string name="keepalive_import_desc">Nhazi a nwere PersistentKeepalive, nke nwere ike ime ka batrị gwụ ngwa ngwa na ekwentị. WireGuard na-ejikọghachi n’onwe ya ọbụlagodi na ahịrị a adịghị.</string>
     <string name="keepalive_import_remove">Wepụ ahịrị PersistentKeepalive (atụ aro)</string>
     <string name="action_import">Bubata</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Ngwa kwụụrụ onwe ya, enweghị njikọ na WireGuard. WireGuard bụ akara ahịa edebanyere aha nke Jason A. Donenfeld.</string>
+    <string name="action_open_source_licenses">Ikikere koodu mepere emepe</string>
+    <string name="licenses_title">Ikikere koodu mepere emepe</string>
+    <string name="action_clear_log">Hichapụ ndekọ</string>
+    <string name="confirm_clear_log_title">Hichapụ ndekọ ihe omume?</string>
+    <string name="confirm_clear_log_text">Nke a ga-ewepụ ndekọ niile echekwara na ndekọ mpaghara dị na ngwaọrụ a.</string>
+    <string name="confirm_import_rules_title">Bubata nchekwa iwu?</string>
+    <string name="confirm_import_rules_text">Nke a ga-eji ihe dị na faịlụ nchekwa dochie iwu na ntọala niile dị ugbu a.</string>
 </resources>

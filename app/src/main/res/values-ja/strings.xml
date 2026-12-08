@@ -207,7 +207,7 @@
     <string name="about_license">ライセンス</string>
     <string name="about_license_value">MIT（オープンソース）</string>
     <string name="about_contributors">貢献者</string>
-    <string name="about_no_network">テレメトリなし、クラウドなし：アプリ自体はネットワーク接続を行いません。</string>
+    <string name="about_no_network">テレメトリなし、開発者サーバーなし：設定されたWireGuardエンドポイントと、（有効な場合）TLS証明書確認のためのローカルルーターにのみ接続します。</string>
     <string name="action_source_code">GitHubでソースコードを見る</string>
     <string name="action_details">詳細</string>
     <string name="action_less">折りたたむ</string>
@@ -354,4 +354,13 @@
     <string name="keepalive_import_desc">この設定には PersistentKeepalive が含まれており、モバイル端末のバッテリー消費が大きく増えることがあります。この行がなくても WireGuard は自動で再接続します。</string>
     <string name="keepalive_import_remove">PersistentKeepalive の行を削除（推奨）</string>
     <string name="action_import">インポート</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">独立したアプリであり、WireGuardとは提携していません。WireGuardはJason A. Donenfeldの登録商標です。</string>
+    <string name="action_open_source_licenses">オープンソースライセンス</string>
+    <string name="licenses_title">オープンソースライセンス</string>
+    <string name="action_clear_log">ログを消去</string>
+    <string name="confirm_clear_log_title">イベントログを消去しますか？</string>
+    <string name="confirm_clear_log_text">この端末に保存されているすべてのイベントログを削除します。</string>
+    <string name="confirm_import_rules_title">ルールのバックアップをインポートしますか？</string>
+    <string name="confirm_import_rules_text">現在のすべてのルールと設定がバックアップファイルの内容に置き換わります。</string>
 </resources>

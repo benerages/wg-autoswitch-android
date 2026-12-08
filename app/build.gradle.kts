@@ -9,7 +9,13 @@ val wgasVersion = providers.gradleProperty("wgas.version").get()
 // versionCode, so it installs as an update over the previous one.
 // Offset 10_000_000 keeps versionCode monotonically above early 0.1.0 builds (10_000_044)
 // while leaving room up to version 20.99.99 under Google Play's 2_100_000_000 cap.
-val wgasBuild = providers.gradleProperty("wgas.build").orNull?.toIntOrNull()?.coerceIn(0, 9_999) ?: 0
+val rawWgasBuild = providers.gradleProperty("wgas.build").orNull
+val wgasBuild = if (rawWgasBuild == null) {
+    0
+} else {
+    requireNotNull(rawWgasBuild.toIntOrNull()) { "invalid wgas.build=$rawWgasBuild" }
+        .also { require(it in 0..9_999) { "wgas.build $it out of range 0..9999" } }
+}
 val wgasVersionCode = wgasVersion.split(".").map { it.toInt() }
     .let { (major, minor, patch) -> 10_000_000 + (major * 10_000 + minor * 100 + patch) * 10_000 + wgasBuild }
     .also { require(it in 1..2_100_000_000) { "versionCode $it out of Play range" } }
@@ -114,6 +120,10 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors.set(true)
     }
+}
+
+dependencyLocking {
+    lockAllConfigurations()
 }
 
 dependencies {

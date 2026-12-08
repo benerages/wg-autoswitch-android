@@ -48,11 +48,11 @@ import ch.wgautoswitch.decide.TlsPin
 import ch.wgautoswitch.decide.ruleStrongEnough
 
 interface RuleActions {
-    fun moveRule(index: Int, delta: Int)
-    fun deleteRule(index: Int)
-    fun editRule(index: Int)
+    fun moveRule(name: String, delta: Int)
+    fun deleteRule(name: String)
+    fun editRule(name: String)
     fun newRule()
-    fun startLearning(index: Int)
+    fun startLearning(name: String)
 }
 
 /**
@@ -96,7 +96,7 @@ fun LazyListScope.rulesTab(
             marker = { NumberMarker(i + 1) },
             modifier = Modifier.animateItem(),
         ) {
-            RuleCard(i, r, isFirst = i == 0, isLast = i == rules.lastIndex, editable = damaged == null, actions = actions)
+            RuleCard(r, isFirst = i == 0, isLast = i == rules.lastIndex, editable = damaged == null, actions = actions)
         }
     }
     item(key = "rules-rest") {
@@ -184,7 +184,7 @@ private fun EndMarker(colour: Color) {
 }
 
 @Composable
-private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, editable: Boolean, actions: RuleActions) {
+private fun RuleCard(r: Rule, isFirst: Boolean, isLast: Boolean, editable: Boolean, actions: RuleActions) {
     var confirmDelete by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     val sc = WgasTheme.state
@@ -214,7 +214,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
                                 text = { Text(stringResource(R.string.action_edit)) },
                                 onClick = {
                                     menuOpen = false
-                                    actions.editRule(index)
+                                    actions.editRule(r.name)
                                 },
                             )
                             if (r.kind == Kind.WIFI && r.tunnel == null && r.ssid != null) {
@@ -222,7 +222,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
                                     text = { Text(stringResource(R.string.action_learn_aps)) },
                                     onClick = {
                                         menuOpen = false
-                                        actions.startLearning(index)
+                                        actions.startLearning(r.name)
                                     },
                                 )
                             }
@@ -231,7 +231,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
                                     text = { Text(stringResource(R.string.action_move_up)) },
                                     onClick = {
                                         menuOpen = false
-                                        actions.moveRule(index, -1)
+                                        actions.moveRule(r.name, -1)
                                     },
                                 )
                             }
@@ -240,7 +240,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
                                     text = { Text(stringResource(R.string.action_move_down)) },
                                     onClick = {
                                         menuOpen = false
-                                        actions.moveRule(index, +1)
+                                        actions.moveRule(r.name, +1)
                                     },
                                 )
                             }
@@ -286,7 +286,7 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    actions.deleteRule(index)
+                    actions.deleteRule(r.name)
                 }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {

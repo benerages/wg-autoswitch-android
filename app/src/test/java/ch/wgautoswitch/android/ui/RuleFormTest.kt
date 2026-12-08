@@ -28,9 +28,10 @@ class RuleFormTest {
     }
 
     @Test fun roundTripKeepsEverything() {
+        val validPin = "192.168.1.1:443#sha256=" + "a".repeat(64)
         val rule = Rule(
             "lan", Kind.ETHERNET, "wg-sg", dnsSuffix = "home.lan", gatewayIp = "192.168.1.1",
-            dhcpServer = "192.168.1.1", tlsPin = "sha256/abc",
+            dhcpServer = "192.168.1.1", tlsPin = validPin,
         )
         assertEquals(rule, assertIs<RuleForm.Result.Ok>(RuleForm.of(rule).toRule(emptyList(), tunnels)).rule)
     }
@@ -82,5 +83,18 @@ class RuleFormTest {
             tlsPin = "192.168.1.1:443#sha256=" + "a".repeat(64),
         )
         assertIs<RuleForm.Result.Ok>(tls.toRule(emptyList(), tunnels))
+    }
+
+    @Test fun malformedTlsPinIsRejected() {
+        val bad = RuleForm(
+            name = "office-wifi",
+            kind = Kind.WIFI,
+            tunnel = null,
+            ssid = "CorpWiFi",
+            tlsPin = "sha256/not-valid",
+        )
+        val errs = errors(bad)
+        assertTrue(Error.TLS_PIN_INVALID in errs)
+        assertTrue(Error.TOO_WEAK in errs)
     }
 }

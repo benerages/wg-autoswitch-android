@@ -215,7 +215,7 @@
     <string name="about_license">Licencia</string>
     <string name="about_license_value">MIT, código abierto</string>
     <string name="about_contributors">Colaboradores</string>
-    <string name="about_no_network">Sin telemetría ni nube: la app en sí no establece ninguna conexión de red.</string>
+    <string name="about_no_network">Sin telemetría ni servidores del desarrollador: solo se conecta a tus servidores WireGuard configurados y (si está activado) a tu router local para comprobar el certificado TLS.</string>
     <string name="action_source_code">Código fuente en GitHub</string>
     <string name="action_details">Detalles</string>
     <string name="action_less">Menos</string>
@@ -376,4 +376,13 @@
     <string name="keepalive_import_desc">Esta configuración incluye PersistentKeepalive, lo que puede aumentar notablemente el consumo de batería en dispositivos móviles. WireGuard se reconecta automáticamente sin esta línea.</string>
     <string name="keepalive_import_remove">Eliminar la línea PersistentKeepalive (recomendado)</string>
     <string name="action_import">Importar</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Aplicación independiente, no afiliada a WireGuard. WireGuard es una marca registrada de Jason A. Donenfeld.</string>
+    <string name="action_open_source_licenses">Licencias de código abierto</string>
+    <string name="licenses_title">Licencias de código abierto</string>
+    <string name="action_clear_log">Borrar registro</string>
+    <string name="confirm_clear_log_title">¿Borrar el registro de eventos?</string>
+    <string name="confirm_clear_log_text">Esto elimina todas las entradas guardadas del registro de eventos local en este dispositivo.</string>
+    <string name="confirm_import_rules_title">¿Importar copia de reglas?</string>
+    <string name="confirm_import_rules_text">Esto reemplaza todas las reglas y ajustes actuales con el contenido del archivo de copia.</string>
 </resources>

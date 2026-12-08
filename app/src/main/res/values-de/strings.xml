@@ -211,7 +211,7 @@
     <string name="about_license">Lizenz</string>
     <string name="about_license_value">MIT, Open Source</string>
     <string name="about_contributors">Mitwirkende</string>
-    <string name="about_no_network">Keine Telemetrie, keine Cloud: Die App selbst baut keine Netzverbindung auf.</string>
+    <string name="about_no_network">Keine Telemetrie, keine Entwickler-Server: verbindet sich nur mit deinen WireGuard-Endpunkten und (falls aktiviert) deinem lokalen Router für TLS-Zertifikatsprüfungen.</string>
     <string name="action_source_code">Quellcode auf GitHub</string>
     <string name="action_details">Details</string>
     <string name="action_less">Weniger</string>
@@ -365,4 +365,13 @@
     <string name="keepalive_import_desc">Diese Konfiguration setzt PersistentKeepalive, was den Akkuverbrauch auf Mobilgeräten spürbar erhöhen kann. WireGuard verbindet sich auch ohne diese Zeile automatisch wieder.</string>
     <string name="keepalive_import_remove">Zeile PersistentKeepalive entfernen (empfohlen)</string>
     <string name="action_import">Importieren</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Unabhängige App, nicht mit WireGuard verbunden. WireGuard ist eine eingetragene Marke von Jason A. Donenfeld.</string>
+    <string name="action_open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="licenses_title">Open-Source-Lizenzen</string>
+    <string name="action_clear_log">Protokoll löschen</string>
+    <string name="confirm_clear_log_title">Ereignisprotokoll löschen?</string>
+    <string name="confirm_clear_log_text">Damit werden alle gespeicherten Einträge aus dem lokalen Ereignisprotokoll auf diesem Gerät entfernt.</string>
+    <string name="confirm_import_rules_title">Regel-Backup importieren?</string>
+    <string name="confirm_import_rules_text">Dadurch werden alle vorhandenen Regeln und Einstellungen durch den Inhalt der Sicherungsdatei ersetzt.</string>
 </resources>

@@ -5,6 +5,9 @@ import ch.wgautoswitch.decide.Reason
 import ch.wgautoswitch.decide.Target
 import java.io.File
 import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * Local ring log (A10): only state changes and errors, at most [CAPACITY] entries,
@@ -86,14 +89,16 @@ class EventLog(private val file: File?) {
 
     private fun persist() {
         val f = file ?: return
+        val tmp = File(f.path + ".tmp")
         try {
-            val tmp = File(f.path + ".tmp")
             tmp.writeText(entries.joinToString("\n", transform = ::encode))
-            if (!tmp.renameTo(f)) {
-                f.writeText(tmp.readText())
-                tmp.delete()
+            try {
+                Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
         } catch (_: IOException) {
+            tmp.delete()
             // logging must never break the service
         }
     }

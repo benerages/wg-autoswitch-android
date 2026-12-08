@@ -211,7 +211,7 @@
     <string name="about_license">Licentie</string>
     <string name="about_license_value">MIT, open source</string>
     <string name="about_contributors">Bijdragers</string>
-    <string name="about_no_network">Geen telemetrie, geen cloud: de app maakt zelf geen netwerkverbinding.</string>
+    <string name="about_no_network">Geen telemetrie, geen servers van de ontwikkelaar: maakt alleen verbinding met je ingestelde WireGuard-eindpunten en (indien ingeschakeld) je lokale router voor TLS-certificaatcontroles.</string>
     <string name="action_source_code">Broncode op GitHub</string>
     <string name="action_details">Details</string>
     <string name="action_less">Minder</string>
@@ -365,4 +365,13 @@
     <string name="keepalive_import_desc">Deze configuratie stelt PersistentKeepalive in, wat het batterijverbruik op mobiele apparaten merkbaar kan verhogen. WireGuard maakt ook zonder deze regel automatisch opnieuw verbinding.</string>
     <string name="keepalive_import_remove">Regel PersistentKeepalive verwijderen (aanbevolen)</string>
     <string name="action_import">Importeren</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Onafhankelijke app, niet verbonden aan WireGuard. WireGuard is een geregistreerd handelsmerk van Jason A. Donenfeld.</string>
+    <string name="action_open_source_licenses">Open-sourcelicenties</string>
+    <string name="licenses_title">Open-sourcelicenties</string>
+    <string name="action_clear_log">Logboek wissen</string>
+    <string name="confirm_clear_log_title">Gebeurtenislogboek wissen?</string>
+    <string name="confirm_clear_log_text">Hiermee worden alle opgeslagen vermeldingen uit het lokale logboek op dit apparaat verwijderd.</string>
+    <string name="confirm_import_rules_title">Regelback-up importeren?</string>
+    <string name="confirm_import_rules_text">Hiermee worden alle bestaande regels en instellingen vervangen door de inhoud van het back-upbestand.</string>
 </resources>

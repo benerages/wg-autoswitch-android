@@ -28,7 +28,7 @@ data class RuleForm(
     val dhcpServer: String = "",
     val tlsPin: String? = null,
 ) {
-    enum class Field { NAME, TUNNEL, SSID, BSSIDS, DNS, GATEWAY, DHCP, STRENGTH }
+    enum class Field { NAME, TUNNEL, SSID, BSSIDS, DNS, GATEWAY, DHCP, TLS_PIN, STRENGTH }
 
     enum class Error(val field: Field) {
         NAME_INVALID(Field.NAME),
@@ -39,6 +39,7 @@ data class RuleForm(
         DNS_INVALID(Field.DNS),
         GATEWAY_INVALID(Field.GATEWAY),
         DHCP_INVALID(Field.DHCP),
+        TLS_PIN_INVALID(Field.TLS_PIN),
         /** Trusted rule without the required properties. */
         TOO_WEAK(Field.STRENGTH),
         /** Rule without any property. */
@@ -93,6 +94,7 @@ data class RuleForm(
                 ConfigError.Code.INVALID_DNS_SUFFIX -> errors += Error.DNS_INVALID
                 ConfigError.Code.INVALID_GATEWAY_IP -> errors += Error.GATEWAY_INVALID
                 ConfigError.Code.INVALID_DHCP_SERVER -> errors += Error.DHCP_INVALID
+                ConfigError.Code.INVALID_TLS_PIN -> errors += Error.TLS_PIN_INVALID
                 ConfigError.Code.RULE_TOO_WEAK -> errors += Error.TOO_WEAK
                 ConfigError.Code.RULE_EMPTY -> errors += Error.EMPTY
                 else -> errors += Error.EMPTY            // cannot happen for a single rule built here

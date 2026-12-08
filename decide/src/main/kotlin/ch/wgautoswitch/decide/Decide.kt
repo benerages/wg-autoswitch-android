@@ -20,14 +20,15 @@ package ch.wgautoswitch.decide
  * On Windows the gateway MAC played this role; it cannot be read on Android.
  */
 fun ruleStrongEnough(r: Rule): Boolean {
+    val validPin = r.tlsPin != null && TlsPin.parse(r.tlsPin) != null
     val features = listOf(
         r.ssid != null, r.bssids.isNotEmpty(), r.security != null,
-        r.dnsSuffix != null, r.gatewayIp != null, r.dhcpServer != null, r.tlsPin != null,
+        r.dnsSuffix != null, r.gatewayIp != null, r.dhcpServer != null, validPin,
     ).count { it }
     if (features == 0) return false
     if (r.tunnel != null) return true
 
-    val tlsStrong = r.tlsPin != null && features >= 2
+    val tlsStrong = validPin && features >= 2
     return when (r.kind) {
         Kind.WIFI -> tlsStrong ||
             (r.ssid != null && r.bssids.isNotEmpty() && r.security?.isProtected == true)

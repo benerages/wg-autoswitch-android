@@ -42,12 +42,15 @@ class RuleStrengthTest {
     }
 
     @Test fun tlsPlusOnePropertyIsEnough() {
-        assertTrue(ruleStrongEnough(Rule("x", Kind.WIFI, tunnel = null, ssid = "MyWiFi", tlsPin = "p")))
-        assertFalse(ruleStrongEnough(Rule("x", Kind.WIFI, tunnel = null, tlsPin = "p")))
+        val validPin = "192.168.1.1:443#sha256=" + "a".repeat(64)
+        assertTrue(ruleStrongEnough(Rule("x", Kind.WIFI, tunnel = null, ssid = "MyWiFi", tlsPin = validPin)))
+        assertFalse(ruleStrongEnough(Rule("x", Kind.WIFI, tunnel = null, tlsPin = validPin)))
+        assertFalse(ruleStrongEnough(Rule("x", Kind.WIFI, tunnel = null, ssid = "MyWiFi", tlsPin = "malformed")))
     }
 
     @Test fun mobileRuleCanNeverSwitchOff() {
-        assertFalse(ruleStrongEnough(Rule("x", Kind.MOBILE, tunnel = null, gatewayIp = "10.0.0.1", tlsPin = "p")))
+        val validPin = "192.168.1.1:443#sha256=" + "a".repeat(64)
+        assertFalse(ruleStrongEnough(Rule("x", Kind.MOBILE, tunnel = null, gatewayIp = "10.0.0.1", tlsPin = validPin)))
     }
 
     @Test fun tooWeakRuleIsSkippedWhenDeciding() {
@@ -201,6 +204,7 @@ class ValidateTest {
             Rule("DUP", Kind.WIFI, "missing", ssid = "X"),                    // duplicate, tunnel missing
             Rule("lan", Kind.ETHERNET, null, ssid = "X", gatewayIp = "broken", dnsSuffix = "a b"),
             Rule("empty", Kind.WIFI, "wg-home"),                              // no property at all
+            Rule("badpin", Kind.WIFI, "wg-home", ssid = "X", tlsPin = "not-a-pin"),
         )
         val e = validate(rules, s.copy(defaultTunnel = "gone"))
         fun has(code: ConfigError.Code, subject: String? = null) =
@@ -214,5 +218,6 @@ class ValidateTest {
         has(ConfigError.Code.INVALID_DNS_SUFFIX, "lan")
         has(ConfigError.Code.WIFI_PROPERTIES_ON_NON_WIFI_RULE, "lan")
         has(ConfigError.Code.RULE_EMPTY, "empty")
+        has(ConfigError.Code.INVALID_TLS_PIN, "badpin")
     }
 }

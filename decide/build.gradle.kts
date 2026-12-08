@@ -11,6 +11,10 @@ kotlin {
     }
 }
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 dependencies {
     // kotlin-test with JUnit 5 binding; tests only, never in the APK
     testImplementation(kotlin("test"))

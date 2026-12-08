@@ -231,8 +231,9 @@ class DecideTest {
         val weak = RULE_HOME_WLAN.copy(security = Security.OPEN)
         assertFalse(ruleStrongEnough(weak))
         // ... and a TLS rule still does not apply on open Wi-Fi (second line of defence)
-        val tls = Rule("tls", Kind.WIFI, tunnel = null, ssid = "MyWiFi", tlsPin = "pin1")
-        val open = homeWifi().copy(security = Security.OPEN, tlsPinsOk = setOf("pin1"))
+        val pin = "192.168.1.1:443#sha256=" + "a".repeat(64)
+        val tls = Rule("tls", Kind.WIFI, tunnel = null, ssid = "MyWiFi", tlsPin = pin)
+        val open = homeWifi().copy(security = Security.OPEN, tlsPinsOk = setOf(pin))
         assertEquals(Target.ON, decide(listOf(open), listOf(tls), SETTINGS).target)
     }
 
@@ -263,8 +264,9 @@ class DecideTest {
     }
 
     @Test fun tlsCheckAsTrustProperty() {
-        val tls = Rule("tls", Kind.ETHERNET, tunnel = null, gatewayIp = "192.168.1.1", tlsPin = "pin1")
-        assertEquals(Target.OFF, decide(listOf(homeLan().copy(tlsPinsOk = setOf("pin1"))), listOf(tls), SETTINGS).target)
+        val pin = "192.168.1.1:443#sha256=" + "a".repeat(64)
+        val tls = Rule("tls", Kind.ETHERNET, tunnel = null, gatewayIp = "192.168.1.1", tlsPin = pin)
+        assertEquals(Target.OFF, decide(listOf(homeLan().copy(tlsPinsOk = setOf(pin))), listOf(tls), SETTINGS).target)
         assertEquals(Target.ON, decide(listOf(homeLan()), listOf(tls), SETTINGS).target)
     }
 

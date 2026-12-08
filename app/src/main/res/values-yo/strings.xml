@@ -207,7 +207,7 @@
     <string name="about_license">Ìwé-àṣẹ</string>
     <string name="about_license_value">MIT, kòòdù ṣíṣí (open source)</string>
     <string name="about_contributors">Àwọn olùkópa</string>
-    <string name="about_no_network">Kò sí tẹ̀lẹ́mẹ́tírì, kò sí cloud: ààpù náà fúnra rẹ̀ kì í ṣe ìsopọ̀ nẹ́tíwọ̀ọ̀kì kankan.</string>
+    <string name="about_no_network">Ko si itọpinpin tabi olupin olupilẹṣẹ: o n sopọ nikan si awọn ibudo WireGuard ti o ṣeto ati (ti o ba ṣiṣẹ) olulana agbegbe rẹ fun ayẹwo iwe-ẹri TLS.</string>
     <string name="action_source_code">Kòòdù orísun lórí GitHub</string>
     <string name="action_details">Àlàyé kíkún</string>
     <string name="action_less">Dín kù</string>
@@ -354,4 +354,13 @@
     <string name="keepalive_import_desc">Ètò yìí ní PersistentKeepalive nínú, èyí lè mú kí bátìrì tètè tán lórí fóònù. WireGuard yóò tún so pọ̀ fúnra rẹ̀ láìsí ìlà yìí.</string>
     <string name="keepalive_import_remove">Yọ ìlà PersistentKeepalive kúrò (a dábàá)</string>
     <string name="action_import">Gbe wọlé</string>
+    <!-- Audit v0.5.6: trademark, licenses, log clear, import confirmation -->
+    <string name="about_trademark">Ohun elo olominira, ko ni ibatan pẹlu WireGuard. WireGuard jẹ aami-iṣowo ti a forukọsilẹ ti Jason A. Donenfeld.</string>
+    <string name="action_open_source_licenses">Awọn iwe-aṣẹ orisun-ṣiṣi</string>
+    <string name="licenses_title">Awọn iwe-aṣẹ orisun-ṣiṣi</string>
+    <string name="action_clear_log">Pa akọsilẹ rẹ</string>
+    <string name="confirm_clear_log_title">Pa akọsilẹ iṣẹlẹ rẹ?</string>
+    <string name="confirm_clear_log_text">Eyi yoo yọ gbogbo awọn akọsilẹ ti o fipamọ kuro ninu akọsilẹ agbegbe lori ẹrọ yii.</string>
+    <string name="confirm_import_rules_title">Gbe afẹyinti awọn ofin wọle?</string>
+    <string name="confirm_import_rules_text">Eyi yoo rọpo gbogbo awọn ofin ati eto ti o wa tẹlẹ pẹlu akoonu faili afẹyinti naa.</string>
 </resources>
