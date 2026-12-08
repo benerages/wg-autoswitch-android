@@ -5,7 +5,7 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 # Official WireGuard library (GoBackend, config parser, libwg-go.so) – Apache 2.0
-wireguard = "1.0.20251231"
+wireguard = "1.0.20260102"
 desugar = "2.1.5"
 compose-bom = "2026.12.00"
 activity-compose = "1.13.0"
