@@ -151,8 +151,14 @@ class Engine(
     fun onTimer(timer: Timer) {
         when (timer) {
             Timer.DEBOUNCE, Timer.BACKOFF -> apply(desired())
-            Timer.PAUSE_END -> { pausedUntil = null; evaluate(networkChanged = false) }
-            Timer.PORTAL_END -> { portalUntil = null; evaluate(networkChanged = false) }
+            Timer.PAUSE_END -> {
+                pausedUntil = null
+                evaluate(networkChanged = false)
+            }
+            Timer.PORTAL_END -> {
+                portalUntil = null
+                evaluate(networkChanged = false)
+            }
         }
     }
 

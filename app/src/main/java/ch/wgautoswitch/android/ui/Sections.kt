@@ -316,7 +316,10 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
                         ButtonFlow {
                             for ((m, label) in listOf(15 to R.string.pause_15min, 60 to R.string.pause_1h, 480 to R.string.pause_8h)) {
                                 OutlinedButton(
-                                    onClick = { pauseOpen = false; actions.pause(m) },
+                                    onClick = {
+                                        pauseOpen = false
+                                        actions.pause(m)
+                                    },
                                     contentPadding = CompactButtonPadding,
                                     modifier = Modifier.weight(1f),
                                 ) { Text(stringResource(label)) }
@@ -344,7 +347,12 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
             title = { Text(stringResource(R.string.confirm_stop_title)) },
             text = { DialogText(stringResource(R.string.confirm_stop_text)) },
             confirmButton = {
-                TextButton(onClick = { confirmStop = false; actions.stop() }) { Text(stringResource(R.string.action_stop)) }
+                TextButton(
+                    onClick = {
+                        confirmStop = false
+                        actions.stop()
+                    },
+                ) { Text(stringResource(R.string.action_stop)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.action_cancel)) }
@@ -617,7 +625,12 @@ private fun TunnelStallCard(
             title = { Text(stringResource(R.string.confirm_stall_off_title)) },
             text = { DialogText(stringResource(R.string.confirm_stall_off_text)) },
             confirmButton = {
-                TextButton(onClick = { confirmBypass = false; actions.manual(false) }) {
+                TextButton(
+                    onClick = {
+                        confirmBypass = false
+                        actions.manual(false)
+                    },
+                ) {
                     Text(stringResource(R.string.action_switch_off_until_change))
                 }
             },

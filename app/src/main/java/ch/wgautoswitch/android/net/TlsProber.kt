@@ -42,7 +42,7 @@ internal object TlsProber {
     fun verify(
         network: Network,
         pin: TlsPin,
-        protectSocket: ((Socket) -> Boolean)? = null,
+        protectSocket: ((Socket) -> Unit)? = null,
     ): Boolean {
         val expected = hexToBytes(pin.sha256Hex) ?: return false
         return try {
@@ -65,7 +65,7 @@ internal object TlsProber {
         network: Network,
         host: String,
         port: Int,
-        protectSocket: ((Socket) -> Boolean)? = null,
+        protectSocket: ((Socket) -> Unit)? = null,
     ): FetchResult {
         return try {
             handshake(network, host, port, PinCaptureTrustManager(), protectSocket)
@@ -85,7 +85,7 @@ internal object TlsProber {
         host: String,
         port: Int,
         trustManager: X509TrustManager,
-        protectSocket: ((Socket) -> Boolean)?,
+        protectSocket: ((Socket) -> Unit)?,
     ) {
         val addrs = network.getAllByName(host)
         val addr = addrs.firstOrNull() ?: throw IOException("no address for $host")

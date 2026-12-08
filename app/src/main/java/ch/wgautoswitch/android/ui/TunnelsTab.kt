@@ -83,7 +83,7 @@ fun LazyListScope.tunnelsTab(
         // Manually started, BLOCK holds until WireGuard is up: show the switch as on already
         val starting = !running && snapshot?.manual == Target.ON && snapshot.pausedUntilElapsedMs == null &&
             (snapshot.manualTunnel ?: defaultTunnel) == name
-        val startFailed = starting && snapshot?.lastError != null
+        val startFailed = starting && snapshot.lastError != null
         TunnelCard(
             name = name,
             isDefault = name == defaultTunnel,
@@ -180,16 +180,25 @@ private fun TunnelCard(
                         if (!isDefault) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_make_default)) },
-                                onClick = { menuOpen = false; actions.makeDefault(name) },
+                                onClick = {
+                                    menuOpen = false
+                                    actions.makeDefault(name)
+                                },
                             )
                         }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_edit)) },
-                            onClick = { menuOpen = false; actions.edit(name) },
+                            onClick = {
+                                menuOpen = false
+                                actions.edit(name)
+                            },
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_delete_ellipsis), color = sc.warnOnSurface) },
-                            onClick = { menuOpen = false; confirmDelete = true },
+                            onClick = {
+                                menuOpen = false
+                                confirmDelete = true
+                            },
                         )
                     }
                 }

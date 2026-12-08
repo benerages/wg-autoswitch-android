@@ -58,9 +58,15 @@ data class RuleForm(
         val errors = mutableSetOf<Error>()
         val wifi = kind == Kind.WIFI
         val macs = if (wifi) {
-            bssids.split('\n', '\r', ',', ';').map { it.trim() }.filter { it.isNotEmpty() }.mapNotNull { line ->
-                Mac.parse(line, allowPrefix = true) ?: run { errors += Error.BSSID_INVALID; null }
-            }.distinct()
+            bssids.split('\n', '\r', ',', ';')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .mapNotNull { line ->
+                    val parsed = Mac.parse(line, allowPrefix = true)
+                    if (parsed == null) errors += Error.BSSID_INVALID
+                    parsed
+                }
+                .distinct()
         } else {
             emptyList()
         }

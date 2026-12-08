@@ -138,8 +138,15 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         handler.post {
             val e = engine
             when (c) {
-                Command.Start -> { stopping = false; ensureStarted() }
-                Command.Stop -> { stopping = true; e?.stop(); shutdown() }
+                Command.Start -> {
+                    stopping = false
+                    ensureStarted()
+                }
+                Command.Stop -> {
+                    stopping = true
+                    e?.stop()
+                    shutdown()
+                }
                 is Command.Pause -> e?.pause(c.durationMs)
                 Command.Resume -> e?.resume()
                 is Command.Manual -> e?.manual(if (c.on) Target.ON else Target.OFF, c.tunnel)
@@ -147,14 +154,22 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
                 Command.Reload -> {
                     cachedStore = null
-                    if (wifiHidden) watcher?.let { it.stop(); it.start() }
+                    if (wifiHidden) {
+                        watcher?.let {
+                            it.stop()
+                            it.start()
+                        }
+                    }
                     tlsChecked.clear()
                     probeNeededTls(rawIfaces)
                     e?.onNetworks(enrichWithTls(rawIfaces))
                     e?.reload()
                 }
                 Command.RefreshNetworks -> {
-                    watcher?.let { it.stop(); it.start() }
+                    watcher?.let {
+                        it.stop()
+                        it.start()
+                    }
                     tlsChecked.clear()
                     e?.reload()
                 }
@@ -225,7 +240,9 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     }
 
     /** Protects a socket opened by the UI (e.g. TLS pin capture while the VPN is active). */
-    fun protectSocket(socket: Socket): Boolean = protect(socket)
+    fun protectSocket(socket: Socket) {
+        protect(socket)
+    }
 
     private fun ensureStarted() {
         if (engine != null) return
@@ -340,22 +357,24 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         return pm.isInteractive && !km.isDeviceLocked
     }
 
-    private fun setUnlockReceiver(active: Boolean) = synchronized(unlockReceiver) {
-        if (active == unlockReceiverRegistered) return
-        if (active) {
-            ContextCompat.registerReceiver(
-                this,
-                unlockReceiver,
-                IntentFilter(Intent.ACTION_USER_PRESENT),
-                ContextCompat.RECEIVER_NOT_EXPORTED,
-            )
-            unlockReceiverRegistered = true
-        } else {
-            unlockReceiverRegistered = false
-            try {
-                unregisterReceiver(unlockReceiver)
-            } catch (_: IllegalArgumentException) {
-                // already unregistered
+    private fun setUnlockReceiver(active: Boolean) {
+        synchronized(unlockReceiver) {
+            if (active == unlockReceiverRegistered) return
+            if (active) {
+                ContextCompat.registerReceiver(
+                    this,
+                    unlockReceiver,
+                    IntentFilter(Intent.ACTION_USER_PRESENT),
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+                unlockReceiverRegistered = true
+            } else {
+                unlockReceiverRegistered = false
+                try {
+                    unregisterReceiver(unlockReceiver)
+                } catch (_: IllegalArgumentException) {
+                    // already unregistered
+                }
             }
         }
     }

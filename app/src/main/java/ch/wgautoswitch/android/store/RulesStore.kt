@@ -18,7 +18,7 @@ class RulesStore(context: Context) {
     private val file = AtomicFile(File(context.filesDir, "rules.json"))
 
     /** A missing file is a valid, empty configuration. Uses readFully() so AtomicFile recovers .bak on API 29. */
-    fun load(): RulesCodec.Result = synchronized(LOCK) {
+    fun load(): RulesCodec.Result = synchronized(lock) {
         try {
             RulesCodec.decode(String(file.readFully(), Charsets.UTF_8))
         } catch (_: FileNotFoundException) {
@@ -29,7 +29,7 @@ class RulesStore(context: Context) {
     }
 
     @Throws(IOException::class)
-    fun save(rules: RulesCodec.RulesFile) = synchronized(LOCK) {
+    fun save(rules: RulesCodec.RulesFile) = synchronized(lock) {
         val bytes = RulesCodec.encode(rules).toByteArray(Charsets.UTF_8)
         val out = file.startWrite()
         try {
@@ -43,7 +43,7 @@ class RulesStore(context: Context) {
 
     /** Atomic load-modify-save under the process lock; never overwrites a damaged file. */
     @Throws(IOException::class)
-    fun update(transform: (RulesCodec.RulesFile) -> RulesCodec.RulesFile?): Boolean = synchronized(LOCK) {
+    fun update(transform: (RulesCodec.RulesFile) -> RulesCodec.RulesFile?): Boolean = synchronized(lock) {
         val loaded = load() as? RulesCodec.Result.Ok ?: return false
         val updated = transform(loaded.file) ?: return false
         save(updated)
@@ -51,6 +51,6 @@ class RulesStore(context: Context) {
     }
 
     private companion object {
-        val LOCK = Any()
+        val lock = Any()
     }
 }

@@ -1,7 +1,6 @@
 // :app – the single app. minSdk 29 because of VpnService.isLockdownEnabled().
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -17,7 +16,11 @@ val wgasVersionCode = wgasVersion.split(".").map { it.toInt() }
 
 android {
     namespace = "ch.wgautoswitch.android"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "ch.wgautoswitch.android"

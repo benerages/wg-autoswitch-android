@@ -193,29 +193,44 @@ private fun RuleCard(index: Int, r: Rule, isFirst: Boolean, isLast: Boolean, edi
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_edit)) },
-                                onClick = { menuOpen = false; actions.editRule(index) },
+                                onClick = {
+                                    menuOpen = false
+                                    actions.editRule(index)
+                                },
                             )
                             if (r.kind == Kind.WIFI && r.tunnel == null && r.ssid != null) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.action_learn_aps)) },
-                                    onClick = { menuOpen = false; actions.startLearning(index) },
+                                    onClick = {
+                                        menuOpen = false
+                                        actions.startLearning(index)
+                                    },
                                 )
                             }
                             if (!isFirst) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.action_move_up)) },
-                                    onClick = { menuOpen = false; actions.moveRule(index, -1) },
+                                    onClick = {
+                                        menuOpen = false
+                                        actions.moveRule(index, -1)
+                                    },
                                 )
                             }
                             if (!isLast) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.action_move_down)) },
-                                    onClick = { menuOpen = false; actions.moveRule(index, +1) },
+                                    onClick = {
+                                        menuOpen = false
+                                        actions.moveRule(index, +1)
+                                    },
                                 )
                             }
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_delete_ellipsis), color = sc.warnOnSurface) },
-                                onClick = { menuOpen = false; confirmDelete = true },
+                                onClick = {
+                                    menuOpen = false
+                                    confirmDelete = true
+                                },
                             )
                         }
                     }

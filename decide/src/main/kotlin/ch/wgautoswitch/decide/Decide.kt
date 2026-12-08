@@ -173,13 +173,20 @@ private fun protect(
  */
 fun netFingerprint(ifaces: List<Iface>): Long {
     var h = -0x340d631b7bdddcdbL          // 14695981039346656037 as Long (FNV offset basis)
-    fun mix(v: Int) { h = (h xor v.toLong()) * 0x100000001b3L }
-    fun mixStr(s: String?) { s?.forEach { mix(it.code) }; mix(0xFF) }
+    fun mix(v: Int) {
+        h = (h xor v.toLong()) * 0x100000001b3L
+    }
+
+    fun mixStr(s: String?) {
+        s?.forEach { mix(it.code) }
+        mix(0xFF)
+    }
 
     val relevant = ifaces.filter { it.carriesTraffic }.ifEmpty { ifaces }
     for (f in relevant.sortedBy { it.handle }) {
         mix(f.kind.ordinal + 1)
-        mix((f.handle ushr 32).toInt()); mix(f.handle.toInt())
+        mix((f.handle ushr 32).toInt())
+        mix(f.handle.toInt())
         mixStr(f.ssid)
         mix(f.security?.ordinal ?: -1)
         mixStr(f.gatewayIp?.let(::normIp))

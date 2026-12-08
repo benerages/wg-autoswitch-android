@@ -30,7 +30,7 @@ class TunnelStore(context: Context) {
     }
 
     /** Names of all stored tunnels, sorted (includes .bak left by an interrupted API 29 write). */
-    fun names(): Set<String> = synchronized(LOCK) {
+    fun names(): Set<String> = synchronized(lock) {
         dir.list()?.asSequence()
             ?.map { it.removeSuffix(BACKUP_SUFFIX) }
             ?.filter { it.endsWith(SUFFIX) }
@@ -40,7 +40,7 @@ class TunnelStore(context: Context) {
             ?: sortedSetOf()
     }
 
-    fun load(name: String): Loaded = synchronized(LOCK) {
+    fun load(name: String): Loaded = synchronized(lock) {
         if (!isValidTunnelName(name)) return Loaded.Missing
         val file = fileFor(name)
         var plain: ByteArray? = null
@@ -62,7 +62,7 @@ class TunnelStore(context: Context) {
 
     /** Stores [config] under [name] in canonical wg-quick form (comments are dropped). */
     @Throws(IOException::class)
-    fun save(name: String, config: Config) = synchronized(LOCK) {
+    fun save(name: String, config: Config) = synchronized(lock) {
         require(isValidTunnelName(name)) { "invalid tunnel name" }
         if (!dir.isDirectory && !dir.mkdirs()) throw IOException("cannot create tunnel directory")
         val plain = config.toWgQuickString().toByteArray(Charsets.UTF_8)
@@ -84,7 +84,7 @@ class TunnelStore(context: Context) {
         }
     }
 
-    fun delete(name: String) = synchronized(LOCK) {
+    fun delete(name: String) = synchronized(lock) {
         if (isValidTunnelName(name)) fileFor(name).delete()
     }
 
@@ -96,6 +96,6 @@ class TunnelStore(context: Context) {
     private companion object {
         const val SUFFIX = ".wg.enc"
         const val BACKUP_SUFFIX = ".bak"
-        val LOCK = Any()
+        val lock = Any()
     }
 }

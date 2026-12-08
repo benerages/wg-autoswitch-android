@@ -953,7 +953,7 @@ class MainActivity : ComponentActivity(), MainActions {
         update { it.copy(ruleEditor = editor.copy(tlsProbing = true, tlsError = null)) }
         io.execute {
             val result = TlsProber.fetchPin(net, host, port) { sock ->
-                WgasVpnService.instance?.protectSocket(sock) ?: true
+                WgasVpnService.instance?.protectSocket(sock)
             }
             main.post {
                 update { state ->

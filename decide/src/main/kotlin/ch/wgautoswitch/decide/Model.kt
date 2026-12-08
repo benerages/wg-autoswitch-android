@@ -70,7 +70,8 @@ class Mac private constructor(private val octets: IntArray) {
             val out = IntArray(parts.size)
             for ((i, p) in parts.withIndex()) {
                 if (p.length != 2) return null
-                val hi = hexVal(p[0]); val lo = hexVal(p[1])
+                val hi = hexVal(p[0])
+                val lo = hexVal(p[1])
                 if (hi < 0 || lo < 0) return null
                 out[i] = hi * 16 + lo
             }
