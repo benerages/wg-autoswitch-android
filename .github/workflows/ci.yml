@@ -7,7 +7,7 @@ name: ci
 
 on:
   push:
-    branches: [main, prep/v0.5.6]
+    branches: [main]
     tags: ["v*"]
   pull_request:
 
@@ -122,18 +122,6 @@ jobs:
           name: wg-autoswitch-release-${{ github.sha }}
           path: out/
           retention-days: 30
-
-      - name: Generate and upload Gradle lockfiles (temporary)
-        run: ./gradlew --no-configuration-cache :decide:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease --write-locks
-
-      - name: Upload Gradle lockfiles (temporary)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: gradle-lockfiles
-          path: |
-            app/gradle.lockfile
-            decide/gradle.lockfile
-          retention-days: 1
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
