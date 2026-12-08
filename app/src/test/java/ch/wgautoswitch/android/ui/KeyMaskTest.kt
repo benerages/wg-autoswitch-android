@@ -60,7 +60,7 @@ class KeyMaskTest {
         val unmaskedPruned = KeyMask.unmaskEntries(pruned, entries)
         assertFalse(key in unmaskedPruned)
         assertFalse(psk1 in unmaskedPruned)
-        assertEquals("[Interface]\n\n[Peer]\n\n[Peer]\nPresharedKey = $psk2", unmaskedPruned)
+        assertEquals("[Interface]\n\n[Peer]\n\n[Peer]\nPresharedKey = $psk2\n", unmaskedPruned)
     }
 
     @Test fun unmaskOnlyReplacesSecretKeyLines() {
