@@ -1090,8 +1090,8 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     private fun updateRules(
-        transform: (RulesCodec.RulesFile) -> RulesCodec.RulesFile?,
         onDone: ((Boolean) -> Unit)? = null,
+        transform: (RulesCodec.RulesFile) -> RulesCodec.RulesFile?,
     ) {
         runIo {
             val changed = try {

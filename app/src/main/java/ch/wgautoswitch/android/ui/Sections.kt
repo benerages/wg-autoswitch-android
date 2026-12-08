@@ -418,7 +418,7 @@ fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Un
 }
 
 /** Ring log, newest first (A10), grouped by day; a dot in the state colour marks each entry. */
-fun LazyListScope.logSection(lines: List<LogLine>) {
+internal fun LazyListScope.logSection(lines: List<LogLine>) {
     item(key = "log-title") { SectionTitle(stringResource(R.string.log_title)) }
     if (lines.isEmpty()) {
         item(key = "log-empty") { Hint(stringResource(R.string.log_empty), warn = false) }
