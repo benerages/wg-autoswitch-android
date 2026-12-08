@@ -1,6 +1,5 @@
 package ch.wgautoswitch.android.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -85,7 +87,6 @@ fun RuleEditor(
     val f = state.form
     val errors = state.errors
     val sc = WgasTheme.state
-    BackHandler(onBack = onCancel)
 
     Column(
         modifier
@@ -100,6 +101,7 @@ fun RuleEditor(
                 stringResource(if (state.index == null) R.string.rule_editor_new else R.string.rule_editor_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
             )
         }
 
@@ -112,14 +114,23 @@ fun RuleEditor(
         )
 
         GroupTitle(stringResource(R.string.rule_field_kind))
-        ButtonFlow {
+        ButtonFlow(Modifier.selectableGroup()) {
             for ((k, label) in listOf(Kind.WIFI to R.string.kind_wifi, Kind.ETHERNET to R.string.kind_ethernet)) {
-                if (f.kind == k) {
-                    Button(onClick = {}, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                val isSelected = f.kind == k
+                if (isSelected) {
+                    Button(
+                        onClick = {},
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f).semantics { selected = true },
+                    ) {
                         Text(stringResource(label))
                     }
                 } else {
-                    OutlinedButton(onClick = { onChange(f.copy(kind = k)) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { onChange(f.copy(kind = k)) },
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f).semantics { selected = false },
+                    ) {
                         Text(stringResource(label))
                     }
                 }
@@ -242,7 +253,12 @@ fun RuleEditor(
 
 @Composable
 private fun GroupTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+    )
 }
 
 @Composable

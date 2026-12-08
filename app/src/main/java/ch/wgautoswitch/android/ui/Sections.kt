@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -51,7 +52,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -103,7 +108,7 @@ fun LazyListScope.statusSection(
     tunnels: Set<String>,
     stall: TunnelStall?,
     locationHint: LocationHint?,
-    stats: TunnelStats?,
+    statsProvider: () -> TunnelStats?,
     visible: Boolean,
     actions: StatusActions,
 ) {
@@ -113,14 +118,14 @@ fun LazyListScope.statusSection(
                 stringResource(R.string.tab_status),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f).padding(start = 4.dp),
+                modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
             )
             IconButton(onClick = actions::openSettings) {
                 Icon(SETTINGS_ICON, contentDescription = stringResource(R.string.settings_title))
             }
         }
     }
-    item(key = "status") { StatusCard(s, stats, visible, actions) }
+    item(key = "status") { StatusCard(s, statsProvider, visible, actions) }
     if (s?.strict == true) {
         item(key = "status-strict-hint") {
             Hint(stringResource(R.string.hint_strict_mode), warn = true) {
@@ -166,10 +171,9 @@ fun LazyListScope.statusSection(
 }
 
 @Composable
-private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, visible: Boolean, actions: StatusActions) {
+private fun StatusCard(s: Engine.Snapshot?, statsProvider: () -> TunnelStats?, visible: Boolean, actions: StatusActions) {
     val sc = WgasTheme.state
     val res = LocalResources.current
-    val ctx = LocalContext.current
     val (bgTarget, fgTarget) = when (s?.current) {
         null, Target.OFF -> sc.offSurface to sc.offOnSurface
         Target.BLOCK -> sc.block to sc.onBlock
@@ -245,20 +249,7 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, visible: Boolea
                 val min = ((rem + 59_999) / 60_000).toInt().coerceAtLeast(1)
                 Text(res.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
             }
-            val running = stats?.takeIf { s?.current == Target.ON && it.tunnel == s.tunnel }
-            if (running != null) {
-                StatsBlock(
-                    listOf(
-                        stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, running.rxBytes),
-                        stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, running.txBytes),
-                        stringResource(R.string.stats_handshake) to handshakeText(running.lastHandshakeMillis),
-                    ),
-                    labelColor = Color.Unspecified,     // card's content colour
-                    labelStyle = MaterialTheme.typography.bodySmall,
-                    valueStyle = MaterialTheme.typography.titleMedium,
-                    valueWeight = FontWeight.Bold,
-                )
-            }
+            StatusStats(s, statsProvider)
             if (main != null) {
                 Button(
                     onClick = main.second,
@@ -275,6 +266,24 @@ private fun StatusCard(s: Engine.Snapshot?, stats: TunnelStats?, visible: Boolea
             }
         }
     }
+}
+
+/** Leaf composable so 1 Hz counter ticks only recompose the stats row, not the whole screen. */
+@Composable
+private fun StatusStats(s: Engine.Snapshot?, statsProvider: () -> TunnelStats?) {
+    val running = statsProvider()?.takeIf { s?.current == Target.ON && it.tunnel == s.tunnel } ?: return
+    val ctx = LocalContext.current
+    StatsBlock(
+        listOf(
+            stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, running.rxBytes),
+            stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, running.txBytes),
+            stringResource(R.string.stats_handshake) to handshakeText(running.lastHandshakeMillis),
+        ),
+        labelColor = Color.Unspecified,     // card's content colour
+        labelStyle = MaterialTheme.typography.bodySmall,
+        valueStyle = MaterialTheme.typography.titleMedium,
+        valueWeight = FontWeight.Bold,
+    )
 }
 
 /** Quiet list below the card: pause (folds open) and stopping protection (asks first). */
@@ -299,7 +308,22 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
                     onClick = { pauseOpen = !pauseOpen },
                     shape = RectangleShape,
                     contentPadding = PaddingValues(horizontal = 18.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .semantics {
+                            if (pauseOpen) {
+                                collapse {
+                                    pauseOpen = false
+                                    true
+                                }
+                            } else {
+                                expand {
+                                    pauseOpen = true
+                                    true
+                                }
+                            }
+                        },
                 ) {
                     Text(stringResource(R.string.pause_label), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     // Chevron down that turns up when open: this folds open in place, it does not
@@ -365,18 +389,26 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
 fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
     item(key = "appearance-title") { SectionTitle(stringResource(R.string.appearance_title)) }
     item(key = "appearance") {
-        ButtonFlow {
+        ButtonFlow(Modifier.selectableGroup()) {
             for ((m, label) in listOf(
                 ThemeMode.SYSTEM to R.string.theme_system,
                 ThemeMode.LIGHT to R.string.theme_light,
                 ThemeMode.DARK to R.string.theme_dark,
             )) {
                 if (m == mode) {
-                    Button(onClick = { onChange(m) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                    Button(
+                        onClick = { onChange(m) },
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f).semantics { selected = true },
+                    ) {
                         Text(stringResource(label))
                     }
                 } else {
-                    OutlinedButton(onClick = { onChange(m) }, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { onChange(m) },
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f).semantics { selected = false },
+                    ) {
                         Text(stringResource(label))
                     }
                 }
@@ -386,13 +418,13 @@ fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Un
 }
 
 /** Ring log, newest first (A10), grouped by day; a dot in the state colour marks each entry. */
-fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
+fun LazyListScope.logSection(lines: List<LogLine>) {
     item(key = "log-title") { SectionTitle(stringResource(R.string.log_title)) }
-    if (entries.isEmpty()) {
+    if (lines.isEmpty()) {
         item(key = "log-empty") { Hint(stringResource(R.string.log_empty), warn = false) }
     }
     var lastDay: Long? = null
-    logLines(entries).asReversed().forEachIndexed { i, line ->
+    lines.forEachIndexed { i, line ->
         val day = dayStart(line.atMillis)
         if (day != lastDay) {
             lastDay = day
@@ -404,24 +436,28 @@ fun LazyListScope.logSection(entries: List<EventLog.Entry>) {
 
 @Composable
 private fun LogDay(dayStart: Long) {
+    val locale = LocalResources.current.configuration.locales[0]
+    val dateFormat = remember(locale) { DateFormat.getDateInstance(DateFormat.MEDIUM, locale) }
     val text = when {
         DateUtils.isToday(dayStart) -> stringResource(R.string.log_today)
         DateUtils.isToday(dayStart + DateUtils.DAY_IN_MILLIS) -> stringResource(R.string.log_yesterday)
-        else -> DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(dayStart))
+        else -> dateFormat.format(Date(dayStart))
     }
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() },
     )
 }
 
 @Composable
 private fun LogRow(line: LogLine) {
     val sc = WgasTheme.state
-    val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(line.atMillis))
+    val locale = LocalResources.current.configuration.locales[0]
+    val timeFormat = remember(locale) { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
+    val time = timeFormat.format(Date(line.atMillis))
     // First line: what happened and where; second line, quieter: why
     val (dot, head, why) = when (line) {
         is LogLine.State -> {
@@ -647,7 +683,7 @@ internal fun SectionTitle(text: String) {
         text,
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 4.dp, top = 12.dp),
+        modifier = Modifier.padding(start = 4.dp, top = 12.dp).semantics { heading() },
     )
 }
 

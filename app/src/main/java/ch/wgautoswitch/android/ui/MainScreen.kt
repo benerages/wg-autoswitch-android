@@ -1,17 +1,22 @@
 package ch.wgautoswitch.android.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.AlertDialog
@@ -20,11 +25,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -60,7 +70,6 @@ data class UiState(
     val log: List<EventLog.Entry> = emptyList(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val autoPortalLogin: Boolean = false,
-    val stats: TunnelStats? = null,
     val tunnelStall: TunnelStall? = null,
     val message: Message? = null,
     val editor: EditorState? = null,
@@ -115,7 +124,7 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
 enum class LocationRequest { WHILE_IN_USE, ALL_THE_TIME }
 
 @Composable
-fun MainScreen(state: UiState, actions: MainActions) {
+fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainActions) {
     if (state.locationDisclosure != null) {
         LocationDisclosureDialog(actions::acceptLocationDisclosure, actions::dismissLocationDisclosure)
     }
@@ -127,98 +136,153 @@ fun MainScreen(state: UiState, actions: MainActions) {
     }
     val editor = state.editor
     if (editor != null) {
-        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-            TunnelEditor(editor, actions::updateEditor, actions::saveTunnel, actions::closeEditor, Modifier.padding(inner))
+        PredictiveBackContainer(onBack = actions::closeEditor) {
+            Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
+                Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    TunnelEditor(
+                        editor,
+                        actions::updateEditor,
+                        actions::saveTunnel,
+                        actions::closeEditor,
+                        Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH),
+                    )
+                }
+            }
         }
         return
     }
     val ruleEditor = state.ruleEditor
     if (ruleEditor != null) {
-        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-            RuleEditor(
-                ruleEditor,
-                actions::updateRuleForm,
-                actions::scanApsForRuleEditor,
-                actions::updateTlsHost,
-                actions::probeTlsPin,
-                actions::saveRule,
-                actions::closeRuleEditor,
-                Modifier.padding(inner),
-            )
+        PredictiveBackContainer(onBack = actions::closeRuleEditor) {
+            Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
+                Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    RuleEditor(
+                        ruleEditor,
+                        actions::updateRuleForm,
+                        actions::scanApsForRuleEditor,
+                        actions::updateTlsHost,
+                        actions::probeTlsPin,
+                        actions::saveRule,
+                        actions::closeRuleEditor,
+                        Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH),
+                    )
+                }
+            }
         }
         return
     }
     if (state.settings) {
-        BackHandler(onBack = actions::closeSettings)
-        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-            LazyColumn(
-                modifier = Modifier.padding(inner),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                settingsScreen(
-                    themeMode = state.themeMode,
-                    autoPortalLogin = state.autoPortalLogin,
-                    strict = state.snapshot?.strict == true,
-                    rulesDamaged = state.network.rulesError != null,
-                    message = state.message,
-                    version = state.appVersion,
-                    actions = actions,
-                )
+        PredictiveBackContainer(onBack = actions::closeSettings) {
+            Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
+                Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    LazyColumn(
+                        modifier = Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH).fillMaxWidth(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        settingsScreen(
+                            themeMode = state.themeMode,
+                            autoPortalLogin = state.autoPortalLogin,
+                            strict = state.snapshot?.strict == true,
+                            rulesDamaged = state.network.rulesError != null,
+                            message = state.message,
+                            version = state.appVersion,
+                            actions = actions,
+                        )
+                    }
+                }
             }
         }
         return
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
-        bottomBar = {
-            // Hairline above the bar: in the dark look the bar would otherwise merge with the content
-            Column {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                NavigationBar(
+    val reversedLogLines = remember(state.log) { logLines(state.log).asReversed() }
+    val content: LazyListScope.() -> Unit = {
+        state.message?.let { m -> item(key = "message") { MessageHint(m, actions::removeKeepalive) } }
+        val learn = state.learning
+        if (learn != null && (state.tab == Tab.STATUS || state.tab == Tab.RULES)) {
+            item(key = "learning") {
+                LearningBanner(learn, state.visible, actions::scanLearningNow, actions::applyLearning, actions::cancelLearning)
+            }
+        }
+        when (state.tab) {
+            Tab.STATUS -> {
+                statusSection(state.snapshot, state.network.tunnels, state.tunnelStall, state.locationHint, statsProvider, state.visible, actions)
+                networkSection(state.network, actions::saveTrusted, actions::grantLocation)
+            }
+            Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, statsProvider, actions)
+            Tab.RULES -> rulesTab(state.rules, state.defaultTunnel, state.network.rulesError, actions)
+            Tab.LOG -> logSection(reversedLogLines)
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth >= MEDIUM_BREAKPOINT) {
+            Row(Modifier.fillMaxSize()) {
+                NavigationRail(
                     containerColor = MaterialTheme.colorScheme.surface,
                     windowInsets = WindowInsets.systemBars
                         .union(WindowInsets.displayCutout)
-                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        .only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
                 ) {
                     for ((tab, label, icon) in TABS) {
-                        NavigationBarItem(
+                        NavigationRailItem(
                             selected = state.tab == tab,
                             onClick = { actions.selectTab(tab) },
                             icon = { Icon(icon, contentDescription = null) },
-                            // One line: the bar has a fixed height, a second line would be cut off
                             label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         )
                     }
                 }
-            }
-        },
-    ) { inner ->
-        val content: LazyListScope.() -> Unit = {
-            state.message?.let { m -> item(key = "message") { MessageHint(m, actions::removeKeepalive) } }
-            val learn = state.learning
-            if (learn != null && (state.tab == Tab.STATUS || state.tab == Tab.RULES)) {
-                item(key = "learning") {
-                    LearningBanner(learn, state.visible, actions::scanLearningNow, actions::applyLearning, actions::cancelLearning)
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Scaffold(
+                    contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical),
+                    modifier = Modifier.weight(1f),
+                ) { inner ->
+                    Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        LazyColumn(
+                            modifier = Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH).fillMaxWidth(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            content = content,
+                        )
+                    }
                 }
             }
-            when (state.tab) {
-                Tab.STATUS -> {
-                    statusSection(state.snapshot, state.network.tunnels, state.tunnelStall, state.locationHint, state.stats, state.visible, actions)
-                    networkSection(state.network, actions::saveTrusted, actions::grantLocation)
-                }
-                Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, state.stats, actions)
-                Tab.RULES -> rulesTab(state.rules, state.defaultTunnel, state.network.rulesError, actions)
-                Tab.LOG -> logSection(state.log)
+        } else {
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing,
+                bottomBar = {
+                    // Hairline above the bar: in the dark look the bar would otherwise merge with the content
+                    Column {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            windowInsets = WindowInsets.systemBars
+                                .union(WindowInsets.displayCutout)
+                                .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        ) {
+                            for ((tab, label, icon) in TABS) {
+                                NavigationBarItem(
+                                    selected = state.tab == tab,
+                                    onClick = { actions.selectTab(tab) },
+                                    icon = { Icon(icon, contentDescription = null) },
+                                    // One line: the bar has a fixed height, a second line would be cut off
+                                    label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                )
+                            }
+                        }
+                    }
+                },
+            ) { inner ->
+                LazyColumn(
+                    modifier = Modifier.padding(inner).fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = content,
+                )
             }
         }
-        LazyColumn(
-            modifier = Modifier.padding(inner),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
     }
 
     // Counters of the running tunnel: once per second, ONLY while the status or tunnel tab is visible

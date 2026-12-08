@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -26,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
@@ -49,7 +53,12 @@ fun LazyListScope.settingsScreen(
             IconButton(onClick = actions::closeSettings) {
                 Icon(BACK_ICON, contentDescription = stringResource(R.string.action_back))
             }
-            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.settings_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
         }
     }
     message?.let { m -> item(key = "settings-message") { MessageHint(m) } }
@@ -62,10 +71,20 @@ fun LazyListScope.settingsScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val autoEnabled = !strict && !rulesDamaged
+                val autoChecked = autoPortalLogin && !strict
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = autoChecked,
+                            enabled = autoEnabled,
+                            role = Role.Switch,
+                            onValueChange = actions::setAutoPortalLogin,
+                        ),
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
@@ -80,9 +99,9 @@ fun LazyListScope.settingsScreen(
                         )
                     }
                     Switch(
-                        checked = autoPortalLogin && !strict,
-                        onCheckedChange = actions::setAutoPortalLogin,
-                        enabled = !strict && !rulesDamaged,
+                        checked = autoChecked,
+                        onCheckedChange = null,
+                        enabled = autoEnabled,
                     )
                 }
                 if (strict) {

@@ -503,8 +503,20 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             // already down
         }
         if (keepService && !stopping) {
-            startService(Intent(this, WgasVpnService::class.java).setAction(ACTION_KEEP))
+            try {
+                startService(Intent(this, WgasVpnService::class.java).setAction(ACTION_KEEP))
+            } catch (_: IllegalStateException) {
+                // Background start restriction on OEM ROMs if foreground promotion lapsed
+            }
         }
+    }
+
+    /** Defensive API 35+ handler: stop cleanly if the OS ever signals a foreground-service timeout. */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            super.onTimeout(startId, fgsType)
+        }
+        command(Command.Stop)
     }
 
     /** The user disconnected the VPN in the system settings, or another VPN took over. */

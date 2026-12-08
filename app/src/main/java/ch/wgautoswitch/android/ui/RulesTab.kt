@@ -80,9 +80,22 @@ fun LazyListScope.rulesTab(
         item(key = "rules-empty") { Hint(stringResource(R.string.rules_empty), warn = false) }
     }
     // The rules and the fixed last entry form one chain (checked top to bottom): a line in the
-    // left gutter links the numbered markers, so the order is visible, not just described
-    itemsIndexed(rules, key = { i, r -> "rule-$i-${r.name}" }) { i, r ->
-        ChainStep(first = i == 0, last = false, marker = { NumberMarker(i + 1) }) {
+    // left gutter links the numbered markers, so the order is visible, not just described.
+    // Key by rule name (deduplicated defensively for hand-edited files) so moving a rule keeps identity.
+    val seenNames = HashMap<String, Int>(rules.size)
+    val keyedRules = rules.map { r ->
+        val occ = seenNames[r.name] ?: 0
+        seenNames[r.name] = occ + 1
+        val key = if (occ == 0) "rule-${r.name}" else "rule-${r.name}#$occ"
+        key to r
+    }
+    itemsIndexed(keyedRules, key = { _, (k, _) -> k }) { i, (_, r) ->
+        ChainStep(
+            first = i == 0,
+            last = false,
+            marker = { NumberMarker(i + 1) },
+            modifier = Modifier.animateItem(),
+        ) {
             RuleCard(i, r, isFirst = i == 0, isLast = i == rules.lastIndex, editable = damaged == null, actions = actions)
         }
     }
@@ -129,10 +142,16 @@ private val ITEM_GAP = 12.dp
  * previous item (across the list's gap) through the marker to the next item.
  */
 @Composable
-private fun ChainStep(first: Boolean, last: Boolean, marker: @Composable () -> Unit, content: @Composable () -> Unit) {
+private fun ChainStep(
+    first: Boolean,
+    last: Boolean,
+    marker: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val line = MaterialTheme.colorScheme.outlineVariant
     Row(
-        Modifier.fillMaxWidth().drawBehind {
+        modifier.fillMaxWidth().drawBehind {
             val x = GUTTER.toPx() / 2
             val centre = (MARKER_TOP + MARKER / 2).toPx()
             val top = if (first) centre else -ITEM_GAP.toPx()

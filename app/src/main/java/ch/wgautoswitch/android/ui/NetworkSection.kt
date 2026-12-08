@@ -79,14 +79,7 @@ fun LazyListScope.networkSection(
     onSaveTrusted: (Rule) -> Unit,
     onGrantLocation: () -> Unit,
 ) {
-    item(key = "net-title") {
-        Text(
-            stringResource(R.string.current_network_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 4.dp, top = 12.dp),
-        )
-    }
+    item(key = "net-title") { SectionTitle(stringResource(R.string.current_network_title)) }
     state.rulesError?.let { (code, path) ->
         item(key = "net-rules-error") { Hint(stringResource(R.string.rules_damaged, code, path), warn = true) }
     }

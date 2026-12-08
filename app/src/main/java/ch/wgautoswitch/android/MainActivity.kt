@@ -26,6 +26,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import ch.wgautoswitch.android.net.NetworkWatcher
 import ch.wgautoswitch.android.net.TlsProber
 import ch.wgautoswitch.android.net.WifiScanner
@@ -35,6 +37,7 @@ import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
 import ch.wgautoswitch.android.service.ServiceState
 import ch.wgautoswitch.android.service.TunnelStall
+import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.service.WgasVpnService
 import ch.wgautoswitch.android.store.RulesCodec
 import ch.wgautoswitch.android.store.RulesStore
@@ -78,6 +81,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * The single activity: tabs Status · Tunnels · Rules · Log, plus the tunnel editor.
@@ -95,10 +99,25 @@ class MainActivity : ComponentActivity(), MainActions {
     private val main = Handler(Looper.getMainLooper())
 
     private val ui = mutableStateOf(UiState())
+    private val statsState = mutableStateOf<TunnelStats?>(null)
     private var ifaces: List<Iface> = emptyList()
 
+    /** Lifecycle-scoped in-memory holder for secrets so private keys never touch Binder IPC. */
+    private val retained: MainRetainedState by lazy {
+        ViewModelProvider(
+            this,
+            object : ViewModelProvider.Factory {
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    @Suppress("UNCHECKED_CAST")
+                    return MainRetainedState() as T
+                }
+            },
+        )[MainRetainedState::class.java]
+    }
+
     private val serviceListener: (Engine.Snapshot?) -> Unit = { s ->
-        update { it.copy(snapshot = s, stats = if (s == null) null else it.stats) }
+        if (s == null) statsState.value = null
+        update { it.copy(snapshot = s) }
         refresh()
     }
 
@@ -158,8 +177,8 @@ class MainActivity : ComponentActivity(), MainActions {
         tunnelStore = TunnelStore(this)
         val restored = savedInstanceState?.let(::restoreUiState)
         if (savedInstanceState == null) {
-            retainedEditor = null
-            retainedPendingImport = null
+            retained.editor = null
+            retained.pendingImport = null
         }
         update { (restored ?: it).copy(themeMode = themePreference.mode, appVersion = appVersion()) }
         watcher = NetworkWatcher(this, main) { list ->
@@ -185,7 +204,7 @@ class MainActivity : ComponentActivity(), MainActions {
                 onDispose { }
             }
             WgasTheme(dark = dark) {
-                MainScreen(state, this@MainActivity)
+                MainScreen(state, { statsState.value }, this@MainActivity)
             }
         }
     }
@@ -205,7 +224,8 @@ class MainActivity : ComponentActivity(), MainActions {
         ServiceState.remove(serviceListener)
         ServiceState.removeLearning(learningListener)
         ServiceState.removeStall(stallListener)
-        update { it.copy(visible = false, message = null, stats = null) }
+        statsState.value = null
+        update { it.copy(visible = false, message = null) }
         super.onStop()
     }
 
@@ -234,7 +254,7 @@ class MainActivity : ComponentActivity(), MainActions {
             outState.putString(KEY_RULE_TLS_HOST, re.tlsHost)
         }
         // Keep the tunnel editor draft in-process only (never write private keys into Binder IPC)
-        retainedEditor = s.editor
+        retained.editor = s.editor
     }
 
     private fun restoreUiState(b: Bundle): UiState {
@@ -269,7 +289,7 @@ class MainActivity : ComponentActivity(), MainActions {
         } else {
             null
         }
-        val pendingKeepalive = retainedPendingImport?.result?.warnings
+        val pendingKeepalive = retained.pendingImport?.result?.warnings
             ?.filterIsInstance<TunnelImport.Warning.KeepaliveSet>()
             ?.firstOrNull()
             ?.let { KeepaliveImportState(it.seconds) }
@@ -277,19 +297,30 @@ class MainActivity : ComponentActivity(), MainActions {
             tab = tab,
             settings = b.getBoolean(KEY_SETTINGS, false),
             locationDisclosure = disclosure,
-            editor = retainedEditor,
+            editor = retained.editor,
             ruleEditor = ruleEditor,
             keepaliveImport = pendingKeepalive,
         )
     }
 
     override fun onDestroy() {
-        if (isFinishing) {
-            retainedEditor = null
-            retainedPendingImport = null
-        }
         io.shutdown()
         super.onDestroy()
+    }
+
+    private fun runIo(block: () -> Unit) {
+        if (io.isShutdown) return
+        try {
+            io.execute(block)
+        } catch (_: RejectedExecutionException) {
+            // Activity is shutting down
+        }
+    }
+
+    private fun postMain(block: () -> Unit) {
+        main.post {
+            if (!isDestroyed) block()
+        }
     }
 
     private inline fun update(f: (UiState) -> UiState) {
@@ -351,7 +382,9 @@ class MainActivity : ComponentActivity(), MainActions {
         WgasVpnService.send(this, if (on) Command.Manual(on = true, tunnel = name) else Command.Manual(on = false))
 
     override fun requestStats() {
-        WgasVpnService.instance?.statistics { s -> update { it.copy(stats = s) } }
+        WgasVpnService.instance?.statistics { s ->
+            if (!isDestroyed) statsState.value = s
+        }
     }
 
     // ------------------------------------------------------------ location
@@ -436,7 +469,7 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     private fun exportRulesTo(uri: Uri) {
-        io.execute {
+        runIo {
             val ok = try {
                 val loaded = rulesStore.load() as? RulesCodec.Result.Ok
                 val json = loaded?.let { RulesCodec.encode(it.file) }
@@ -453,12 +486,12 @@ class MainActivity : ComponentActivity(), MainActions {
             } catch (_: SecurityException) {
                 false
             }
-            main.post { show(if (ok) Message.RulesExported else Message.RulesBackupFailed) }
+            postMain { show(if (ok) Message.RulesExported else Message.RulesBackupFailed) }
         }
     }
 
     private fun importRulesFrom(uri: Uri) {
-        io.execute {
+        runIo {
             val count = try {
                 val raw = contentResolver.openInputStream(uri)?.use { it.readAtMost(RulesCodec.MAX_CHARS + 1) }
                 val text = raw?.let { String(it, Charsets.UTF_8) }
@@ -481,7 +514,7 @@ class MainActivity : ComponentActivity(), MainActions {
             } catch (_: SecurityException) {
                 null
             }
-            main.post {
+            postMain {
                 if (count != null) {
                     WgasVpnService.send(this, Command.Reload)
                     refresh()
@@ -494,9 +527,9 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     override fun removeKeepalive(tunnel: String) {
-        io.execute {
+        runIo {
             val res = try {
-                val loaded = tunnelStore.load(tunnel) as? TunnelStore.Loaded.Ok ?: return@execute
+                val loaded = tunnelStore.load(tunnel) as? TunnelStore.Loaded.Ok ?: return@runIo
                 val stripped = TunnelImport.stripKeepalive(loaded.config.toWgQuickString())
                 when (val parsed = TunnelImport.parse(stripped)) {
                     is TunnelImport.Result.Ok -> {
@@ -508,7 +541,7 @@ class MainActivity : ComponentActivity(), MainActions {
             } catch (_: IOException) {
                 null
             }
-            main.post {
+            postMain {
                 if (res != null) {
                     WgasVpnService.send(this, Command.TunnelChanged(tunnel))
                     refresh()
@@ -567,7 +600,7 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     private fun importFrom(uri: Uri) {
-        io.execute {
+        runIo {
             val name = displayName(uri)
             val text = try {
                 contentResolver.openInputStream(uri)?.use { input ->
@@ -578,7 +611,7 @@ class MainActivity : ComponentActivity(), MainActions {
             } catch (_: SecurityException) {
                 null
             }
-            main.post {
+            postMain {
                 if (text == null) {
                     show(Message.ImportFailed(TunnelImport.Failure.READ_FAILED, null))
                 } else {
@@ -596,7 +629,7 @@ class MainActivity : ComponentActivity(), MainActions {
             is TunnelImport.Result.Ok -> {
                 val keepalive = r.warnings.filterIsInstance<TunnelImport.Warning.KeepaliveSet>().firstOrNull()
                 if (keepalive != null) {
-                    retainedPendingImport = PendingImport(r, suggested)
+                    retained.pendingImport = PendingImport(r, suggested)
                     update { it.copy(keepaliveImport = KeepaliveImportState(keepalive.seconds)) }
                 } else {
                     persistImported(r, suggested)
@@ -606,8 +639,8 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     override fun confirmKeepaliveImport(removeKeepalive: Boolean) {
-        val pending = retainedPendingImport
-        retainedPendingImport = null
+        val pending = retained.pendingImport
+        retained.pendingImport = null
         update { it.copy(keepaliveImport = null) }
         if (pending == null) return
         if (!removeKeepalive) {
@@ -622,16 +655,16 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     override fun dismissKeepaliveImport() {
-        retainedPendingImport = null
+        retained.pendingImport = null
         update { it.copy(keepaliveImport = null) }
     }
 
     private fun persistImported(r: TunnelImport.Result.Ok, suggested: String?) {
-        io.execute {
+        runIo {
             val existing = tunnelStore.names()
             if (existing.size >= MAX_TUNNELS) {
-                main.post { show(Message.TooManyTunnels) }
-                return@execute
+                postMain { show(Message.TooManyTunnels) }
+                return@runIo
             }
             val name = uniqueTunnelName(suggested?.let { TunnelImport.suggestName(it) } ?: "wg", existing)
             val msg = try {
@@ -641,7 +674,7 @@ class MainActivity : ComponentActivity(), MainActions {
             } catch (_: IOException) {
                 Message.ImportFailed(TunnelImport.Failure.INVALID_CONFIG, null)
             }
-            main.post { afterTunnelChange(msg) }
+            postMain { afterTunnelChange(msg) }
         }
     }
 
@@ -650,7 +683,7 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     override fun delete(name: String) {
-        io.execute {
+        runIo {
             tunnelStore.delete(name)
             try {
                 rulesStore.update { f ->
@@ -658,17 +691,17 @@ class MainActivity : ComponentActivity(), MainActions {
                 }
             } catch (_: IOException) {
             }
-            main.post { afterTunnelChange(Message.Deleted(name)) }
+            postMain { afterTunnelChange(Message.Deleted(name)) }
         }
     }
 
     override fun edit(name: String) {
-        io.execute {
+        runIo {
             val loaded = tunnelStore.load(name)
-            main.post {
+            postMain {
                 if (loaded is TunnelStore.Loaded.Ok) {
                     val state = EditorState.open(name, loaded.config.toWgQuickString())
-                    retainedEditor = state
+                    retained.editor = state
                     update { it.copy(editor = state, message = null) }
                 } else {
                     show(Message.ImportFailed(TunnelImport.Failure.INVALID_CONFIG, name))
@@ -678,12 +711,12 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     override fun updateEditor(state: EditorState) {
-        retainedEditor = state
+        retained.editor = state
         update { it.copy(editor = state) }
     }
 
     override fun closeEditor() {
-        retainedEditor = null
+        retained.editor = null
         update { it.copy(editor = null) }
     }
 
@@ -713,14 +746,18 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun saveTunnel(oldName: String, newName: String, text: String) {
         val editor = ui.value.editor ?: return
         val renamed = newName != oldName
-        if (!isValidTunnelName(newName) || (renamed && newName in tunnelStore.names())) {
+        if (!isValidTunnelName(newName)) {
             updateEditor(editor.copy(nameError = true))
             return
         }
         when (val r = TunnelImport.parse(text)) {
             is TunnelImport.Result.Failed ->
                 updateEditor(editor.copy(failure = r.failure, failureDetail = r.detail, nameError = false))
-            is TunnelImport.Result.Ok -> io.execute {
+            is TunnelImport.Result.Ok -> runIo {
+                if (renamed && newName in tunnelStore.names()) {
+                    postMain { updateEditor(editor.copy(nameError = true)) }
+                    return@runIo
+                }
                 val msg = try {
                     tunnelStore.save(newName, r.config)
                     if (renamed) {
@@ -736,11 +773,11 @@ class MainActivity : ComponentActivity(), MainActions {
                 } catch (_: IOException) {
                     null
                 }
-                main.post {
+                postMain {
                     if (msg == null) {
                         updateEditor(editor.copy(failure = TunnelImport.Failure.INVALID_CONFIG))
                     } else {
-                        retainedEditor = null
+                        retained.editor = null
                         update { it.copy(editor = null) }
                         WgasVpnService.send(this, Command.TunnelChanged(oldName, newName))
                         refresh()
@@ -787,36 +824,44 @@ class MainActivity : ComponentActivity(), MainActions {
     private fun persistTrustedRule(rule: Rule) {
         var addedAp = false
         var tooMany = false
-        val ok = updateRules { file ->
-            val rules = file.rules
-            val at = rules.indexOfFirst { it.name.equals(rule.name, ignoreCase = true) }
-            if (at < 0 && rules.size >= MAX_RULES) {
-                tooMany = true
-                return@updateRules null
-            }
-            addedAp = at >= 0
-            val updated = if (at >= 0) rules.mapIndexed { i, r -> if (i == at) rule else r } else rules + rule
-            file.copy(rules = updated)
-        }
-        if (tooMany) {
-            show(Message.TooManyRules)
-            return
-        }
-        show(
-            when {
-                !ok -> Message.SaveFailed
-                addedAp -> Message.AccessPointAdded(rule.name)
-                else -> Message.Saved(rule.name)
+        updateRules(
+            transform = { file ->
+                val rules = file.rules
+                val at = rules.indexOfFirst { it.name.equals(rule.name, ignoreCase = true) }
+                if (at < 0 && rules.size >= MAX_RULES) {
+                    tooMany = true
+                    return@updateRules null
+                }
+                addedAp = at >= 0
+                val updated = if (at >= 0) rules.mapIndexed { i, r -> if (i == at) rule else r } else rules + rule
+                file.copy(rules = updated)
+            },
+            onDone = { ok ->
+                if (tooMany) {
+                    show(Message.TooManyRules)
+                } else {
+                    show(
+                        when {
+                            !ok -> Message.SaveFailed
+                            addedAp -> Message.AccessPointAdded(rule.name)
+                            else -> Message.Saved(rule.name)
+                        },
+                    )
+                }
             },
         )
     }
 
     override fun startLearning(index: Int) {
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
-        val rule = loaded.file.rules.getOrNull(index) ?: return
-        ServiceState.startLearning(rule) ?: return
-        ServiceState.feedLearningIfaces(ifaces)
-        ServiceState.feedLearningScan(WifiScanner.read(this))
+        runIo {
+            val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return@runIo
+            val rule = loaded.file.rules.getOrNull(index) ?: return@runIo
+            postMain {
+                ServiceState.startLearning(rule) ?: return@postMain
+                ServiceState.feedLearningIfaces(ifaces)
+                ServiceState.feedLearningScan(WifiScanner.read(this))
+            }
+        }
     }
 
     override fun scanLearningNow() {
@@ -831,15 +876,19 @@ class MainActivity : ComponentActivity(), MainActions {
             ServiceState.stopLearning()
             return
         }
-        val ok = updateRules { file ->
-            val at = file.rules.indexOfFirst { it.name.equals(session.ruleName, ignoreCase = true) }
-            if (at < 0) return@updateRules null
-            val target = file.rules[at]
-            val merged = target.copy(bssids = mergeBssids(target.bssids, found))
-            file.copy(rules = file.rules.mapIndexed { i, r -> if (i == at) merged else r })
-        }
-        ServiceState.stopLearning()
-        show(if (ok) Message.AccessPointsLearned(session.ruleName, found.size) else Message.SaveFailed)
+        updateRules(
+            transform = { file ->
+                val at = file.rules.indexOfFirst { it.name.equals(session.ruleName, ignoreCase = true) }
+                if (at < 0) return@updateRules null
+                val target = file.rules[at]
+                val merged = target.copy(bssids = mergeBssids(target.bssids, found))
+                file.copy(rules = file.rules.mapIndexed { i, r -> if (i == at) merged else r })
+            },
+            onDone = { ok ->
+                ServiceState.stopLearning()
+                show(if (ok) Message.AccessPointsLearned(session.ruleName, found.size) else Message.SaveFailed)
+            },
+        )
     }
 
     override fun cancelLearning() = ServiceState.stopLearning()
@@ -855,27 +904,37 @@ class MainActivity : ComponentActivity(), MainActions {
     }
 
     override fun editRule(index: Int) {
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
-        val r = loaded.file.rules.getOrNull(index) ?: return
-        val defaultHost = r.tlsPin?.let { TlsPin.parse(it)?.endpoint() } ?: r.gatewayIp.orEmpty()
-        update {
-            it.copy(
-                ruleEditor = RuleEditorState(index, RuleForm.of(r), tunnelStore.names().sorted(), tlsHost = defaultHost),
-                message = null,
-            )
+        runIo {
+            val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return@runIo
+            val r = loaded.file.rules.getOrNull(index) ?: return@runIo
+            val tunnels = tunnelStore.names().sorted()
+            postMain {
+                val defaultHost = r.tlsPin?.let { TlsPin.parse(it)?.endpoint() } ?: r.gatewayIp.orEmpty()
+                update {
+                    it.copy(
+                        ruleEditor = RuleEditorState(index, RuleForm.of(r), tunnels, tlsHost = defaultHost),
+                        message = null,
+                    )
+                }
+            }
         }
     }
 
     override fun newRule() {
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return
-        val taken = loaded.file.rules.map { it.name.lowercase() }.toSet()
-        val name = generateSequence(1) { it + 1 }.map { "rule-$it" }.first { it !in taken }
-        val activeGw = ifaces.firstOrNull { it.carriesTraffic }?.gatewayIp.orEmpty()
-        update {
-            it.copy(
-                ruleEditor = RuleEditorState(null, RuleForm(name = name), tunnelStore.names().sorted(), tlsHost = activeGw),
-                message = null,
-            )
+        runIo {
+            val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return@runIo
+            val taken = loaded.file.rules.map { it.name.lowercase() }.toSet()
+            val name = generateSequence(1) { it + 1 }.map { "rule-$it" }.first { it !in taken }
+            val tunnels = tunnelStore.names().sorted()
+            postMain {
+                val activeGw = ifaces.firstOrNull { it.carriesTraffic }?.gatewayIp.orEmpty()
+                update {
+                    it.copy(
+                        ruleEditor = RuleEditorState(null, RuleForm(name = name), tunnels, tlsHost = activeGw),
+                        message = null,
+                    )
+                }
+            }
         }
     }
 
@@ -951,11 +1010,11 @@ class MainActivity : ComponentActivity(), MainActions {
         }
         val (host, port) = endpoint
         update { it.copy(ruleEditor = editor.copy(tlsProbing = true, tlsError = null)) }
-        io.execute {
+        runIo {
             val result = TlsProber.fetchPin(net, host, port) { sock ->
                 WgasVpnService.instance?.protectSocket(sock)
             }
-            main.post {
+            postMain {
                 update { state ->
                     val current = state.ruleEditor ?: return@update state
                     when (result) {
@@ -981,29 +1040,41 @@ class MainActivity : ComponentActivity(), MainActions {
 
     override fun saveRule(index: Int?, form: RuleForm) {
         val editor = ui.value.ruleEditor ?: return
-        val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return   // never overwrite a damaged file
-        val rules = loaded.file.rules
-        if (index != null && index !in rules.indices) return
-        if (index == null && rules.size >= MAX_RULES) {
-            show(Message.TooManyRules)
-            return
-        }
-        val others = rules.filterIndexed { i, _ -> i != index }.map { it.name }
-        when (val r = form.toRule(others, tunnelStore.names())) {
-            is RuleForm.Result.Invalid -> update { it.copy(ruleEditor = editor.copy(form = form, errors = r.errors)) }
-            is RuleForm.Result.Ok -> {
-                val ok = updateRules { file ->
-                    val current = file.rules
-                    if (index != null && index !in current.indices) return@updateRules null
-                    if (index == null && current.size >= MAX_RULES) return@updateRules null
-                    val updated = if (index == null) current + r.rule else current.mapIndexed { i, old -> if (i == index) r.rule else old }
-                    file.copy(rules = updated)
+        runIo {
+            val loaded = rulesStore.load() as? RulesCodec.Result.Ok ?: return@runIo   // never overwrite a damaged file
+            val rules = loaded.file.rules
+            if (index != null && index !in rules.indices) return@runIo
+            if (index == null && rules.size >= MAX_RULES) {
+                postMain { show(Message.TooManyRules) }
+                return@runIo
+            }
+            val others = rules.filterIndexed { i, _ -> i != index }.map { it.name }
+            when (val r = form.toRule(others, tunnelStore.names())) {
+                is RuleForm.Result.Invalid -> postMain {
+                    update { it.copy(ruleEditor = editor.copy(form = form, errors = r.errors)) }
                 }
-                if (ok) {
-                    update { it.copy(ruleEditor = null) }
-                    show(Message.Saved(r.rule.name))
-                } else {
-                    show(Message.SaveFailed)
+                is RuleForm.Result.Ok -> {
+                    val ok = try {
+                        rulesStore.update { file ->
+                            val current = file.rules
+                            if (index != null && index !in current.indices) return@update null
+                            if (index == null && current.size >= MAX_RULES) return@update null
+                            val updated = if (index == null) current + r.rule else current.mapIndexed { i, old -> if (i == index) r.rule else old }
+                            file.copy(rules = updated)
+                        }
+                    } catch (_: IOException) {
+                        false
+                    }
+                    postMain {
+                        if (ok) {
+                            WgasVpnService.send(this, Command.Reload)
+                            refresh()
+                            update { it.copy(ruleEditor = null) }
+                            show(Message.Saved(r.rule.name))
+                        } else {
+                            show(Message.SaveFailed)
+                        }
+                    }
                 }
             }
         }
@@ -1018,53 +1089,61 @@ class MainActivity : ComponentActivity(), MainActions {
         }
     }
 
-    private fun updateRules(transform: (RulesCodec.RulesFile) -> RulesCodec.RulesFile?): Boolean = try {
-        val changed = rulesStore.update(transform)
-        if (changed) {
-            WgasVpnService.send(this, Command.Reload)
-            refresh()
+    private fun updateRules(
+        transform: (RulesCodec.RulesFile) -> RulesCodec.RulesFile?,
+        onDone: ((Boolean) -> Unit)? = null,
+    ) {
+        runIo {
+            val changed = try {
+                rulesStore.update(transform)
+            } catch (_: IOException) {
+                false
+            }
+            postMain {
+                if (changed) {
+                    WgasVpnService.send(this, Command.Reload)
+                    refresh()
+                }
+                onDone?.invoke(changed)
+            }
         }
-        changed
-    } catch (_: IOException) {
-        false
     }
 
     // ------------------------------------------------------------ state
 
-    /** Rebuilds the screen state from the latest networks and the stores (small files). */
+    /** Rebuilds the screen state off the main thread from the stores, log and latest networks. */
     private fun refresh() {
-        val loaded = rulesStore.load()
-        val file = (loaded as? RulesCodec.Result.Ok)?.file ?: RulesCodec.RulesFile()
-        val failed = loaded as? RulesCodec.Result.Failed
-        val tunnels = tunnelStore.names()
-        val settings = file.settings(tunnels, lockdown = false)
-        val pinsOk = ServiceState.tlsPinsOk
-        val enriched = ifaces.map { f ->
-            val ok = pinsOk[f.handle]
-            if (ok.isNullOrEmpty()) f else f.copy(tlsPinsOk = ok)
+        runIo {
+            val loaded = rulesStore.load()
+            val tunnels = tunnelStore.names()
+            val entries = (ServiceState.log ?: EventLog(File(filesDir, "events.log"))).all()
+            postMain {
+                val file = (loaded as? RulesCodec.Result.Ok)?.file ?: RulesCodec.RulesFile()
+                val failed = loaded as? RulesCodec.Result.Failed
+                val settings = file.settings(tunnels, lockdown = false)
+                val pinsOk = ServiceState.tlsPinsOk
+                val enriched = ifaces.map { f ->
+                    val ok = pinsOk[f.handle]
+                    if (ok.isNullOrEmpty()) f else f.copy(tlsPinsOk = ok)
+                }
+                update {
+                    it.copy(
+                        defaultTunnel = file.defaultTunnel,
+                        autoPortalLogin = file.autoPortalLogin,
+                        rules = file.rules,
+                        locationHint = computeLocationHint(file.rules),
+                        log = entries,
+                        network = CurrentNetworkState(
+                            networks = enriched.map { f -> NetworkItem(classify(f, file.rules, settings), suggestForNetwork(f, file.rules)) },
+                            tunnels = tunnels,
+                            rulesError = failed?.let { e -> e.code.name to e.path },
+                            locationGranted = granted(Manifest.permission.ACCESS_FINE_LOCATION),
+                            securityReadable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+                        ),
+                    )
+                }
+            }
         }
-        update {
-            it.copy(
-                defaultTunnel = file.defaultTunnel,
-                autoPortalLogin = file.autoPortalLogin,
-                rules = file.rules,
-                locationHint = computeLocationHint(file.rules),
-                network = CurrentNetworkState(
-                    networks = enriched.map { f -> NetworkItem(classify(f, file.rules, settings), suggestForNetwork(f, file.rules)) },
-                    tunnels = tunnels,
-                    rulesError = failed?.let { e -> e.code.name to e.path },
-                    locationGranted = granted(Manifest.permission.ACCESS_FINE_LOCATION),
-                    securityReadable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
-                ),
-            )
-        }
-        refreshLog()
-    }
-
-    /** The service owns the log while it runs; otherwise read the file (same format). */
-    private fun refreshLog() {
-        val entries = (ServiceState.log ?: EventLog(File(filesDir, "events.log"))).all()
-        update { it.copy(log = entries) }
     }
 
     private fun displayName(uri: Uri): String? =
@@ -1121,11 +1200,18 @@ class MainActivity : ComponentActivity(), MainActions {
         const val KEY_RULE_DHCP = "rule_dhcp"
         const val KEY_RULE_TLS_PIN = "rule_tls_pin"
         const val KEY_RULE_TLS_HOST = "rule_tls_host"
-
-        /** Survives configuration changes in-process without placing private keys into Binder IPC. */
-        var retainedEditor: EditorState? = null
-        var retainedPendingImport: PendingImport? = null
     }
+}
 
-    private data class PendingImport(val result: TunnelImport.Result.Ok, val suggested: String?)
+internal data class PendingImport(val result: TunnelImport.Result.Ok, val suggested: String?)
+
+/** Survives configuration changes in-process without writing private keys into Binder IPC. */
+internal class MainRetainedState : ViewModel() {
+    var editor: EditorState? = null
+    var pendingImport: PendingImport? = null
+
+    override fun onCleared() {
+        editor = null
+        pendingImport = null
+    }
 }

@@ -39,6 +39,7 @@ class NetworkWatcher(
     private val networks = LinkedHashMap<Network, State>()
     private val byHandle = ConcurrentHashMap<Long, Network>()
     private var lastEmitted: List<Iface>? = null
+    @Volatile
     private var registered = false
 
     /** Thread-safe lookup of the Android [Network] for an [Iface.handle] (e.g. for TLS pin probes). */
@@ -92,6 +93,7 @@ class NetworkWatcher(
     }
 
     private fun update(network: Network, caps: NetworkCapabilities?, lp: LinkProperties?) {
+        if (!registered) return
         val s = networks.getOrPut(network) { State() }
         byHandle[network.networkHandle] = network
         if (caps != null) s.caps = caps
@@ -100,12 +102,14 @@ class NetworkWatcher(
     }
 
     private fun lost(network: Network) {
+        if (!registered) return
         networks.remove(network)
         byHandle.remove(network.networkHandle)
         emit()
     }
 
     private fun emit() {
+        if (!registered) return
         val list = networks.mapNotNull { (net, s) ->
             val caps = s.caps ?: return@mapNotNull null
             IfaceReader.read(net, caps, s.lp, wifiInfo(caps))

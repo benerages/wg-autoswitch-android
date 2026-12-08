@@ -33,12 +33,20 @@ class WgasTileService : TileService() {
             openApp()
             return
         }
-        when {
-            s.pausedUntilElapsedMs != null && !s.strict -> running.command(Command.Resume)
-            s.captive && !s.portalLoginActive && !s.strict -> running.command(Command.PortalLogin)
-            s.manual != null -> running.command(Command.Auto)
-            s.strict && s.current != Target.OFF -> Unit
-            else -> running.command(Command.Manual(on = s.current == Target.OFF))
+        val (cmd, lowersProtection) = when {
+            s.pausedUntilElapsedMs != null && !s.strict -> Command.Resume to false
+            s.captive && !s.portalLoginActive && !s.strict -> Command.PortalLogin to true
+            s.manual != null -> Command.Auto to (s.current != Target.OFF)
+            s.strict && s.current != Target.OFF -> return
+            else -> {
+                val turnOn = s.current == Target.OFF
+                Command.Manual(on = turnOn) to !turnOn
+            }
+        }
+        if (lowersProtection && isLocked) {
+            unlockAndRun { WgasVpnService.instance?.command(cmd) }
+        } else {
+            running.command(cmd)
         }
     }
 

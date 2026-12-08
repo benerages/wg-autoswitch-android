@@ -189,6 +189,7 @@ internal fun LearningBanner(
     onCancel: () -> Unit,
 ) {
     val res = LocalResources.current
+    val reduceMotion = rememberReduceMotion()
     var nowElapsed by remember(session.endsAtElapsedMs) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     var scanNonce by remember(session.endsAtElapsedMs) { mutableIntStateOf(0) }
     var scanning by remember(session.endsAtElapsedMs) { mutableStateOf(false) }
@@ -235,7 +236,7 @@ internal fun LearningBanner(
                 fontWeight = FontWeight.SemiBold,
             )
             if (!expired) {
-                if (scanning) {
+                if (scanning && !reduceMotion) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else {
                     LinearProgressIndicator(
@@ -282,8 +283,10 @@ internal fun LearningBanner(
                         modifier = Modifier.weight(1f),
                     ) {
                         if (scanning) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
+                            if (!reduceMotion) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(Modifier.width(8.dp))
+                            }
                             Text(stringResource(R.string.action_scanning))
                         } else {
                             Text(stringResource(R.string.action_scan_now))

@@ -1,14 +1,21 @@
 package ch.wgautoswitch.android.ui
 
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.text.format.DateUtils
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -16,9 +23,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -26,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
+import kotlinx.coroutines.CancellationException
 
 /*
  * Layout pieces that hold up on small screens (320 dp wide, "display size" at maximum)
@@ -33,14 +48,23 @@ import ch.wgautoswitch.android.R
  * word is broken in the middle, every text stays readable in full.
  */
 
+/** Window width from which navigation switches from bottom bar to rail (Material Medium class). */
+internal val MEDIUM_BREAKPOINT = 600.dp
+
+/** Readable maximum column width on tablets, foldables and desktop windows. */
+internal val ADAPTIVE_MAX_WIDTH = 640.dp
+
 /**
  * Buttons side by side while they fit, otherwise on the next line. Children use
  * `Modifier.weight(1f)`, so one line is filled evenly; a line breaks only between words.
  */
 @Composable
-internal fun ButtonFlow(content: @Composable FlowRowScope.() -> Unit) {
+internal fun ButtonFlow(
+    modifier: Modifier = Modifier,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
@@ -121,13 +145,72 @@ internal fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 
 /**
  * true when the user turned animations off ("Remove animations" sets the animator
- * duration scale to 0): motion then jumps to its end state.
+ * duration scale to 0): motion then jumps to its end state. Observes live system changes.
  */
 @Composable
 internal fun rememberReduceMotion(): Boolean {
     val resolver = LocalContext.current.contentResolver
-    return remember(resolver) {
-        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    var reduced by remember(resolver) {
+        mutableStateOf(Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f)
+    }
+    DisposableEffect(resolver) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                reduced = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+            }
+        }
+        resolver.registerContentObserver(
+            Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
+            false,
+            observer,
+        )
+        onDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return reduced
+}
+
+/**
+ * Predictive back container for in-app sub-screens (Settings, RuleEditor, TunnelEditor).
+ * Animates scale, horizontal shift and alpha in the draw phase (graphicsLayer) during the
+ * system back swipe, respecting [rememberReduceMotion].
+ */
+@Composable
+internal fun PredictiveBackContainer(
+    onBack: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val reduceMotion = rememberReduceMotion()
+    var progress by remember { mutableFloatStateOf(0f) }
+    var swipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
+
+    PredictiveBackHandler { backEvents ->
+        try {
+            backEvents.collect { event ->
+                progress = event.progress
+                swipeEdge = event.swipeEdge
+            }
+            onBack()
+        } catch (e: CancellationException) {
+            progress = 0f
+            throw e
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                if (!reduceMotion && progress > 0f) {
+                    val scale = 1f - (progress * 0.05f)
+                    scaleX = scale
+                    scaleY = scale
+                    val dir = if (swipeEdge == BackEventCompat.EDGE_LEFT) 1f else -1f
+                    translationX = dir * progress * 24.dp.toPx()
+                    alpha = 1f - (progress * 0.12f)
+                }
+            },
+    ) {
+        content()
     }
 }
 

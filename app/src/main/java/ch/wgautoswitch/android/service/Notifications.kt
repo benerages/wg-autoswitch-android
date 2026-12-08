@@ -72,11 +72,11 @@ internal object Notifications {
         when {
             s == null -> Unit
             s.captive && !s.portalLoginActive && !s.strict ->
-                b.addAction(0, context.getString(R.string.action_portal_login), service(context, WgasVpnService.ACTION_PORTAL_LOGIN))
+                b.addAction(authAction(context.getString(R.string.action_portal_login), service(context, WgasVpnService.ACTION_PORTAL_LOGIN)))
             s.pausedUntilElapsedMs != null ->
                 b.addAction(0, context.getString(R.string.action_resume), service(context, WgasVpnService.ACTION_RESUME))
             !s.strict ->
-                b.addAction(0, context.getString(R.string.action_pause_1h), service(context, WgasVpnService.ACTION_PAUSE_1H))
+                b.addAction(authAction(context.getString(R.string.action_pause_1h), service(context, WgasVpnService.ACTION_PAUSE_1H)))
         }
         return b.build()
     }
@@ -104,7 +104,7 @@ internal object Notifications {
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(0, context.getString(R.string.action_portal_login), service(context, WgasVpnService.ACTION_PORTAL_LOGIN))
+            .addAction(authAction(context.getString(R.string.action_portal_login), service(context, WgasVpnService.ACTION_PORTAL_LOGIN)))
             .build()
         context.getSystemService(NotificationManager::class.java).notify(PORTAL_ID, n)
     }
@@ -141,6 +141,12 @@ internal object Notifications {
         a == null || a.current != b.current || a.tunnel != b.tunnel || a.cause != b.cause ||
             a.captive != b.captive || a.portalLoginActive != b.portalLoginActive ||
             (a.pausedUntilElapsedMs == null) != (b.pausedUntilElapsedMs == null) || a.strict != b.strict
+
+    /** Actions that lower protection require device unlock on Android 12+ (API 31+). */
+    private fun authAction(title: String, intent: PendingIntent): NotificationCompat.Action =
+        NotificationCompat.Action.Builder(0, title, intent)
+            .setAuthenticationRequired(true)
+            .build()
 
     /** Actions go to our own, non-exported service; immutable so nobody can alter them. */
     private fun service(context: Context, action: String): PendingIntent =

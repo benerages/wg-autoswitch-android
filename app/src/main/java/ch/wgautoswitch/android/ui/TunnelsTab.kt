@@ -68,7 +68,7 @@ fun LazyListScope.tunnelsTab(
     names: Set<String>,
     defaultTunnel: String?,
     snapshot: Engine.Snapshot?,
-    stats: TunnelStats?,
+    statsProvider: () -> TunnelStats?,
     actions: TunnelActions,
 ) {
     item(key = "tunnels-title") { SectionTitle(stringResource(R.string.tunnels_title)) }
@@ -93,7 +93,7 @@ fun LazyListScope.tunnelsTab(
             byUser = snapshot?.manual == Target.ON,
             // No service: nothing to switch. Strict mode: a running tunnel cannot be switched off.
             switchEnabled = snapshot != null && !(snapshot.strict && running),
-            stats = stats?.takeIf { running && it.tunnel == name },
+            statsProvider = statsProvider,
             actions = actions,
         )
     }
@@ -123,13 +123,12 @@ private fun TunnelCard(
     startFailed: Boolean,
     byUser: Boolean,
     switchEnabled: Boolean,
-    stats: TunnelStats?,
+    statsProvider: () -> TunnelStats?,
     actions: TunnelActions,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val sc = WgasTheme.state
-    val ctx = LocalContext.current
     val switchDesc = stringResource(R.string.tunnel_switch_desc, name)
 
     Card(
@@ -203,19 +202,8 @@ private fun TunnelCard(
                     }
                 }
             }
-            if (stats != null) {
-                StatsBlock(
-                    listOf(
-                        stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, stats.rxBytes),
-                        stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, stats.txBytes),
-                        stringResource(R.string.stats_handshake) to handshakeText(stats.lastHandshakeMillis),
-                    ),
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    labelStyle = MaterialTheme.typography.bodySmall,
-                    valueStyle = MaterialTheme.typography.bodyMedium,
-                    valueWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(end = 14.dp),
-                )
+            if (running) {
+                TunnelStatsBlock(name, statsProvider)
             }
         }
     }
@@ -236,6 +224,25 @@ private fun TunnelCard(
             },
         )
     }
+}
+
+/** Leaf composable so 1 Hz counter ticks only recompose this block, not the whole tunnel list. */
+@Composable
+private fun TunnelStatsBlock(name: String, statsProvider: () -> TunnelStats?) {
+    val stats = statsProvider()?.takeIf { it.tunnel == name } ?: return
+    val ctx = LocalContext.current
+    StatsBlock(
+        listOf(
+            stringResource(R.string.stats_received) to Formatter.formatShortFileSize(ctx, stats.rxBytes),
+            stringResource(R.string.stats_sent) to Formatter.formatShortFileSize(ctx, stats.txBytes),
+            stringResource(R.string.stats_handshake) to handshakeText(stats.lastHandshakeMillis),
+        ),
+        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        labelStyle = MaterialTheme.typography.bodySmall,
+        valueStyle = MaterialTheme.typography.bodyMedium,
+        valueWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(end = 14.dp),
+    )
 }
 
 /** Three filled dots (⋮); own vector instead of the large material-icons dependency. */
