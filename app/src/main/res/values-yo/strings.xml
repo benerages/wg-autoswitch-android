@@ -394,4 +394,21 @@
     <string name="backup_failed_invalid">Àkóónú àfipamọ́ náà kò bófin mu. A kò gbé nǹkan kan wọlé.</string>
     <string name="backup_failed_tunnel_unreadable">A kò lè ka tunnel “%1$s”, nítorí náà a kò ṣẹ̀dá àfipamọ́ kankan. Ṣí i kí o sì fi pamọ́ nínú olóòtú, tàbí pa á rẹ́.</string>
     <string name="backup_failed_io">A kò lè ka tàbí kọ fáìlì àfipamọ́ náà.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="settings_transfer_qr_desc">Tàbí tààrà láti fóònù sí fóònù, láìsí fáìlì tàbí ọ̀rọ̀ aṣínà: kọ́kọ́ tẹ “Gbà nípasẹ̀ kóòdù QR” lórí fóònù tuntun.</string>
+    <string name="action_send_qr">Fi ránṣẹ́ nípasẹ̀ kóòdù QR</string>
+    <string name="action_receive_qr">Gbà nípasẹ̀ kóòdù QR</string>
+    <string name="transfer_receive_title">Gbà láti fóònù àtijọ́</string>
+    <string name="transfer_receive_text">1. Lórí fóònù àtijọ́, ṣí Ètò → “Fi ránṣẹ́ nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù yìí.\n2. Lẹ́yìn náà tẹ “Ṣàyẹ̀wò àwọn kóòdù” kí o sì dojú fóònù yìí kọ ojú-ìbojú fóònù àtijọ́.</string>
+    <string name="action_scan_codes">Ṣàyẹ̀wò àwọn kóòdù</string>
+    <string name="transfer_send_title">Fi ránṣẹ́ sí fóònù tuntun</string>
+    <string name="transfer_send_text">Dojú fóònù tuntun kọ àwọn kóòdù wọ̀nyí. Wọ́n ń yí padà fúnra wọn títí a ó fi gba gbogbo wọn. Fóònù tuntun nìkan ló lè ṣí wọn.</string>
+    <string name="transfer_code_position">Kóòdù %1$d / %2$d</string>
+    <string name="action_done">Ó ti parí</string>
+    <string name="transfer_scan_key_prompt">Ṣàyẹ̀wò kóòdù tó hàn lórí fóònù tuntun</string>
+    <string name="transfer_scan_prompt">Dojú kámẹ́rà kọ àwọn kóòdù fóònù àtijọ́</string>
+    <string name="transfer_scan_progress">A ti gbà: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Èyí kì í ṣe kóòdù ìgbàwọlé. Lórí fóònù tuntun, tẹ “Gbà nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó hàn níbẹ̀.</string>
+    <string name="transfer_failed_other_receive_code">A ṣe àwọn kóòdù wọ̀nyí fún kóòdù ìgbàwọlé mìíràn. Lórí fóònù àtijọ́, tún bẹ̀rẹ̀ “Fi ránṣẹ́ nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó ń hàn lórí fóònù yìí báyìí.</string>
+    <string name="transfer_failed_too_large">Dátà ti pọ̀ jù fún àwọn kóòdù QR. Lo “Gbé gbogbo rẹ̀ jáde” kí o sì da fáìlì náà kọ.</string>
 </resources>

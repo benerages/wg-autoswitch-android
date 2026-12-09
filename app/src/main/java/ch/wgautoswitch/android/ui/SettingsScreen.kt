@@ -169,6 +169,25 @@ fun LazyListScope.settingsScreen(
                         modifier = Modifier.weight(1f),
                     ) { Text(stringResource(R.string.action_import_backup)) }
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text(
+                    stringResource(R.string.settings_transfer_qr_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ButtonFlow {
+                    OutlinedButton(
+                        onClick = actions::sendTransfer,
+                        enabled = !rulesDamaged,
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_send_qr)) }
+                    OutlinedButton(
+                        onClick = actions::receiveTransfer,
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_receive_qr)) }
+                }
             }
         }
     }

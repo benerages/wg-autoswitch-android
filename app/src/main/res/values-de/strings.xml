@@ -405,4 +405,21 @@
     <string name="backup_failed_invalid">Der Inhalt der Sicherung ist ungültig. Es wurde nichts importiert.</string>
     <string name="backup_failed_tunnel_unreadable">Tunnel „%1$s“ konnte nicht gelesen werden, deshalb wurde keine Sicherung erstellt. Öffne und speichere ihn im Editor oder lösche ihn.</string>
     <string name="backup_failed_io">Die Sicherungsdatei konnte nicht gelesen oder geschrieben werden.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="settings_transfer_qr_desc">Oder direkt von Handy zu Handy, ohne Datei und ohne Passwort: Tippe zuerst auf dem neuen Handy auf „Per QR-Code empfangen“.</string>
+    <string name="action_send_qr">Per QR-Code senden</string>
+    <string name="action_receive_qr">Per QR-Code empfangen</string>
+    <string name="transfer_receive_title">Vom alten Handy empfangen</string>
+    <string name="transfer_receive_text">1. Öffne auf dem alten Handy Einstellungen → „Per QR-Code senden“ und scanne diesen Code.\n2. Tippe dann auf „Codes scannen“ und richte dieses Handy auf den Bildschirm des alten Handys.</string>
+    <string name="action_scan_codes">Codes scannen</string>
+    <string name="transfer_send_title">An das neue Handy senden</string>
+    <string name="transfer_send_text">Richte das neue Handy auf diese Codes. Sie wechseln von selbst, bis alle empfangen sind. Nur das neue Handy kann sie entschlüsseln.</string>
+    <string name="transfer_code_position">Code %1$d / %2$d</string>
+    <string name="action_done">Fertig</string>
+    <string name="transfer_scan_key_prompt">Scanne den Code auf dem neuen Handy</string>
+    <string name="transfer_scan_prompt">Richte die Kamera auf die Codes des alten Handys</string>
+    <string name="transfer_scan_progress">Empfangen: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Das ist kein Empfangscode. Tippe auf dem neuen Handy auf „Per QR-Code empfangen“ und scanne den dort angezeigten Code.</string>
+    <string name="transfer_failed_other_receive_code">Diese Codes wurden für einen anderen Empfangscode erstellt. Starte auf dem alten Handy „Per QR-Code senden“ erneut und scanne den Code, der jetzt auf diesem Handy angezeigt wird.</string>
+    <string name="transfer_failed_too_large">Zu viele Daten für QR-Codes. Nutze „Alles exportieren“ und kopiere die Datei.</string>
 </resources>

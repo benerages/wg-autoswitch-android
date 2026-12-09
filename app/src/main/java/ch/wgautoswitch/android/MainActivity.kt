@@ -46,6 +46,8 @@ import ch.wgautoswitch.android.service.WgasVpnService
 import ch.wgautoswitch.android.store.BackupCodec
 import ch.wgautoswitch.android.store.BackupCrypto
 import ch.wgautoswitch.android.store.RulesCodec
+import ch.wgautoswitch.android.store.TransferCrypto
+import ch.wgautoswitch.android.store.TransferQr
 import ch.wgautoswitch.android.store.RulesStore
 import ch.wgautoswitch.android.store.TunnelImport
 import ch.wgautoswitch.android.store.TunnelStore
@@ -89,6 +91,8 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import java.io.File
 import java.io.IOException
+import java.security.KeyPair
+import java.security.interfaces.ECPublicKey
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
@@ -182,6 +186,17 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private val openFullBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importBackupFrom(uri)
+    }
+
+    /** QR transfer, old phone: scans the new phone's receive code. */
+    private val keyScan = registerForActivityResult(ScanContract()) { r ->
+        r.contents?.let(::sendTo)
+    }
+
+    /** QR transfer, new phone: the reassembled, still encrypted data codes. */
+    private val transferScan = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val blob = r.data?.getByteArrayExtra(QrCaptureActivity.EXTRA_BLOB)
+        if (r.resultCode == RESULT_OK && blob != null) openTransfer(blob)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -538,22 +553,11 @@ class MainActivity : ComponentActivity(), MainActions {
         update { it.copy(backup = BackupDialog.Working, message = null) }
         runIo {
             val msg: Message = try {
-                val rules = (rulesStore.load() as? RulesCodec.Result.Ok)?.file
-                val tunnels = mutableListOf<BackupCodec.Tunnel>()
-                var unreadable: String? = null
-                for (name in tunnelStore.names()) {
-                    when (val loaded = tunnelStore.load(name)) {
-                        is TunnelStore.Loaded.Ok -> tunnels += BackupCodec.Tunnel(name, loaded.config)
-                        TunnelStore.Loaded.Missing -> Unit
-                        TunnelStore.Loaded.Unreadable -> unreadable = unreadable ?: name
-                    }
-                }
-                val missing = unreadable
-                when {
-                    rules == null -> Message.BackupFailed(BackupFailure.READ_WRITE)
-                    missing != null -> Message.BackupFailed(BackupFailure.TUNNEL_UNREADABLE, missing)
-                    else -> {
-                        val payload = BackupCodec.encode(BackupCodec.Backup(tunnels, rules))
+                when (val collected = collectBackup()) {
+                    is Collected.Failed -> collected.message
+                    is Collected.Ok -> {
+                        val backup = collected.backup
+                        val payload = BackupCodec.encode(backup)
                         val blob = try {
                             BackupCrypto.seal(payload, password)
                         } finally {
@@ -564,7 +568,7 @@ class MainActivity : ComponentActivity(), MainActions {
                             true
                         } ?: false
                         if (written) {
-                            Message.BackupExported(tunnels.size, rules.rules.size)
+                            Message.BackupExported(backup.tunnels.size, backup.rules.rules.size)
                         } else {
                             Message.BackupFailed(BackupFailure.READ_WRITE)
                         }
@@ -580,6 +584,22 @@ class MainActivity : ComponentActivity(), MainActions {
                 show(msg)
             }
         }
+    }
+
+    /** Everything on this phone, or why it cannot be backed up. Call off the main thread. */
+    private fun collectBackup(): Collected {
+        val rules = (rulesStore.load() as? RulesCodec.Result.Ok)?.file
+            ?: return Collected.Failed(Message.BackupFailed(BackupFailure.READ_WRITE))
+        val tunnels = mutableListOf<BackupCodec.Tunnel>()
+        for (name in tunnelStore.names()) {
+            when (val loaded = tunnelStore.load(name)) {
+                is TunnelStore.Loaded.Ok -> tunnels += BackupCodec.Tunnel(name, loaded.config)
+                TunnelStore.Loaded.Missing -> Unit
+                TunnelStore.Loaded.Unreadable ->
+                    return Collected.Failed(Message.BackupFailed(BackupFailure.TUNNEL_UNREADABLE, name))
+            }
+        }
+        return Collected.Ok(BackupCodec.Backup(tunnels, rules))
     }
 
     override fun importBackup() = openFullBackup.launch(arrayOf("*/*"))
@@ -615,22 +635,7 @@ class MainActivity : ComponentActivity(), MainActions {
         update { it.copy(backup = BackupDialog.Working) }
         runIo {
             val outcome: BackupOpen = try {
-                val plain = BackupCrypto.open(blob, password)
-                val decoded = try {
-                    BackupCodec.decode(plain)
-                } finally {
-                    plain.fill(0)
-                }
-                when (decoded) {
-                    is BackupCodec.Result.Failed -> BackupOpen.Failed(
-                        when (decoded.code) {
-                            BackupCodec.Code.UNSUPPORTED_VERSION -> BackupFailure.NEWER_VERSION
-                            BackupCodec.Code.TOO_MANY_TUNNELS -> BackupFailure.TOO_MANY_TUNNELS
-                            else -> BackupFailure.INVALID_CONTENT
-                        },
-                    )
-                    is BackupCodec.Result.Ok -> prepareBackupImport(decoded.backup)
-                }
+                decodeAndPrepare(BackupCrypto.open(blob, password))
             } catch (_: BackupCrypto.WrongPassword) {
                 BackupOpen.WrongPassword
             } catch (_: BackupCrypto.Unsupported) {
@@ -638,19 +643,119 @@ class MainActivity : ComponentActivity(), MainActions {
             } catch (_: BackupCrypto.OpenException) {
                 BackupOpen.Failed(BackupFailure.NOT_A_BACKUP)
             }
+            postMain { showOpenOutcome(outcome) }
+        }
+    }
+
+    /** Decodes decrypted backup bytes (and wipes them) and checks them against this phone. */
+    private fun decodeAndPrepare(plain: ByteArray): BackupOpen {
+        val decoded = try {
+            BackupCodec.decode(plain)
+        } finally {
+            plain.fill(0)
+        }
+        return when (decoded) {
+            is BackupCodec.Result.Failed -> BackupOpen.Failed(
+                when (decoded.code) {
+                    BackupCodec.Code.UNSUPPORTED_VERSION -> BackupFailure.NEWER_VERSION
+                    BackupCodec.Code.TOO_MANY_TUNNELS -> BackupFailure.TOO_MANY_TUNNELS
+                    else -> BackupFailure.INVALID_CONTENT
+                },
+            )
+            is BackupCodec.Result.Ok -> prepareBackupImport(decoded.backup)
+        }
+    }
+
+    private fun showOpenOutcome(outcome: BackupOpen) {
+        when (outcome) {
+            BackupOpen.WrongPassword -> update { it.copy(backup = BackupDialog.ImportPassword(wrong = true)) }
+            is BackupOpen.Failed -> {
+                retained.clearBackup()
+                update { it.copy(backup = null) }
+                show(Message.BackupFailed(outcome.reason))
+            }
+            is BackupOpen.Ready -> {
+                retained.clearBackup()
+                retained.pendingBackup = outcome.backup
+                update { it.copy(backup = outcome.dialog) }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ QR transfer (phone to phone)
+
+    /** New phone: a one-time key pair; its public half is shown as a QR code for the old phone. */
+    override fun receiveTransfer() {
+        val keyPair = TransferCrypto.newKeyPair()
+        retained.clearBackup()
+        retained.transferKey = keyPair
+        val text = TransferQr.keyText(TransferCrypto.encodePublic(keyPair.public as ECPublicKey))
+        update { it.copy(backup = BackupDialog.ReceiveKey(text), message = null) }
+    }
+
+    /** New phone: collect the old phone's data codes (the key dialog stays open behind the scanner). */
+    override fun scanTransfer() {
+        if (retained.transferKey == null || ui.value.backup !is BackupDialog.ReceiveKey) return
+        transferScan.launch(Intent(this, QrCaptureActivity::class.java).putExtra(QrCaptureActivity.EXTRA_TRANSFER, true))
+    }
+
+    private fun openTransfer(blob: ByteArray) {
+        val keyPair = retained.transferKey ?: return
+        update { it.copy(backup = BackupDialog.Working) }
+        runIo {
+            val outcome: BackupOpen = try {
+                decodeAndPrepare(TransferCrypto.open(blob, keyPair))
+            } catch (_: TransferCrypto.WrongKey) {
+                BackupOpen.Failed(BackupFailure.OTHER_RECEIVE_CODE)
+            } catch (_: TransferCrypto.Invalid) {
+                BackupOpen.Failed(BackupFailure.INVALID_CONTENT)
+            }
+            postMain { showOpenOutcome(outcome) }
+        }
+    }
+
+    /** Old phone: like the file export, sending every private key needs the screen lock first. */
+    override fun sendTransfer() {
+        confirmIdentity {
+            keyScan.launch(
+                ScanOptions()
+                    .setCaptureActivity(QrCaptureActivity::class.java)
+                    .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                    .setBeepEnabled(false)
+                    .setOrientationLocked(false)
+                    .setPrompt(getString(R.string.transfer_scan_key_prompt)),
+            )
+        }
+    }
+
+    private fun sendTo(scanned: String) {
+        val receiverKey = TransferQr.parseKey(scanned)
+        if (receiverKey == null) {
+            show(Message.BackupFailed(BackupFailure.NOT_A_RECEIVE_CODE))
+            return
+        }
+        update { it.copy(backup = BackupDialog.Working, message = null) }
+        runIo {
+            val result: Any = when (val collected = collectBackup()) {
+                is Collected.Failed -> collected.message
+                is Collected.Ok -> {
+                    val payload = BackupCodec.encode(collected.backup)
+                    try {
+                        TransferQr.frames(TransferCrypto.seal(payload, receiverKey))
+                            ?: Message.BackupFailed(BackupFailure.TOO_LARGE_FOR_QR)
+                    } catch (_: TransferCrypto.Invalid) {
+                        Message.BackupFailed(BackupFailure.NOT_A_RECEIVE_CODE)
+                    } finally {
+                        payload.fill(0)
+                    }
+                }
+            }
             postMain {
-                when (outcome) {
-                    BackupOpen.WrongPassword -> update { it.copy(backup = BackupDialog.ImportPassword(wrong = true)) }
-                    is BackupOpen.Failed -> {
-                        retained.clearBackup()
-                        update { it.copy(backup = null) }
-                        show(Message.BackupFailed(outcome.reason))
-                    }
-                    is BackupOpen.Ready -> {
-                        retained.backupBlob = null
-                        retained.pendingBackup = outcome.backup
-                        update { it.copy(backup = outcome.dialog) }
-                    }
+                if (result is List<*>) {
+                    update { it.copy(backup = BackupDialog.SendCodes(result.filterIsInstance<String>())) }
+                } else {
+                    update { it.copy(backup = null) }
+                    show(result as Message)
                 }
             }
         }
@@ -720,6 +825,8 @@ class MainActivity : ComponentActivity(), MainActions {
         BackupDialog.ExportPassword -> d
         is BackupDialog.ImportPassword -> d.takeIf { retained.backupBlob != null }
         is BackupDialog.ImportConfirm -> d.takeIf { retained.pendingBackup != null }
+        is BackupDialog.ReceiveKey -> d.takeIf { retained.transferKey != null }
+        is BackupDialog.SendCodes -> d
         // The running job reports to the destroyed activity: start over
         BackupDialog.Working, null -> null
     }
@@ -1585,6 +1692,12 @@ class MainActivity : ComponentActivity(), MainActions {
 
 internal data class PendingImport(val result: TunnelImport.Result.Ok, val suggested: String?)
 
+/** The current tunnels and rules for a backup, or the message why there is none. */
+internal sealed interface Collected {
+    data class Ok(val backup: BackupCodec.Backup) : Collected
+    data class Failed(val message: Message) : Collected
+}
+
 /** Result of decrypting and checking a full backup (off the main thread). */
 internal sealed interface BackupOpen {
     data object WrongPassword : BackupOpen
@@ -1603,8 +1716,11 @@ internal class MainRetainedState : ViewModel() {
     var backupBlob: ByteArray? = null
     var pendingBackup: BackupCodec.Backup? = null
     var backupDialog: BackupDialog? = null
+    /** QR transfer: the new phone's one-time key pair while its receive code is shown. */
+    var transferKey: KeyPair? = null
 
     fun clearBackup() {
+        transferKey = null
         exportPassword = null
         backupBlob = null
         pendingBackup = null

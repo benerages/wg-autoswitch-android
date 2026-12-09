@@ -405,4 +405,21 @@
     <string name="backup_failed_invalid">De inhoud van de back-up is ongeldig. Er is niets geïmporteerd.</string>
     <string name="backup_failed_tunnel_unreadable">Tunnel ‘%1$s’ kon niet worden gelezen, daarom is er geen back-up gemaakt. Open en bewaar hem in de editor, of verwijder hem.</string>
     <string name="backup_failed_io">Het back-upbestand kon niet worden gelezen of geschreven.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="settings_transfer_qr_desc">Of rechtstreeks van telefoon naar telefoon, zonder bestand of wachtwoord: tik eerst op de nieuwe telefoon op ‘Ontvangen via QR-code’.</string>
+    <string name="action_send_qr">Verzenden via QR-code</string>
+    <string name="action_receive_qr">Ontvangen via QR-code</string>
+    <string name="transfer_receive_title">Ontvangen van de oude telefoon</string>
+    <string name="transfer_receive_text">1. Open op de oude telefoon Instellingen → ‘Verzenden via QR-code’ en scan deze code.\n2. Tik daarna op ‘Codes scannen’ en richt deze telefoon op het scherm van de oude.</string>
+    <string name="action_scan_codes">Codes scannen</string>
+    <string name="transfer_send_title">Verzenden naar de nieuwe telefoon</string>
+    <string name="transfer_send_text">Richt de nieuwe telefoon op deze codes. Ze wisselen vanzelf tot alles is ontvangen. Alleen de nieuwe telefoon kan ze ontsleutelen.</string>
+    <string name="transfer_code_position">Code %1$d / %2$d</string>
+    <string name="action_done">Klaar</string>
+    <string name="transfer_scan_key_prompt">Scan de code op de nieuwe telefoon</string>
+    <string name="transfer_scan_prompt">Richt de camera op de codes van de oude telefoon</string>
+    <string name="transfer_scan_progress">Ontvangen: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Dit is geen ontvangstcode. Tik op de nieuwe telefoon op ‘Ontvangen via QR-code’ en scan de code die daar staat.</string>
+    <string name="transfer_failed_other_receive_code">Deze codes zijn gemaakt voor een andere ontvangstcode. Start op de oude telefoon opnieuw ‘Verzenden via QR-code’ en scan de code die nu op deze telefoon staat.</string>
+    <string name="transfer_failed_too_large">Te veel gegevens voor QR-codes. Gebruik ‘Alles exporteren’ en kopieer het bestand.</string>
 </resources>

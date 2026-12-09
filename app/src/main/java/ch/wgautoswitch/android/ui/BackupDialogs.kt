@@ -1,6 +1,9 @@
 package ch.wgautoswitch.android.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,12 +25,19 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,6 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.store.BackupCrypto
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.google.zxing.qrcode.encoder.Encoder
+import kotlinx.coroutines.delay
+import kotlin.math.floor
 
 /**
  * Dialogs of the full backup (all tunnels with private keys + rules, password-encrypted).
@@ -55,6 +69,12 @@ sealed interface BackupDialog {
 
     /** Key derivation runs (a few seconds); not dismissable. */
     data object Working : BackupDialog
+
+    /** QR transfer, new phone: shows its one-time public key ([keyText]) for the old phone to scan. */
+    data class ReceiveKey(val keyText: String) : BackupDialog
+
+    /** QR transfer, old phone: the encrypted backup as data codes, shown one after another. */
+    data class SendCodes(val frames: List<String>) : BackupDialog
 }
 
 @Composable
@@ -64,6 +84,8 @@ internal fun BackupDialogHost(dialog: BackupDialog, actions: MainActions) {
         is BackupDialog.ImportPassword -> ImportPasswordDialog(dialog.wrong, actions::openBackup, actions::dismissBackup)
         is BackupDialog.ImportConfirm -> ImportConfirmDialog(dialog, actions::confirmBackupImport, actions::dismissBackup)
         BackupDialog.Working -> WorkingDialog()
+        is BackupDialog.ReceiveKey -> ReceiveKeyDialog(dialog.keyText, actions::scanTransfer, actions::dismissBackup)
+        is BackupDialog.SendCodes -> SendCodesDialog(dialog.frames, actions::dismissBackup)
     }
 }
 
@@ -245,3 +267,96 @@ private fun ShowPasswordToggle(visible: Boolean, onChange: (Boolean) -> Unit) {
         )
     }
 }
+
+@Composable
+private fun ReceiveKeyDialog(keyText: String, onScan: () -> Unit, onDismiss: () -> Unit) {
+    KeepScreenOn()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = false),
+        title = { Text(stringResource(R.string.transfer_receive_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                QrCode(keyText, Modifier.fillMaxWidth())
+                Text(stringResource(R.string.transfer_receive_text), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = { TextButton(onClick = onScan) { Text(stringResource(R.string.action_scan_codes)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun SendCodesDialog(frames: List<String>, onDone: () -> Unit) {
+    KeepScreenOn()
+    var index by remember(frames) { mutableIntStateOf(0) }
+    LaunchedEffect(frames) {
+        while (frames.size > 1) {
+            delay(FRAME_INTERVAL_MS)
+            index = (index + 1) % frames.size
+        }
+    }
+    AlertDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        title = { Text(stringResource(R.string.transfer_send_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                QrCode(frames[index], Modifier.fillMaxWidth())
+                Text(
+                    stringResource(R.string.transfer_code_position, index + 1, frames.size),
+                    style = MaterialTheme.typography.labelLarge.tabular(),
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+                Text(stringResource(R.string.transfer_send_text), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.action_done)) } },
+    )
+}
+
+/** How long each data code stays on screen: long enough for a camera to focus and decode it. */
+private const val FRAME_INTERVAL_MS = 700L
+
+/** Keeps the display on while a code is shown (the other phone may take a moment to scan). */
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+/**
+ * Draws [text] as a QR code: always dark on white with the standard 4-module quiet zone,
+ * whatever the app theme, so every camera reads it. Modules snap to whole pixels.
+ */
+@Composable
+internal fun QrCode(text: String, modifier: Modifier = Modifier) {
+    val matrix = remember(text) { Encoder.encode(text, ErrorCorrectionLevel.M).matrix }
+    Canvas(
+        modifier
+            .aspectRatio(1f)
+            .background(Color.White),
+    ) {
+        val modules = matrix.width + 2 * QUIET_ZONE
+        val cell = floor(size.minDimension / modules)
+        val origin = (size.minDimension - cell * modules) / 2 + cell * QUIET_ZONE
+        for (y in 0 until matrix.height) {
+            for (x in 0 until matrix.width) {
+                if (matrix.get(x, y).toInt() == 1) {
+                    drawRect(Color.Black, topLeft = Offset(origin + x * cell, origin + y * cell), size = Size(cell, cell))
+                }
+            }
+        }
+    }
+}
+
+private const val QUIET_ZONE = 4

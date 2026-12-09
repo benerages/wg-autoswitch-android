@@ -393,4 +393,21 @@
     <string name="backup_failed_invalid">Ihe dị n’ime nchekwa ahụ ezighi ezi. Ọ dịghị ihe ebubatara.</string>
     <string name="backup_failed_tunnel_unreadable">Enweghị ike ịgụ ọwa “%1$s”, ya mere e meghị nchekwa ọ bụla. Mepee ya ma chekwaa ya na nhazi, ma ọ bụ hichapụ ya.</string>
     <string name="backup_failed_io">Enweghị ike ịgụ ma ọ bụ ide faịlụ nchekwa ahụ.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="settings_transfer_qr_desc">Ma ọ bụ ozugbo site n’ekwentị gaa n’ekwentị, na-enweghị faịlụ ma ọ bụ okwuntughe: buru ụzọ pịa “Nata site na koodu QR” na ekwentị ọhụrụ.</string>
+    <string name="action_send_qr">Zipu site na koodu QR</string>
+    <string name="action_receive_qr">Nata site na koodu QR</string>
+    <string name="transfer_receive_title">Nata site n’ekwentị ochie</string>
+    <string name="transfer_receive_text">1. Na ekwentị ochie, mepee Ntọala → “Zipu site na koodu QR” ma nyochaa koodu a.\n2. Mgbe ahụ pịa “Nyochaa koodu” ma tụgharịa ekwentị a gaa n’ihuenyo ekwentị ochie.</string>
+    <string name="action_scan_codes">Nyochaa koodu</string>
+    <string name="transfer_send_title">Zipu na ekwentị ọhụrụ</string>
+    <string name="transfer_send_text">Tụgharịa ekwentị ọhụrụ gaa na koodu ndị a. Ha na-agbanwe n’onwe ha ruo mgbe a natara ha niile. Ọ bụ naanị ekwentị ọhụrụ nwere ike imeghe ha.</string>
+    <string name="transfer_code_position">Koodu %1$d / %2$d</string>
+    <string name="action_done">Emechaala</string>
+    <string name="transfer_scan_key_prompt">Nyochaa koodu egosiri na ekwentị ọhụrụ</string>
+    <string name="transfer_scan_prompt">Tụgharịa igwefoto gaa na koodu ekwentị ochie</string>
+    <string name="transfer_scan_progress">Anatara: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Nke a abụghị koodu nnata. Na ekwentị ọhụrụ, pịa “Nata site na koodu QR” ma nyochaa koodu egosiri ebe ahụ.</string>
+    <string name="transfer_failed_other_receive_code">E mere koodu ndị a maka koodu nnata ọzọ. Na ekwentị ochie, malite “Zipu site na koodu QR” ọzọ ma nyochaa koodu egosiri ugbu a na ekwentị a.</string>
+    <string name="transfer_failed_too_large">Data karịrị akarị maka koodu QR. Jiri “Bupụ ihe niile” ma detuo faịlụ ahụ.</string>
 </resources>

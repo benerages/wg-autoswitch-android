@@ -416,4 +416,21 @@
     <string name="backup_failed_invalid">El contenido de la copia no es válido. No se importó nada.</string>
     <string name="backup_failed_tunnel_unreadable">No se pudo leer el túnel «%1$s», por lo que no se creó ninguna copia. Ábrelo y guárdalo en el editor, o elimínalo.</string>
     <string name="backup_failed_io">No se pudo leer ni escribir el archivo de copia.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="settings_transfer_qr_desc">O directamente de teléfono a teléfono, sin archivo ni contraseña: primero toca «Recibir por código QR» en el teléfono nuevo.</string>
+    <string name="action_send_qr">Enviar por código QR</string>
+    <string name="action_receive_qr">Recibir por código QR</string>
+    <string name="transfer_receive_title">Recibir del teléfono antiguo</string>
+    <string name="transfer_receive_text">1. En el teléfono antiguo, abre Ajustes → «Enviar por código QR» y escanea este código.\n2. Luego toca «Escanear códigos» y apunta este teléfono a la pantalla del antiguo.</string>
+    <string name="action_scan_codes">Escanear códigos</string>
+    <string name="transfer_send_title">Enviar al teléfono nuevo</string>
+    <string name="transfer_send_text">Apunta el teléfono nuevo a estos códigos. Cambian solos hasta que se hayan recibido todos. Solo el teléfono nuevo puede descifrarlos.</string>
+    <string name="transfer_code_position">Código %1$d / %2$d</string>
+    <string name="action_done">Listo</string>
+    <string name="transfer_scan_key_prompt">Escanea el código que muestra el teléfono nuevo</string>
+    <string name="transfer_scan_prompt">Apunta la cámara a los códigos del teléfono antiguo</string>
+    <string name="transfer_scan_progress">Recibidos: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">No es un código de recepción. En el teléfono nuevo, toca «Recibir por código QR» y escanea el código que aparece.</string>
+    <string name="transfer_failed_other_receive_code">Estos códigos se crearon para otro código de recepción. En el teléfono antiguo, vuelve a iniciar «Enviar por código QR» y escanea el código que muestra ahora este teléfono.</string>
+    <string name="transfer_failed_too_large">Demasiados datos para códigos QR. Usa «Exportar todo» y copia el archivo.</string>
 </resources>

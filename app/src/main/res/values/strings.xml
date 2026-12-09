@@ -407,4 +407,21 @@
     <string name="backup_failed_invalid">The backup content is invalid. Nothing was imported.</string>
     <string name="backup_failed_tunnel_unreadable">Tunnel “%1$s” could not be read, so no backup was created. Open and save it in the editor, or delete it.</string>
     <string name="backup_failed_io">The backup file could not be read or written.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="settings_transfer_qr_desc">Or directly from phone to phone, without a file or password: first tap “Receive by QR code” on the new phone.</string>
+    <string name="action_send_qr">Send by QR code</string>
+    <string name="action_receive_qr">Receive by QR code</string>
+    <string name="transfer_receive_title">Receive from the old phone</string>
+    <string name="transfer_receive_text">1. On the old phone, open Settings → “Send by QR code” and scan this code.\n2. Then tap “Scan codes” and point this phone at the old phone’s screen.</string>
+    <string name="action_scan_codes">Scan codes</string>
+    <string name="transfer_send_title">Send to the new phone</string>
+    <string name="transfer_send_text">Point the new phone at these codes. They change by themselves until all have been received. Only the new phone can decrypt them.</string>
+    <string name="transfer_code_position">Code %1$d / %2$d</string>
+    <string name="action_done">Done</string>
+    <string name="transfer_scan_key_prompt">Scan the code shown on the new phone</string>
+    <string name="transfer_scan_prompt">Point the camera at the codes on the old phone</string>
+    <string name="transfer_scan_progress">Received: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">This is not a receive code. On the new phone, tap “Receive by QR code” and scan the code shown there.</string>
+    <string name="transfer_failed_other_receive_code">These codes were made for another receive code. On the old phone, start “Send by QR code” again and scan the code now shown on this phone.</string>
+    <string name="transfer_failed_too_large">Too much data for QR codes. Use “Export everything” and copy the file instead.</string>
 </resources>

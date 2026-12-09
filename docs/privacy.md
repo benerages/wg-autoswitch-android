@@ -30,7 +30,8 @@ network. The app never determines your GPS position and never sends these detail
 
 ### Camera permission
 
-The camera is used only while you scan a WireGuard QR code. Images are processed on the
+The camera is used only while you scan a WireGuard QR code or the codes of a
+phone-to-phone transfer. Images are processed on the
 device to read the code and are neither stored nor transmitted.
 
 ### Full backup and screen lock
@@ -42,6 +43,11 @@ succeeded). The file is encrypted with AES-256-GCM using a key derived from a pa
 choose (PBKDF2-HMAC-SHA256, 600 000 iterations); the developer cannot open it, and a lost
 password cannot be recovered. What happens to the file afterwards (for example, copying it
 to your new phone) is up to you.
+
+"Send by QR code" transfers the same content directly to your new phone, also only after the
+screen lock. The new phone shows a one-time key; the old phone encrypts everything for exactly
+that key (ECDH P-256, AES-256-GCM) and shows the result as QR codes on its screen. Nothing is
+sent over a network, no file is written, and only the new phone can decrypt the codes.
 
 ## Network connections
 
@@ -106,7 +112,8 @@ nirgendwohin.
 
 ### Kameraberechtigung
 
-Die Kamera wird nur verwendet, während du einen WireGuard-QR-Code scannst. Die Bilder
+Die Kamera wird nur verwendet, während du einen WireGuard-QR-Code oder die Codes einer
+Übertragung von Handy zu Handy scannst. Die Bilder
 werden auf dem Gerät ausgewertet und weder gespeichert noch übertragen.
 
 ### Vollständige Sicherung und Displaysperre
@@ -119,6 +126,12 @@ einem Schlüssel aus einem Passwort deiner Wahl (PBKDF2-HMAC-SHA256, 600 000 Dur
 Entwickler kann sie nicht öffnen, und ein vergessenes Passwort lässt sich nicht
 wiederherstellen. Was danach mit der Datei geschieht (etwa das Kopieren auf dein neues
 Handy), bestimmst du.
+
+„Per QR-Code senden“ überträgt denselben Inhalt direkt auf dein neues Handy, ebenfalls erst
+nach der Displaysperre. Das neue Handy zeigt einen Einmal-Schlüssel; das alte verschlüsselt
+alles genau für diesen Schlüssel (ECDH P-256, AES-256-GCM) und zeigt das Ergebnis als QR-Codes
+auf dem Bildschirm. Es wird nichts über ein Netzwerk gesendet, keine Datei geschrieben, und nur
+das neue Handy kann die Codes entschlüsseln.
 
 ## Netzverbindungen
 
