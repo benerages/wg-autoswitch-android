@@ -2,13 +2,10 @@ package ch.wgautoswitch.android.ui
 
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -31,10 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -202,23 +196,12 @@ fun LazyListScope.settingsScreen(
     }
     item(key = "about-title") { SectionTitle(stringResource(R.string.about_title)) }
     item(key = "about") { AboutCard(version, actions::openSourceCode) }
-    item(key = "support") {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-            Text(
-                stringResource(R.string.about_support),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            // Official Buy Me a Coffee button (545 × 153 px), opens the page in the browser
-            Image(
-                painter = painterResource(R.drawable.bmc_button),
-                contentDescription = stringResource(R.string.action_buy_me_a_coffee),
-                modifier = Modifier
-                    .height(48.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button, onClick = actions::openSupport),
-            )
-        }
+    item(key = "project") {
+        // Project page link (no donation button in the app: Google Play allows donations only via Play Billing)
+        TextButton(
+            onClick = actions::openSourceCode,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+        ) { Text("github.com/benerages/wg-autoswitch-android") }
     }
 }
 

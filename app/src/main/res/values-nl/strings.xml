@@ -215,8 +215,6 @@
     <string name="action_source_code">Broncode op GitHub</string>
     <string name="action_details">Details</string>
     <string name="action_less">Minder</string>
-    <string name="about_support">Bevalt de app? Een kop koffie helpt het onderhoud.</string>
-    <string name="action_buy_me_a_coffee">Trakteer op een koffie</string>
     <string name="rule_editor_new">Nieuwe regel</string>
     <string name="rule_editor_title">Regel bewerken</string>
     <string name="rule_field_name">Naam</string>

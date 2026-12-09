@@ -1,4 +1,30 @@
-# WG-AutoSwitch for Android
+<p align="center">
+  <img src="docs/images/logo.svg" alt="WG-AutoSwitch logo" width="64" height="64" />
+</p>
+
+<h1 align="center">WG-AutoSwitch for Android</h1>
+
+<p align="center">
+  <strong>WireGuard that switches itself on and off depending on the network – security first.</strong><br />
+  Embedded WireGuard, built-in kill switch, no pings or periodic polling, no telemetry.
+</p>
+
+<p align="center">
+  <a href="https://github.com/benerages/wg-autoswitch-android/releases/latest">
+    <img src="https://img.shields.io/github/v/release/benerages/wg-autoswitch-android?style=for-the-badge&label=Download&color=1D4ED8&labelColor=0f172a&logo=android&logoColor=ffffff" alt="Download latest release" />
+  </a>
+  <a href="https://github.com/benerages/wg-autoswitch-android/releases">
+    <img src="https://img.shields.io/github/downloads/benerages/wg-autoswitch-android/total?style=for-the-badge&label=Downloads&color=5ec8a4&labelColor=0f172a&logo=github&logoColor=ffffff" alt="Downloads" />
+  </a>
+  <a href="https://play.google.com/apps/testing/ch.wgautoswitch.android">
+    <img src="https://img.shields.io/badge/Google%20Play-Closed%20Beta-34A853?style=for-the-badge&logo=googleplay&logoColor=ffffff&labelColor=0f172a" alt="Google Play closed beta" />
+  </a>
+  <a href="https://buymeacoffee.com/benerages">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdc00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=141212" alt="Buy Me a Coffee" />
+  </a>
+</p>
+
+---
 
 Native app with embedded WireGuard that switches the tunnel on and off automatically
 depending on the connected network, with its own kill switch.
@@ -10,6 +36,41 @@ Guidelines, in this order: **secure → frugal (battery) → small → simple**.
 <img src="docs/images/rules.png" width="200" alt="Rules">
 </p>
 
+
+## Why WG-AutoSwitch?
+
+There are good WireGuard apps for Android already. The most popular auto-switching client,
+[WG Tunnel](https://github.com/wgtunnel/android), has far more features: AmneziaWG, multihop, a local
+proxy mode, split DNS and control by other apps through intents. WG-AutoSwitch does not try to compete
+on features. It does one thing – deciding when your own WireGuard server should carry your traffic –
+and is built to be hard to fool and to fail safe.
+
+- **Hard to fool with a fake network.** Anyone can name a Wi-Fi network like yours. A rule that turns
+  the tunnel *off* needs at least two properties, one of which is more than a name: for Wi-Fi the SSID
+  plus the access point (BSSID) plus a protected security type; for Ethernet the DNS search domain plus
+  the gateway IP; optionally a pinned TLS certificate of your router. Open, WEP, metered Wi-Fi
+  (hotspots) and mobile data are never trusted.
+- **Every network counts.** With Wi-Fi and Ethernet connected at the same time, the tunnel only goes off
+  if *every* connected network is trusted – not just the highest-priority one.
+- **Never drops protection by mistake.** OFF, BLOCK and ON come from a single VPN service. More
+  protection applies at once; less protection only after a short wait (2.5 s by default) and a
+  positive check. Errors and unclear states never lead to OFF. The kill switch is part of the design, not a separate mode you have
+  to remember to turn on.
+- **Strict mode follows Android.** If Android's own "Block connections without VPN" is on, the app
+  detects it and switches to strict mode by itself.
+- **Hotel and train Wi-Fi.** A captive portal login is allowed for at most 5 minutes, then protection
+  returns.
+- **Frugal.** No pings and no periodic polling: the app reacts to Android's network events. The only
+  check is one look at the tunnel's traffic counters 20 s after the tunnel comes up, to catch a tunnel
+  that is up but blocked.
+- **Small attack surface.** Other apps cannot control it (no exported intents), and there is no proxy,
+  root or Shizuku support. No analytics, no crash reporting, no connections to the developer.
+- **Same rules as on Windows.** The decision logic is ported from
+  [WG-AutoSwitch for Windows](https://github.com/benerages/wg-autoswitch), so both behave the same.
+
+**Who it is for:** homelab and self-hosting users with their own WireGuard server (for example on
+OPNsense, a router or a VPS) who want the tunnel on everywhere except at home – without having to trust
+a Wi-Fi name. If you need AmneziaWG, multihop or a proxy mode, WG Tunnel is the better choice.
 
 The Windows version lives in [benerages/wg-autoswitch](https://github.com/benerages/wg-autoswitch).
 The decision rules are the same; `decide` is ported from its `src/decide.h`.
@@ -128,7 +189,6 @@ No data collection, no analytics, no connections to developer or third-party ser
 
 - [benerages](https://github.com/benerages) – author and maintainer
 
-Like the app? [Buy me a coffee](https://buymeacoffee.com/benerages).
 
 ## License & Trademarks
 

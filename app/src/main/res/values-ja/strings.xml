@@ -211,8 +211,6 @@
     <string name="action_source_code">GitHubでソースコードを見る</string>
     <string name="action_details">詳細</string>
     <string name="action_less">折りたたむ</string>
-    <string name="about_support">このアプリを気に入りましたか？コーヒー1杯の支援が継続的なメンテナンスの励みになります。</string>
-    <string name="action_buy_me_a_coffee">コーヒーをおごる</string>
     <string name="rule_editor_new">新しいルール</string>
     <string name="rule_editor_title">ルールを編集</string>
     <string name="rule_field_name">名前</string>

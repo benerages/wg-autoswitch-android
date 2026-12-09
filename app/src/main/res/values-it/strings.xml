@@ -219,8 +219,6 @@
     <string name="action_source_code">Codice sorgente su GitHub</string>
     <string name="action_details">Dettagli</string>
     <string name="action_less">Meno</string>
-    <string name="about_support">Ti piace l’app? Un caffè aiuta a mantenerla.</string>
-    <string name="action_buy_me_a_coffee">Offrimi un caffè</string>
     <string name="rule_editor_new">Nuova regola</string>
     <string name="rule_editor_title">Modifica regola</string>
     <string name="rule_field_name">Nome</string>
