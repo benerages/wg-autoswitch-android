@@ -386,7 +386,7 @@
     <string name="backup_password_label">Kalmar sirri</string>
     <string name="backup_password_repeat_label">Maimaita kalmar sirri</string>
     <string name="backup_password_show">Nuna kalmar sirri</string>
-    <string name="backup_password_too_short">Aƙalla haruffa %1$d.</string>
+    <string name="backup_password_too_short">Mafi ƙarancin tsawo: %1$d</string>
     <string name="backup_password_mismatch">Kalmomin sirrin ba su yi daidai ba.</string>
     <string name="action_generate_password">Ƙirƙiri kalmar sirri</string>
     <string name="backup_password_generated_hint">Rubuta wannan kalmar sirri kafin ka ci gaba.</string>

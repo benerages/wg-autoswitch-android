@@ -397,7 +397,7 @@
     <string name="backup_password_label">Password</string>
     <string name="backup_password_repeat_label">Ripeti password</string>
     <string name="backup_password_show">Mostra password</string>
-    <string name="backup_password_too_short">Almeno %1$d caratteri.</string>
+    <string name="backup_password_too_short">Lunghezza minima: %1$d</string>
     <string name="backup_password_mismatch">Le password non coincidono.</string>
     <string name="action_generate_password">Genera password</string>
     <string name="backup_password_generated_hint">Annota questa password prima di continuare.</string>

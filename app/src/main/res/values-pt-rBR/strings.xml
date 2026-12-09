@@ -400,7 +400,7 @@
     <string name="backup_password_label">Senha</string>
     <string name="backup_password_repeat_label">Repetir senha</string>
     <string name="backup_password_show">Mostrar senha</string>
-    <string name="backup_password_too_short">Pelo menos %1$d caracteres.</string>
+    <string name="backup_password_too_short">Comprimento mínimo: %1$d</string>
     <string name="backup_password_mismatch">As senhas não coincidem.</string>
     <string name="action_generate_password">Gerar senha</string>
     <string name="backup_password_generated_hint">Anote esta senha antes de continuar.</string>

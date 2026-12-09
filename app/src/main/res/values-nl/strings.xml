@@ -386,7 +386,7 @@
     <string name="backup_password_label">Wachtwoord</string>
     <string name="backup_password_repeat_label">Wachtwoord herhalen</string>
     <string name="backup_password_show">Wachtwoord tonen</string>
-    <string name="backup_password_too_short">Minstens %1$d tekens.</string>
+    <string name="backup_password_too_short">Minimale lengte: %1$d</string>
     <string name="backup_password_mismatch">De wachtwoorden komen niet overeen.</string>
     <string name="action_generate_password">Wachtwoord genereren</string>
     <string name="backup_password_generated_hint">Schrijf dit wachtwoord op voordat je verdergaat.</string>

@@ -374,7 +374,7 @@
     <string name="backup_password_label">Okwuntughe</string>
     <string name="backup_password_repeat_label">Megharịa okwuntughe</string>
     <string name="backup_password_show">Gosi okwuntughe</string>
-    <string name="backup_password_too_short">Opekata mpe mkpụrụedemede %1$d.</string>
+    <string name="backup_password_too_short">Ogologo kacha nta: %1$d</string>
     <string name="backup_password_mismatch">Okwuntughe ndị ahụ adabaghị.</string>
     <string name="action_generate_password">Mepụta okwuntughe</string>
     <string name="backup_password_generated_hint">Dee okwuntughe a tupu ị gaa n’ihu.</string>

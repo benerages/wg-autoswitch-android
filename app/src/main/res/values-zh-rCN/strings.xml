@@ -374,7 +374,7 @@
     <string name="backup_password_label">密码</string>
     <string name="backup_password_repeat_label">重复密码</string>
     <string name="backup_password_show">显示密码</string>
-    <string name="backup_password_too_short">至少 %1$d 个字符。</string>
+    <string name="backup_password_too_short">最少字符数：%1$d</string>
     <string name="backup_password_mismatch">两次输入的密码不一致。</string>
     <string name="action_generate_password">生成密码</string>
     <string name="backup_password_generated_hint">继续之前请记下此密码。</string>

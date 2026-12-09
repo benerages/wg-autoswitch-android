@@ -388,7 +388,7 @@
     <string name="backup_password_label">Password</string>
     <string name="backup_password_repeat_label">Repeat password</string>
     <string name="backup_password_show">Show password</string>
-    <string name="backup_password_too_short">At least %1$d characters.</string>
+    <string name="backup_password_too_short">Minimum length: %1$d</string>
     <string name="backup_password_mismatch">The passwords do not match.</string>
     <string name="action_generate_password">Generate password</string>
     <string name="backup_password_generated_hint">Write this password down before you continue.</string>

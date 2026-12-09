@@ -375,7 +375,7 @@
     <string name="backup_password_label">Ọ̀rọ̀ aṣínà</string>
     <string name="backup_password_repeat_label">Tún ọ̀rọ̀ aṣínà tẹ̀</string>
     <string name="backup_password_show">Fi ọ̀rọ̀ aṣínà hàn</string>
-    <string name="backup_password_too_short">Ó kéré tán ohun kíkọ %1$d.</string>
+    <string name="backup_password_too_short">Gígùn tó kéré jù: %1$d</string>
     <string name="backup_password_mismatch">Àwọn ọ̀rọ̀ aṣínà náà kò bára mu.</string>
     <string name="action_generate_password">Ṣẹ̀dá ọ̀rọ̀ aṣínà</string>
     <string name="backup_password_generated_hint">Kọ ọ̀rọ̀ aṣínà yìí sílẹ̀ kí o tó tẹ̀síwájú.</string>
