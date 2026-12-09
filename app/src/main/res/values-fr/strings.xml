@@ -385,4 +385,37 @@
     <string name="confirm_clear_log_text">Cela supprime toutes les entrées enregistrées du journal local sur cet appareil.</string>
     <string name="confirm_import_rules_title">Importer la sauvegarde des règles ?</string>
     <string name="confirm_import_rules_text">Cela remplace toutes les règles et paramètres existants par le contenu du fichier de sauvegarde.</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">Passer à un nouveau téléphone</string>
+    <string name="settings_transfer_desc">Enregistre tous les tunnels avec leurs clés privées, toutes les règles et tous les réglages dans un seul fichier, chiffré avec un mot de passe de votre choix. Importez le fichier sur le nouveau téléphone avec le même mot de passe.</string>
+    <string name="action_export_backup">Tout exporter</string>
+    <string name="action_import_backup">Tout importer</string>
+    <string name="backup_auth_title">Confirmez votre identité</string>
+    <string name="backup_auth_subtitle">Nécessaire pour exporter vos clés privées</string>
+    <string name="backup_password_title">Protéger la sauvegarde</string>
+    <string name="backup_password_desc">Le fichier contient vos clés privées. Vous aurez besoin de ce mot de passe sur le nouveau téléphone – il ne peut pas être récupéré.</string>
+    <string name="backup_password_label">Mot de passe</string>
+    <string name="backup_password_repeat_label">Répéter le mot de passe</string>
+    <string name="backup_password_show">Afficher le mot de passe</string>
+    <string name="backup_password_too_short">Au moins %1$d caractères.</string>
+    <string name="backup_password_mismatch">Les mots de passe ne correspondent pas.</string>
+    <string name="action_generate_password">Générer un mot de passe</string>
+    <string name="backup_password_generated_hint">Notez ce mot de passe avant de continuer.</string>
+    <string name="backup_open_title">Ouvrir la sauvegarde</string>
+    <string name="backup_open_desc">Saisissez le mot de passe choisi lors de l’exportation de cette sauvegarde.</string>
+    <string name="backup_wrong_password">Mot de passe incorrect, ou le fichier a été modifié.</string>
+    <string name="backup_working">Veuillez patienter – cela prend quelques secondes …</string>
+    <string name="backup_confirm_title">Importer la sauvegarde ?</string>
+    <string name="backup_confirm_counts">Tunnels : %1$d · Règles : %2$d</string>
+    <string name="backup_confirm_replaces">%1$s (remplace le tunnel existant)</string>
+    <string name="backup_confirm_text">Vos règles et réglages actuels sont remplacés. Les tunnels portant le même nom sont écrasés ; vos autres tunnels sont conservés.</string>
+    <string name="backup_one_device_warning">N’utilisez chaque tunnel que sur un seul appareil à la fois : si la même clé est active sur deux téléphones, leurs connexions s’interrompent mutuellement. Supprimez les tunnels de l’ancien téléphone après le transfert.</string>
+    <string name="backup_exported">Sauvegarde enregistrée (tunnels : %1$d, règles : %2$d). Conservez bien le mot de passe.</string>
+    <string name="backup_imported">Sauvegarde importée (tunnels : %1$d, règles : %2$d).</string>
+    <string name="backup_failed_no_screen_lock">Configurez d’abord un verrouillage de l’écran (code, schéma ou mot de passe). Il protège l’exportation de vos clés privées.</string>
+    <string name="backup_failed_not_backup">Ce fichier n’est pas une sauvegarde WG-AutoSwitch.</string>
+    <string name="backup_failed_newer">Cette sauvegarde a été créée par une version plus récente de WG-AutoSwitch. Mettez d’abord l’application à jour.</string>
+    <string name="backup_failed_invalid">Le contenu de la sauvegarde n’est pas valide. Rien n’a été importé.</string>
+    <string name="backup_failed_tunnel_unreadable">Le tunnel « %1$s » n’a pas pu être lu, aucune sauvegarde n’a donc été créée. Ouvrez-le et enregistrez-le dans l’éditeur, ou supprimez-le.</string>
+    <string name="backup_failed_io">Le fichier de sauvegarde n’a pas pu être lu ou écrit.</string>
 </resources>

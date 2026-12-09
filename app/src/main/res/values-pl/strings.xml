@@ -395,4 +395,37 @@
     <string name="confirm_clear_log_text">Usunie to wszystkie zapisane wpisy z lokalnego dziennika zdarzeń na tym urządzeniu.</string>
     <string name="confirm_import_rules_title">Zaimportować kopię reguł?</string>
     <string name="confirm_import_rules_text">Zastąpi to wszystkie obecne reguły i ustawienia zawartością pliku kopii zapasowej.</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">Przenieś na nowy telefon</string>
+    <string name="settings_transfer_desc">Zapisuje wszystkie tunele wraz z kluczami prywatnymi, wszystkie reguły i ustawienia w jednym pliku, zaszyfrowanym wybranym przez Ciebie hasłem. Zaimportuj plik na nowym telefonie z tym samym hasłem.</string>
+    <string name="action_export_backup">Eksportuj wszystko</string>
+    <string name="action_import_backup">Importuj wszystko</string>
+    <string name="backup_auth_title">Potwierdź, że to Ty</string>
+    <string name="backup_auth_subtitle">Wymagane do eksportu kluczy prywatnych</string>
+    <string name="backup_password_title">Chroń kopię zapasową</string>
+    <string name="backup_password_desc">Plik zawiera Twoje klucze prywatne. Na nowym telefonie będziesz potrzebować tego hasła – nie da się go odzyskać.</string>
+    <string name="backup_password_label">Hasło</string>
+    <string name="backup_password_repeat_label">Powtórz hasło</string>
+    <string name="backup_password_show">Pokaż hasło</string>
+    <string name="backup_password_too_short">Co najmniej %1$d znaków.</string>
+    <string name="backup_password_mismatch">Hasła nie są zgodne.</string>
+    <string name="action_generate_password">Wygeneruj hasło</string>
+    <string name="backup_password_generated_hint">Zapisz to hasło, zanim przejdziesz dalej.</string>
+    <string name="backup_open_title">Otwórz kopię zapasową</string>
+    <string name="backup_open_desc">Wpisz hasło wybrane podczas eksportu tej kopii zapasowej.</string>
+    <string name="backup_wrong_password">Nieprawidłowe hasło albo plik został zmieniony.</string>
+    <string name="backup_working">Proszę czekać – to potrwa kilka sekund …</string>
+    <string name="backup_confirm_title">Zaimportować kopię zapasową?</string>
+    <string name="backup_confirm_counts">Tunele: %1$d · Reguły: %2$d</string>
+    <string name="backup_confirm_replaces">%1$s (zastępuje istniejący tunel)</string>
+    <string name="backup_confirm_text">Obecne reguły i ustawienia zostaną zastąpione. Tunele o tej samej nazwie zostaną nadpisane; pozostałe tunele zostaną zachowane.</string>
+    <string name="backup_one_device_warning">Używaj każdego tunelu jednocześnie tylko na jednym urządzeniu: jeśli ten sam klucz jest aktywny na dwóch telefonach, ich połączenia wzajemnie się przerywają. Po przeniesieniu usuń tunele ze starego telefonu.</string>
+    <string name="backup_exported">Kopia zapisana (tunele: %1$d, reguły: %2$d). Przechowuj hasło w bezpiecznym miejscu.</string>
+    <string name="backup_imported">Kopia zaimportowana (tunele: %1$d, reguły: %2$d).</string>
+    <string name="backup_failed_no_screen_lock">Najpierw ustaw blokadę ekranu (PIN, wzór lub hasło). Chroni ona eksport Twoich kluczy prywatnych.</string>
+    <string name="backup_failed_not_backup">Ten plik nie jest kopią zapasową WG-AutoSwitch.</string>
+    <string name="backup_failed_newer">Ta kopia została utworzona w nowszej wersji WG-AutoSwitch. Najpierw zaktualizuj aplikację.</string>
+    <string name="backup_failed_invalid">Zawartość kopii zapasowej jest nieprawidłowa. Nic nie zostało zaimportowane.</string>
+    <string name="backup_failed_tunnel_unreadable">Nie udało się odczytać tunelu „%1$s”, więc kopia nie została utworzona. Otwórz go i zapisz w edytorze albo go usuń.</string>
+    <string name="backup_failed_io">Nie udało się odczytać ani zapisać pliku kopii zapasowej.</string>
 </resources>

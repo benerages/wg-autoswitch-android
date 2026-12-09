@@ -4,7 +4,7 @@ title: WG-AutoSwitch – Privacy policy / Datenschutzerklärung
 
 # WG-AutoSwitch for Android – Privacy policy
 
-*Effective: 8 December 2026 · Developer: Cornel Ackermann (GitHub: benerages)*
+*Effective: 9 December 2026 · Developer: Cornel Ackermann (GitHub: benerages)*
 
 **In short: WG-AutoSwitch collects no personal data, sends nothing to the developer
 or to third parties, and contains no analytics, advertising or tracking.**
@@ -33,6 +33,16 @@ network. The app never determines your GPS position and never sends these detail
 The camera is used only while you scan a WireGuard QR code. Images are processed on the
 device to read the code and are neither stored nor transmitted.
 
+### Full backup and screen lock
+
+Only when you tap "Export everything", the app writes all tunnels (including private keys),
+rules and settings into one file at a location **you** choose. Before that, Android asks for
+your screen lock (fingerprint, face or PIN/pattern/password; the app only learns whether it
+succeeded). The file is encrypted with AES-256-GCM using a key derived from a password you
+choose (PBKDF2-HMAC-SHA256, 600 000 iterations); the developer cannot open it, and a lost
+password cannot be recovered. What happens to the file afterwards (for example, copying it
+to your new phone) is up to you.
+
 ## Network connections
 
 The app makes no connections to developer servers, analytics services, or third parties.
@@ -52,7 +62,8 @@ an app cannot prevent this.
 ## Sharing, retention, deletion
 
 No data is shared, sold or transferred. Everything is stored only on your device and is
-deleted completely when you uninstall the app. You can also clear the event log and delete
+deleted completely when you uninstall the app (a backup file you exported yourself stays
+where you saved it). You can also clear the event log and delete
 tunnels or rules in the app at any time.
 
 ## Children
@@ -68,7 +79,7 @@ Questions: [github.com/benerages/wg-autoswitch-android/issues](https://github.co
 
 # WG-AutoSwitch für Android – Datenschutzerklärung
 
-*Gültig ab: 8. Dezember 2026 · Entwickler: Cornel Ackermann (GitHub: benerages)*
+*Gültig ab: 9. Dezember 2026 · Entwickler: Cornel Ackermann (GitHub: benerages)*
 
 **Kurz: WG-AutoSwitch erhebt keine personenbezogenen Daten, sendet nichts an den
 Entwickler oder an Dritte und enthält weder Analyse noch Werbung noch Tracking.**
@@ -98,6 +109,17 @@ nirgendwohin.
 Die Kamera wird nur verwendet, während du einen WireGuard-QR-Code scannst. Die Bilder
 werden auf dem Gerät ausgewertet und weder gespeichert noch übertragen.
 
+### Vollständige Sicherung und Displaysperre
+
+Nur wenn du auf „Alles exportieren“ tippst, schreibt die App alle Tunnel (inkl. privater
+Schlüssel), Regeln und Einstellungen in eine Datei an einem Ort, den **du** wählst. Vorher
+fragt Android nach deiner Displaysperre (Fingerabdruck, Gesicht oder PIN/Muster/Passwort; die
+App erfährt nur, ob sie erfolgreich war). Die Datei ist mit AES-256-GCM verschlüsselt, mit
+einem Schlüssel aus einem Passwort deiner Wahl (PBKDF2-HMAC-SHA256, 600 000 Durchläufe); der
+Entwickler kann sie nicht öffnen, und ein vergessenes Passwort lässt sich nicht
+wiederherstellen. Was danach mit der Datei geschieht (etwa das Kopieren auf dein neues
+Handy), bestimmst du.
+
 ## Netzverbindungen
 
 Die App baut keine Verbindungen zu Servern des Entwicklers, zu Analysediensten oder zu
@@ -118,7 +140,8 @@ senden; das kann keine App verhindern.
 ## Weitergabe, Aufbewahrung, Löschung
 
 Es werden keine Daten weitergegeben, verkauft oder übertragen. Alles liegt nur auf deinem
-Gerät und wird beim Deinstallieren vollständig gelöscht. Ereignisprotokoll, Tunnel und
+Gerät und wird beim Deinstallieren vollständig gelöscht (eine von dir selbst exportierte
+Sicherungsdatei bleibt dort, wo du sie gespeichert hast). Ereignisprotokoll, Tunnel und
 Regeln kannst du jederzeit auch in der App löschen.
 
 ## Kinder

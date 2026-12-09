@@ -67,7 +67,13 @@ sealed interface Message {
     data object RulesExported : Message
     data class RulesImported(val count: Int) : Message
     data object RulesBackupFailed : Message
+    data class BackupExported(val tunnels: Int, val rules: Int) : Message
+    data class BackupImported(val tunnels: Int, val rules: Int) : Message
+    data class BackupFailed(val reason: BackupFailure, val detail: String = "") : Message
 }
+
+/** Why a full backup could not be exported or imported. */
+enum class BackupFailure { NO_SCREEN_LOCK, NOT_A_BACKUP, NEWER_VERSION, INVALID_CONTENT, TOO_MANY_TUNNELS, TUNNEL_UNREADABLE, READ_WRITE }
 
 /**
  * Replaces `wgas check` of the Windows version (A12): shows every property of every
@@ -137,8 +143,23 @@ internal fun MessageHint(m: Message, onRemoveKeepalive: ((String) -> Unit)? = nu
             m.count,
         )
         Message.RulesBackupFailed -> stringResource(R.string.rules_backup_failed)
+        is Message.BackupExported -> stringResource(R.string.backup_exported, m.tunnels, m.rules)
+        is Message.BackupImported -> stringResource(R.string.backup_imported, m.tunnels, m.rules)
+        is Message.BackupFailed -> when (m.reason) {
+            BackupFailure.NO_SCREEN_LOCK -> stringResource(R.string.backup_failed_no_screen_lock)
+            BackupFailure.NOT_A_BACKUP -> stringResource(R.string.backup_failed_not_backup)
+            BackupFailure.NEWER_VERSION -> stringResource(R.string.backup_failed_newer)
+            BackupFailure.INVALID_CONTENT -> stringResource(R.string.backup_failed_invalid)
+            BackupFailure.TOO_MANY_TUNNELS -> LocalResources.current.getQuantityString(
+                R.plurals.error_too_many_tunnels,
+                ch.wgautoswitch.decide.MAX_TUNNELS,
+                ch.wgautoswitch.decide.MAX_TUNNELS,
+            )
+            BackupFailure.TUNNEL_UNREADABLE -> stringResource(R.string.backup_failed_tunnel_unreadable, m.detail)
+            BackupFailure.READ_WRITE -> stringResource(R.string.backup_failed_io)
+        }
     }
-    val warn = m is Message.SaveFailed || m is Message.ImportFailed || m is Message.RulesBackupFailed ||
+    val warn = m is Message.SaveFailed || m is Message.ImportFailed || m is Message.RulesBackupFailed || m is Message.BackupFailed ||
         m is Message.TooManyTunnels || m is Message.TooManyRules ||
         (m is Message.Imported && m.warnings.isNotEmpty()) || (m is Message.TunnelSaved && m.warnings.isNotEmpty())
     val keepaliveTunnel = when (m) {

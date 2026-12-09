@@ -363,4 +363,37 @@
     <string name="confirm_clear_log_text">この端末に保存されているすべてのイベントログを削除します。</string>
     <string name="confirm_import_rules_title">ルールのバックアップをインポートしますか？</string>
     <string name="confirm_import_rules_text">現在のすべてのルールと設定がバックアップファイルの内容に置き換わります。</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">新しいスマートフォンへ移行</string>
+    <string name="settings_transfer_desc">すべてのトンネル（秘密鍵を含む）、すべてのルールと設定を1つのファイルに保存し、あなたが選んだパスワードで暗号化します。新しいスマートフォンで同じパスワードを使ってインポートしてください。</string>
+    <string name="action_export_backup">すべてエクスポート</string>
+    <string name="action_import_backup">すべてインポート</string>
+    <string name="backup_auth_title">本人確認</string>
+    <string name="backup_auth_subtitle">秘密鍵をエクスポートするために必要です</string>
+    <string name="backup_password_title">バックアップを保護</string>
+    <string name="backup_password_desc">このファイルには秘密鍵が含まれます。新しいスマートフォンでこのパスワードが必要です。パスワードは復元できません。</string>
+    <string name="backup_password_label">パスワード</string>
+    <string name="backup_password_repeat_label">パスワード（確認）</string>
+    <string name="backup_password_show">パスワードを表示</string>
+    <string name="backup_password_too_short">%1$d文字以上にしてください。</string>
+    <string name="backup_password_mismatch">パスワードが一致しません。</string>
+    <string name="action_generate_password">パスワードを生成</string>
+    <string name="backup_password_generated_hint">続行する前にこのパスワードを書き留めてください。</string>
+    <string name="backup_open_title">バックアップを開く</string>
+    <string name="backup_open_desc">このバックアップのエクスポート時に設定したパスワードを入力してください。</string>
+    <string name="backup_wrong_password">パスワードが違うか、ファイルが変更されています。</string>
+    <string name="backup_working">お待ちください。数秒かかります …</string>
+    <string name="backup_confirm_title">バックアップをインポートしますか？</string>
+    <string name="backup_confirm_counts">トンネル：%1$d · ルール：%2$d</string>
+    <string name="backup_confirm_replaces">%1$s（既存のトンネルを置き換えます）</string>
+    <string name="backup_confirm_text">現在のルールと設定は置き換えられます。同じ名前のトンネルは上書きされ、その他のトンネルはそのまま残ります。</string>
+    <string name="backup_one_device_warning">各トンネルは同時に1台の端末でのみ使用してください。同じ鍵が2台で有効だと、互いの接続が中断され続けます。移行後は古いスマートフォンのトンネルを削除してください。</string>
+    <string name="backup_exported">バックアップを保存しました（トンネル：%1$d、ルール：%2$d）。パスワードは大切に保管してください。</string>
+    <string name="backup_imported">バックアップをインポートしました（トンネル：%1$d、ルール：%2$d）。</string>
+    <string name="backup_failed_no_screen_lock">先に画面ロック（PIN、パターン、パスワード）を設定してください。秘密鍵のエクスポートを保護します。</string>
+    <string name="backup_failed_not_backup">このファイルはWG-AutoSwitchのバックアップではありません。</string>
+    <string name="backup_failed_newer">このバックアップは新しいバージョンのWG-AutoSwitchで作成されました。先にアプリを更新してください。</string>
+    <string name="backup_failed_invalid">バックアップの内容が無効です。何もインポートされていません。</string>
+    <string name="backup_failed_tunnel_unreadable">トンネル「%1$s」を読み取れなかったため、バックアップは作成されませんでした。エディタで開いて保存するか、削除してください。</string>
+    <string name="backup_failed_io">バックアップファイルを読み書きできませんでした。</string>
 </resources>

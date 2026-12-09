@@ -363,4 +363,37 @@
     <string name="confirm_clear_log_text">Eyi yoo yọ gbogbo awọn akọsilẹ ti o fipamọ kuro ninu akọsilẹ agbegbe lori ẹrọ yii.</string>
     <string name="confirm_import_rules_title">Gbe afẹyinti awọn ofin wọle?</string>
     <string name="confirm_import_rules_text">Eyi yoo rọpo gbogbo awọn ofin ati eto ti o wa tẹlẹ pẹlu akoonu faili afẹyinti naa.</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">Ṣí lọ sí fóònù tuntun</string>
+    <string name="settings_transfer_desc">Ó ń fi gbogbo àwọn tunnel pẹ̀lú kọ́kọ́rọ́ ìkọ̀kọ̀ wọn, gbogbo àwọn òfin àti ètò pamọ́ sínú fáìlì kan, tí a fi ọ̀rọ̀ aṣínà tí o yàn pa àṣírí rẹ̀ mọ́. Gbé fáìlì náà wọlé sórí fóònù tuntun pẹ̀lú ọ̀rọ̀ aṣínà kan náà.</string>
+    <string name="action_export_backup">Gbé gbogbo rẹ̀ jáde</string>
+    <string name="action_import_backup">Gbé gbogbo rẹ̀ wọlé</string>
+    <string name="backup_auth_title">Jẹ́rìí pé ìwọ ni</string>
+    <string name="backup_auth_subtitle">Ó pọndandan láti gbé kọ́kọ́rọ́ ìkọ̀kọ̀ rẹ jáde</string>
+    <string name="backup_password_title">Dáàbò bo àfipamọ́ náà</string>
+    <string name="backup_password_desc">Fáìlì náà ní kọ́kọ́rọ́ ìkọ̀kọ̀ rẹ nínú. Ìwọ yóò nílò ọ̀rọ̀ aṣínà yìí lórí fóònù tuntun – a kò lè rí i padà.</string>
+    <string name="backup_password_label">Ọ̀rọ̀ aṣínà</string>
+    <string name="backup_password_repeat_label">Tún ọ̀rọ̀ aṣínà tẹ̀</string>
+    <string name="backup_password_show">Fi ọ̀rọ̀ aṣínà hàn</string>
+    <string name="backup_password_too_short">Ó kéré tán ohun kíkọ %1$d.</string>
+    <string name="backup_password_mismatch">Àwọn ọ̀rọ̀ aṣínà náà kò bára mu.</string>
+    <string name="action_generate_password">Ṣẹ̀dá ọ̀rọ̀ aṣínà</string>
+    <string name="backup_password_generated_hint">Kọ ọ̀rọ̀ aṣínà yìí sílẹ̀ kí o tó tẹ̀síwájú.</string>
+    <string name="backup_open_title">Ṣí àfipamọ́</string>
+    <string name="backup_open_desc">Tẹ ọ̀rọ̀ aṣínà tí a yàn nígbà tí a gbé àfipamọ́ yìí jáde.</string>
+    <string name="backup_wrong_password">Ọ̀rọ̀ aṣínà kò tọ́, tàbí a ti yí fáìlì náà padà.</string>
+    <string name="backup_working">Jọ̀wọ́ dúró – èyí máa ń gba ìṣẹ́jú-àáyá díẹ̀ …</string>
+    <string name="backup_confirm_title">Gbé àfipamọ́ wọlé?</string>
+    <string name="backup_confirm_counts">Àwọn tunnel: %1$d · Àwọn òfin: %2$d</string>
+    <string name="backup_confirm_replaces">%1$s (ó rọ́pò tunnel tó wà tẹ́lẹ̀)</string>
+    <string name="backup_confirm_text">A ó rọ́pò àwọn òfin àti ètò rẹ lọ́wọ́lọ́wọ́. A ó kọ àwọn tunnel tó ní orúkọ kan náà lé lórí; àwọn tunnel rẹ yòókù yóò wà.</string>
+    <string name="backup_one_device_warning">Lo tunnel kọ̀ọ̀kan lórí ẹ̀rọ kan ṣoṣo ní àkókò kan: bí kọ́kọ́rọ́ kan náà bá ń ṣiṣẹ́ lórí fóònù méjì, ìsopọ̀ wọn yóò máa dá ara wọn dúró. Pa àwọn tunnel rẹ́ lórí fóònù àtijọ́ lẹ́yìn ìṣílọ.</string>
+    <string name="backup_exported">A ti fi àfipamọ́ pamọ́ (àwọn tunnel: %1$d, àwọn òfin: %2$d). Tọ́jú ọ̀rọ̀ aṣínà náà dáradára.</string>
+    <string name="backup_imported">A ti gbé àfipamọ́ wọlé (àwọn tunnel: %1$d, àwọn òfin: %2$d).</string>
+    <string name="backup_failed_no_screen_lock">Kọ́kọ́ ṣètò títì ojú-ìbojú (PIN, àpẹẹrẹ tàbí ọ̀rọ̀ aṣínà). Ó ń dáàbò bo gbígbé kọ́kọ́rọ́ ìkọ̀kọ̀ rẹ jáde.</string>
+    <string name="backup_failed_not_backup">Fáìlì yìí kì í ṣe àfipamọ́ WG-AutoSwitch.</string>
+    <string name="backup_failed_newer">Ẹ̀yà WG-AutoSwitch tuntun ni ó ṣẹ̀dá àfipamọ́ yìí. Kọ́kọ́ ṣe àtúnṣe áàpù náà.</string>
+    <string name="backup_failed_invalid">Àkóónú àfipamọ́ náà kò bófin mu. A kò gbé nǹkan kan wọlé.</string>
+    <string name="backup_failed_tunnel_unreadable">A kò lè ka tunnel “%1$s”, nítorí náà a kò ṣẹ̀dá àfipamọ́ kankan. Ṣí i kí o sì fi pamọ́ nínú olóòtú, tàbí pa á rẹ́.</string>
+    <string name="backup_failed_io">A kò lè ka tàbí kọ fáìlì àfipamọ́ náà.</string>
 </resources>

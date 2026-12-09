@@ -1,17 +1,21 @@
 package ch.wgautoswitch.android
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
 import android.location.LocationManager
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
@@ -39,11 +43,15 @@ import ch.wgautoswitch.android.service.ServiceState
 import ch.wgautoswitch.android.service.TunnelStall
 import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.service.WgasVpnService
+import ch.wgautoswitch.android.store.BackupCodec
+import ch.wgautoswitch.android.store.BackupCrypto
 import ch.wgautoswitch.android.store.RulesCodec
 import ch.wgautoswitch.android.store.RulesStore
 import ch.wgautoswitch.android.store.TunnelImport
 import ch.wgautoswitch.android.store.TunnelStore
 import ch.wgautoswitch.android.ui.ApPickerState
+import ch.wgautoswitch.android.ui.BackupDialog
+import ch.wgautoswitch.android.ui.BackupFailure
 import ch.wgautoswitch.android.ui.CurrentNetworkState
 import ch.wgautoswitch.android.ui.EditorState
 import ch.wgautoswitch.android.ui.KeepaliveImportState
@@ -168,6 +176,14 @@ class MainActivity : ComponentActivity(), MainActions {
         if (uri != null) importRulesFrom(uri)
     }
 
+    private val createFullBackup = registerForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME)) { uri ->
+        if (uri != null) exportBackupTo(uri) else retained.exportPassword = null
+    }
+
+    private val openFullBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importBackupFrom(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         themePreference = ThemePreference(this)
         val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -181,6 +197,7 @@ class MainActivity : ComponentActivity(), MainActions {
             retained.editor = null
             retained.pendingImport = null
             retained.pendingRulesImport = null
+            retained.clearBackup()
         }
         update { (restored ?: it).copy(themeMode = themePreference.mode, appVersion = appVersion()) }
         watcher = NetworkWatcher(this, main) { list ->
@@ -202,9 +219,11 @@ class MainActivity : ComponentActivity(), MainActions {
                 applySystemBars(dark)
                 onDispose { }
             }
-            // The editor shows the private key: no screenshots, no recent-apps preview
-            DisposableEffect(state.editor != null) {
-                if (state.editor != null) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            // The editor shows the private key, the backup dialogs its password:
+            // no screenshots, no recent-apps preview
+            val secure = state.editor != null || state.backup != null
+            DisposableEffect(secure) {
+                if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 onDispose { }
             }
@@ -260,6 +279,7 @@ class MainActivity : ComponentActivity(), MainActions {
         }
         // Keep the tunnel editor draft in-process only (never write private keys into Binder IPC)
         retained.editor = s.editor
+        retained.backupDialog = s.backup
     }
 
     private fun restoreUiState(b: Bundle): UiState {
@@ -306,6 +326,7 @@ class MainActivity : ComponentActivity(), MainActions {
             ruleEditor = ruleEditor,
             keepaliveImport = pendingKeepalive,
             confirmRulesImport = retained.pendingRulesImport != null,
+            backup = restoreBackupDialog(),
         )
     }
 
@@ -492,6 +513,254 @@ class MainActivity : ComponentActivity(), MainActions {
         retained.pendingRulesImport = null
         update { it.copy(confirmRulesImport = false) }
     }
+
+    // ------------------------------------------------------------ full backup (new phone)
+
+    /** Export needs the screen lock: the file carries every private key. */
+    override fun exportBackup() {
+        confirmIdentity { update { it.copy(backup = BackupDialog.ExportPassword, message = null) } }
+    }
+
+    override fun chooseBackupPassword(password: String) {
+        if (ui.value.backup != BackupDialog.ExportPassword || !BackupCrypto.isAcceptablePassword(password)) return
+        retained.exportPassword = password
+        update { it.copy(backup = null) }
+        createFullBackup.launch(BACKUP_NAME)
+    }
+
+    private fun exportBackupTo(uri: Uri) {
+        val password = retained.exportPassword
+        retained.exportPassword = null
+        if (password == null) {
+            show(Message.BackupFailed(BackupFailure.READ_WRITE))
+            return
+        }
+        update { it.copy(backup = BackupDialog.Working, message = null) }
+        runIo {
+            val msg: Message = try {
+                val rules = (rulesStore.load() as? RulesCodec.Result.Ok)?.file
+                val tunnels = mutableListOf<BackupCodec.Tunnel>()
+                var unreadable: String? = null
+                for (name in tunnelStore.names()) {
+                    when (val loaded = tunnelStore.load(name)) {
+                        is TunnelStore.Loaded.Ok -> tunnels += BackupCodec.Tunnel(name, loaded.config)
+                        TunnelStore.Loaded.Missing -> Unit
+                        TunnelStore.Loaded.Unreadable -> unreadable = unreadable ?: name
+                    }
+                }
+                val missing = unreadable
+                when {
+                    rules == null -> Message.BackupFailed(BackupFailure.READ_WRITE)
+                    missing != null -> Message.BackupFailed(BackupFailure.TUNNEL_UNREADABLE, missing)
+                    else -> {
+                        val payload = BackupCodec.encode(BackupCodec.Backup(tunnels, rules))
+                        val blob = try {
+                            BackupCrypto.seal(payload, password)
+                        } finally {
+                            payload.fill(0)
+                        }
+                        val written = contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(blob)
+                            true
+                        } ?: false
+                        if (written) {
+                            Message.BackupExported(tunnels.size, rules.rules.size)
+                        } else {
+                            Message.BackupFailed(BackupFailure.READ_WRITE)
+                        }
+                    }
+                }
+            } catch (_: IOException) {
+                Message.BackupFailed(BackupFailure.READ_WRITE)
+            } catch (_: SecurityException) {
+                Message.BackupFailed(BackupFailure.READ_WRITE)
+            }
+            postMain {
+                update { it.copy(backup = null) }
+                show(msg)
+            }
+        }
+    }
+
+    override fun importBackup() = openFullBackup.launch(arrayOf("*/*"))
+
+    private fun importBackupFrom(uri: Uri) {
+        runIo {
+            val blob = try {
+                contentResolver.openInputStream(uri)?.use { it.readAtMost(MAX_BACKUP_BYTES + 1) }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+            postMain {
+                when {
+                    blob == null -> show(Message.BackupFailed(BackupFailure.READ_WRITE))
+                    blob.size > MAX_BACKUP_BYTES || !BackupCrypto.looksLikeBackup(blob) ->
+                        show(Message.BackupFailed(BackupFailure.NOT_A_BACKUP))
+                    else -> {
+                        retained.clearBackup()
+                        retained.backupBlob = blob
+                        update { it.copy(backup = BackupDialog.ImportPassword(), message = null) }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Decrypts and checks the selected backup; nothing is written before the user confirms. */
+    override fun openBackup(password: String) {
+        val blob = retained.backupBlob ?: return
+        if (ui.value.backup !is BackupDialog.ImportPassword) return
+        update { it.copy(backup = BackupDialog.Working) }
+        runIo {
+            val outcome: BackupOpen = try {
+                val plain = BackupCrypto.open(blob, password)
+                val decoded = try {
+                    BackupCodec.decode(plain)
+                } finally {
+                    plain.fill(0)
+                }
+                when (decoded) {
+                    is BackupCodec.Result.Failed -> BackupOpen.Failed(
+                        when (decoded.code) {
+                            BackupCodec.Code.UNSUPPORTED_VERSION -> BackupFailure.NEWER_VERSION
+                            BackupCodec.Code.TOO_MANY_TUNNELS -> BackupFailure.TOO_MANY_TUNNELS
+                            else -> BackupFailure.INVALID_CONTENT
+                        },
+                    )
+                    is BackupCodec.Result.Ok -> prepareBackupImport(decoded.backup)
+                }
+            } catch (_: BackupCrypto.WrongPassword) {
+                BackupOpen.WrongPassword
+            } catch (_: BackupCrypto.Unsupported) {
+                BackupOpen.Failed(BackupFailure.NEWER_VERSION)
+            } catch (_: BackupCrypto.OpenException) {
+                BackupOpen.Failed(BackupFailure.NOT_A_BACKUP)
+            }
+            postMain {
+                when (outcome) {
+                    BackupOpen.WrongPassword -> update { it.copy(backup = BackupDialog.ImportPassword(wrong = true)) }
+                    is BackupOpen.Failed -> {
+                        retained.clearBackup()
+                        update { it.copy(backup = null) }
+                        show(Message.BackupFailed(outcome.reason))
+                    }
+                    is BackupOpen.Ready -> {
+                        retained.backupBlob = null
+                        retained.pendingBackup = outcome.backup
+                        update { it.copy(backup = outcome.dialog) }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Checks the decrypted backup against this phone: tunnels with the same name are replaced,
+     * others are kept, so the total must stay within MAX_TUNNELS. Rules replace the current
+     * ones; a rule may refer to a tunnel of this phone or of the backup.
+     */
+    private fun prepareBackupImport(backup: BackupCodec.Backup): BackupOpen {
+        val existing = tunnelStore.names()
+        val incoming = backup.tunnels.map { it.name }
+        val all = existing + incoming
+        if (all.size > MAX_TUNNELS) return BackupOpen.Failed(BackupFailure.TOO_MANY_TUNNELS)
+        val file = backup.rules
+        val fatal = validate(file.rules, file.settings(all, lockdown = false)).filter {
+            it.code != ConfigError.Code.RULE_TUNNEL_MISSING && it.code != ConfigError.Code.DEFAULT_TUNNEL_MISSING
+        }
+        if (fatal.isNotEmpty()) return BackupOpen.Failed(BackupFailure.INVALID_CONTENT)
+        val default = file.defaultTunnel?.takeIf { it in all } ?: incoming.firstOrNull() ?: existing.firstOrNull()
+        val resolved = backup.copy(rules = file.copy(defaultTunnel = default))
+        return BackupOpen.Ready(
+            resolved,
+            BackupDialog.ImportConfirm(incoming, incoming.filter { it in existing }.toSet(), file.rules.size),
+        )
+    }
+
+    override fun confirmBackupImport() {
+        val backup = retained.pendingBackup ?: return
+        val dialog = ui.value.backup as? BackupDialog.ImportConfirm ?: return
+        retained.pendingBackup = null
+        update { it.copy(backup = BackupDialog.Working) }
+        runIo {
+            val ok = try {
+                for (t in backup.tunnels) tunnelStore.save(t.name, t.config)
+                rulesStore.save(backup.rules)
+                true
+            } catch (_: IOException) {
+                false
+            }
+            postMain {
+                update { it.copy(backup = null) }
+                // A replaced tunnel that is running restarts with its new configuration
+                for (name in dialog.replaced) WgasVpnService.send(this, Command.TunnelChanged(name))
+                WgasVpnService.send(this, Command.Reload)
+                refresh()
+                show(
+                    if (ok) {
+                        Message.BackupImported(backup.tunnels.size, backup.rules.rules.size)
+                    } else {
+                        Message.BackupFailed(BackupFailure.READ_WRITE)
+                    },
+                )
+            }
+        }
+    }
+
+    override fun dismissBackup() {
+        if (ui.value.backup == BackupDialog.Working) return
+        retained.clearBackup()
+        update { it.copy(backup = null) }
+    }
+
+    /** A dialog survives rotation only together with the in-memory data it belongs to. */
+    private fun restoreBackupDialog(): BackupDialog? = when (val d = retained.backupDialog) {
+        BackupDialog.ExportPassword -> d
+        is BackupDialog.ImportPassword -> d.takeIf { retained.backupBlob != null }
+        is BackupDialog.ImportConfirm -> d.takeIf { retained.pendingBackup != null }
+        // The running job reports to the destroyed activity: start over
+        BackupDialog.Working, null -> null
+    }
+
+    /**
+     * Asks for the screen lock (fingerprint, face or PIN/pattern/password) before [onSuccess].
+     * Without a screen lock nothing is exported: there would be no way to check who asks.
+     */
+    private fun confirmIdentity(onSuccess: () -> Unit) {
+        if (!getSystemService(KeyguardManager::class.java).isDeviceSecure) {
+            show(Message.BackupFailed(BackupFailure.NO_SCREEN_LOCK))
+            return
+        }
+        val prompt = BiometricPrompt.Builder(this)
+            .setTitle(getString(R.string.backup_auth_title))
+            .setSubtitle(getString(R.string.backup_auth_subtitle))
+            .allowScreenLock()
+            .build()
+        prompt.authenticate(
+            CancellationSignal(),
+            mainExecutor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    if (!isDestroyed) onSuccess()
+                }
+                // Errors (cancelled, too many attempts) are shown by the system prompt itself
+            },
+        )
+    }
+
+    private fun BiometricPrompt.Builder.allowScreenLock(): BiometricPrompt.Builder =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            setAllowedAuthenticators(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+            )
+        } else {
+            allowScreenLockApi29()
+        }
+
+    @Suppress("DEPRECATION")
+    private fun BiometricPrompt.Builder.allowScreenLockApi29(): BiometricPrompt.Builder = setDeviceCredentialAllowed(true)
 
     override fun clearLog() {
         runIo {
@@ -1287,6 +1556,10 @@ class MainActivity : ComponentActivity(), MainActions {
         const val SOURCE_URL = "https://github.com/benerages/wg-autoswitch-android"
         const val SUPPORT_URL = "https://buymeacoffee.com/benerages"
         const val RULES_BACKUP_NAME = "wg-autoswitch-rules.json"
+        const val BACKUP_NAME = "wg-autoswitch-backup.wgas"
+        const val BACKUP_MIME = "application/octet-stream"
+        /** 16 tunnels and 32 rules compress to a few KiB; anything near this is not a backup. */
+        const val MAX_BACKUP_BYTES = 1024 * 1024
         /** Same scrims as androidx' defaults; only visible with 3-button navigation. */
         val LIGHT_NAV_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_NAV_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
@@ -1314,15 +1587,36 @@ class MainActivity : ComponentActivity(), MainActions {
 
 internal data class PendingImport(val result: TunnelImport.Result.Ok, val suggested: String?)
 
+/** Result of decrypting and checking a full backup (off the main thread). */
+internal sealed interface BackupOpen {
+    data object WrongPassword : BackupOpen
+    data class Failed(val reason: BackupFailure) : BackupOpen
+    data class Ready(val backup: BackupCodec.Backup, val dialog: BackupDialog.ImportConfirm) : BackupOpen
+}
+
 /** Survives configuration changes in-process without writing private keys into Binder IPC. */
 internal class MainRetainedState : ViewModel() {
     var editor: EditorState? = null
     var pendingImport: PendingImport? = null
     var pendingRulesImport: RulesCodec.RulesFile? = null
 
+    /** Full backup: password between the dialog and the file picker, the encrypted file, the decrypted content. */
+    var exportPassword: String? = null
+    var backupBlob: ByteArray? = null
+    var pendingBackup: BackupCodec.Backup? = null
+    var backupDialog: BackupDialog? = null
+
+    fun clearBackup() {
+        exportPassword = null
+        backupBlob = null
+        pendingBackup = null
+        backupDialog = null
+    }
+
     override fun onCleared() {
         editor = null
         pendingImport = null
         pendingRulesImport = null
+        clearBackup()
     }
 }
