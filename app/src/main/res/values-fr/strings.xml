@@ -385,6 +385,8 @@
     <string name="confirm_import_rules_text">Cela remplace toutes les règles et paramètres existants par le contenu du fichier de sauvegarde.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Passer à un nouveau téléphone</string>
+    <string name="settings_transfer_file_heading">Avec un fichier et un mot de passe</string>
+    <string name="settings_transfer_qr_heading">Par QR code, de téléphone à téléphone</string>
     <string name="settings_transfer_desc">Enregistre tous les tunnels avec leurs clés privées, toutes les règles et tous les réglages dans un seul fichier, chiffré avec un mot de passe de votre choix. Importez le fichier sur le nouveau téléphone avec le même mot de passe.</string>
     <string name="action_export_backup">Tout exporter</string>
     <string name="action_import_backup">Tout importer</string>
@@ -417,7 +419,7 @@
     <string name="backup_failed_tunnel_unreadable">Le tunnel « %1$s » n’a pas pu être lu, aucune sauvegarde n’a donc été créée. Ouvrez-le et enregistrez-le dans l’éditeur, ou supprimez-le.</string>
     <string name="backup_failed_io">Le fichier de sauvegarde n’a pas pu être lu ou écrit.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Ou directement de téléphone à téléphone, sans fichier ni mot de passe : touchez d’abord « Recevoir par QR code » sur le nouveau téléphone.</string>
+    <string name="settings_transfer_qr_desc">Sans fichier ni mot de passe. Touchez d’abord « Recevoir par QR code » sur le nouveau téléphone.</string>
     <string name="action_send_qr">Envoyer par QR code</string>
     <string name="action_receive_qr">Recevoir par QR code</string>
     <string name="transfer_receive_title">Recevoir de l’ancien téléphone</string>

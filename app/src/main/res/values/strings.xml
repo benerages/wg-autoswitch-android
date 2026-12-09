@@ -376,6 +376,8 @@
     <string name="confirm_import_rules_text">This replaces all existing rules and settings with the contents of the backup file.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Move to a new phone</string>
+    <string name="settings_transfer_file_heading">With a file and password</string>
+    <string name="settings_transfer_qr_heading">By QR code, phone to phone</string>
     <string name="settings_transfer_desc">Saves all tunnels including their private keys, all rules and settings in one file, encrypted with a password you choose. Import the file on the new phone with the same password.</string>
     <string name="action_export_backup">Export everything</string>
     <string name="action_import_backup">Import everything</string>
@@ -408,7 +410,7 @@
     <string name="backup_failed_tunnel_unreadable">Tunnel “%1$s” could not be read, so no backup was created. Open and save it in the editor, or delete it.</string>
     <string name="backup_failed_io">The backup file could not be read or written.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Or directly from phone to phone, without a file or password: first tap “Receive by QR code” on the new phone.</string>
+    <string name="settings_transfer_qr_desc">No file or password needed. First tap “Receive by QR code” on the new phone.</string>
     <string name="action_send_qr">Send by QR code</string>
     <string name="action_receive_qr">Receive by QR code</string>
     <string name="transfer_receive_title">Receive from the old phone</string>

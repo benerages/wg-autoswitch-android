@@ -4,8 +4,12 @@ import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -33,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.theme.ThemeMode
@@ -151,42 +156,20 @@ fun LazyListScope.settingsScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    stringResource(R.string.settings_transfer_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ButtonFlow {
-                    OutlinedButton(
-                        onClick = actions::exportBackup,
-                        enabled = !rulesDamaged,
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.action_export_backup)) }
-                    OutlinedButton(
-                        onClick = actions::importBackup,
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.action_import_backup)) }
+                TransferPart(
+                    title = stringResource(R.string.settings_transfer_file_heading),
+                    text = stringResource(R.string.settings_transfer_desc),
+                ) {
+                    TransferButton(stringResource(R.string.action_export_backup), actions::exportBackup, enabled = !rulesDamaged)
+                    TransferButton(stringResource(R.string.action_import_backup), actions::importBackup)
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Text(
-                    stringResource(R.string.settings_transfer_qr_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ButtonFlow {
-                    OutlinedButton(
-                        onClick = actions::sendTransfer,
-                        enabled = !rulesDamaged,
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.action_send_qr)) }
-                    OutlinedButton(
-                        onClick = actions::receiveTransfer,
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.action_receive_qr)) }
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                TransferPart(
+                    title = stringResource(R.string.settings_transfer_qr_heading),
+                    text = stringResource(R.string.settings_transfer_qr_desc),
+                ) {
+                    TransferButton(stringResource(R.string.action_send_qr), actions::sendTransfer, enabled = !rulesDamaged)
+                    TransferButton(stringResource(R.string.action_receive_qr), actions::receiveTransfer)
                 }
             }
         }
@@ -253,6 +236,38 @@ fun LazyListScope.settingsScreen(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
         ) { Text("github.com/benerages/wg-autoswitch-android") }
     }
+}
+
+/**
+ * One way of moving to a new phone: a small heading, its explanation and two buttons side by side.
+ * The buttons share the row equally and always have the same height, even when a long label wraps.
+ */
+@Composable
+private fun TransferPart(title: String, text: String, buttons: @Composable RowScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        content = buttons,
+    )
+}
+
+@Composable
+private fun RowScope.TransferButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        contentPadding = CompactButtonPadding,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+    ) { Text(label, textAlign = TextAlign.Center) }
 }
 
 @Composable

@@ -385,6 +385,8 @@
     <string name="confirm_import_rules_text">Esto reemplaza todas las reglas y ajustes actuales con el contenido del archivo de copia.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Pasar a un teléfono nuevo</string>
+    <string name="settings_transfer_file_heading">Con archivo y contraseña</string>
+    <string name="settings_transfer_qr_heading">Por código QR, de teléfono a teléfono</string>
     <string name="settings_transfer_desc">Guarda todos los túneles con sus claves privadas, todas las reglas y ajustes en un solo archivo, cifrado con una contraseña que tú eliges. Importa el archivo en el teléfono nuevo con la misma contraseña.</string>
     <string name="action_export_backup">Exportar todo</string>
     <string name="action_import_backup">Importar todo</string>
@@ -417,7 +419,7 @@
     <string name="backup_failed_tunnel_unreadable">No se pudo leer el túnel «%1$s», por lo que no se creó ninguna copia. Ábrelo y guárdalo en el editor, o elimínalo.</string>
     <string name="backup_failed_io">No se pudo leer ni escribir el archivo de copia.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">O directamente de teléfono a teléfono, sin archivo ni contraseña: primero toca «Recibir por código QR» en el teléfono nuevo.</string>
+    <string name="settings_transfer_qr_desc">Sin archivo ni contraseña. Primero toca «Recibir por código QR» en el teléfono nuevo.</string>
     <string name="action_send_qr">Enviar por código QR</string>
     <string name="action_receive_qr">Recibir por código QR</string>
     <string name="transfer_receive_title">Recibir del teléfono antiguo</string>

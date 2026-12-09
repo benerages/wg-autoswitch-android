@@ -363,6 +363,8 @@
     <string name="confirm_import_rules_text">Eyi yoo rọpo gbogbo awọn ofin ati eto ti o wa tẹlẹ pẹlu akoonu faili afẹyinti naa.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Ṣí lọ sí fóònù tuntun</string>
+    <string name="settings_transfer_file_heading">Pẹ̀lú fáìlì àti ọ̀rọ̀ aṣínà</string>
+    <string name="settings_transfer_qr_heading">Nípasẹ̀ kóòdù QR, láti fóònù sí fóònù</string>
     <string name="settings_transfer_desc">Ó ń fi gbogbo àwọn tunnel pẹ̀lú kọ́kọ́rọ́ ìkọ̀kọ̀ wọn, gbogbo àwọn òfin àti ètò pamọ́ sínú fáìlì kan, tí a fi ọ̀rọ̀ aṣínà tí o yàn pa àṣírí rẹ̀ mọ́. Gbé fáìlì náà wọlé sórí fóònù tuntun pẹ̀lú ọ̀rọ̀ aṣínà kan náà.</string>
     <string name="action_export_backup">Gbé gbogbo rẹ̀ jáde</string>
     <string name="action_import_backup">Gbé gbogbo rẹ̀ wọlé</string>
@@ -395,7 +397,7 @@
     <string name="backup_failed_tunnel_unreadable">A kò lè ka tunnel “%1$s”, nítorí náà a kò ṣẹ̀dá àfipamọ́ kankan. Ṣí i kí o sì fi pamọ́ nínú olóòtú, tàbí pa á rẹ́.</string>
     <string name="backup_failed_io">A kò lè ka tàbí kọ fáìlì àfipamọ́ náà.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Tàbí tààrà láti fóònù sí fóònù, láìsí fáìlì tàbí ọ̀rọ̀ aṣínà: kọ́kọ́ tẹ “Gbà nípasẹ̀ kóòdù QR” lórí fóònù tuntun.</string>
+    <string name="settings_transfer_qr_desc">Láìsí fáìlì tàbí ọ̀rọ̀ aṣínà. Kọ́kọ́ tẹ “Gbà nípasẹ̀ kóòdù QR” lórí fóònù tuntun.</string>
     <string name="action_send_qr">Fi ránṣẹ́ nípasẹ̀ kóòdù QR</string>
     <string name="action_receive_qr">Gbà nípasẹ̀ kóòdù QR</string>
     <string name="transfer_receive_title">Gbà láti fóònù àtijọ́</string>

@@ -362,6 +362,8 @@
     <string name="confirm_import_rules_text">这将用备份文件中的内容替换当前所有规则和设置。</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">迁移到新手机</string>
+    <string name="settings_transfer_file_heading">使用文件和密码</string>
+    <string name="settings_transfer_qr_heading">通过二维码，手机直传</string>
     <string name="settings_transfer_desc">将所有隧道（包括私钥）、所有规则和设置保存到一个文件中，并使用您选择的密码加密。在新手机上使用相同的密码导入该文件。</string>
     <string name="action_export_backup">全部导出</string>
     <string name="action_import_backup">全部导入</string>
@@ -394,7 +396,7 @@
     <string name="backup_failed_tunnel_unreadable">无法读取隧道“%1$s”，因此未创建备份。请在编辑器中打开并保存它，或将其删除。</string>
     <string name="backup_failed_io">无法读取或写入备份文件。</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">也可以不用文件和密码，直接在两部手机之间迁移：先在新手机上点按“通过二维码接收”。</string>
+    <string name="settings_transfer_qr_desc">无需文件和密码。先在新手机上点按“通过二维码接收”。</string>
     <string name="action_send_qr">通过二维码发送</string>
     <string name="action_receive_qr">通过二维码接收</string>
     <string name="transfer_receive_title">从旧手机接收</string>

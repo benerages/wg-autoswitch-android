@@ -374,6 +374,8 @@
     <string name="confirm_import_rules_text">Wannan zai maye gurbin duk dokoki da saitunan da ake da su da abin da ke cikin fayil ɗin ajiyar.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Matsa zuwa sabuwar waya</string>
+    <string name="settings_transfer_file_heading">Da fayil da kalmar sirri</string>
+    <string name="settings_transfer_qr_heading">Ta lambar QR, daga waya zuwa waya</string>
     <string name="settings_transfer_desc">Yana adana dukkan hanyoyi tare da maɓallan sirrinsu, dukkan dokoki da saituna a fayil ɗaya, wanda aka ɓoye da kalmar sirri da ka zaɓa. Shigo da fayil ɗin a sabuwar waya da kalmar sirri ɗaya.</string>
     <string name="action_export_backup">Fitar da komai</string>
     <string name="action_import_backup">Shigo da komai</string>
@@ -406,7 +408,7 @@
     <string name="backup_failed_tunnel_unreadable">Ba a iya karanta hanyar “%1$s” ba, don haka ba a ƙirƙiri ajiya ba. Buɗe ka adana ta a editan, ko ka share ta.</string>
     <string name="backup_failed_io">Ba a iya karanta ko rubuta fayil ɗin ajiyar ba.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Ko kai tsaye daga waya zuwa waya, ba tare da fayil ko kalmar sirri ba: da farko danna “Karɓa ta lambar QR” a sabuwar waya.</string>
+    <string name="settings_transfer_qr_desc">Ba tare da fayil ko kalmar sirri ba. Da farko danna “Karɓa ta lambar QR” a sabuwar waya.</string>
     <string name="action_send_qr">Aika ta lambar QR</string>
     <string name="action_receive_qr">Karɓa ta lambar QR</string>
     <string name="transfer_receive_title">Karɓa daga tsohuwar waya</string>

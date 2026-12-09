@@ -388,6 +388,8 @@
     <string name="confirm_import_rules_text">Isso substitui todas as regras e configurações atuais pelo conteúdo do arquivo de backup.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Mudar para um celular novo</string>
+    <string name="settings_transfer_file_heading">Com arquivo e senha</string>
+    <string name="settings_transfer_qr_heading">Por QR code, de celular para celular</string>
     <string name="settings_transfer_desc">Salva todos os túneis com suas chaves privadas, todas as regras e configurações em um único arquivo, criptografado com uma senha escolhida por você. Importe o arquivo no celular novo com a mesma senha.</string>
     <string name="action_export_backup">Exportar tudo</string>
     <string name="action_import_backup">Importar tudo</string>
@@ -420,7 +422,7 @@
     <string name="backup_failed_tunnel_unreadable">Não foi possível ler o túnel “%1$s”, então nenhum backup foi criado. Abra e salve-o no editor, ou exclua-o.</string>
     <string name="backup_failed_io">Não foi possível ler ou gravar o arquivo de backup.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Ou direto de celular para celular, sem arquivo nem senha: primeiro toque em “Receber por QR code” no celular novo.</string>
+    <string name="settings_transfer_qr_desc">Sem arquivo nem senha. Primeiro toque em “Receber por QR code” no celular novo.</string>
     <string name="action_send_qr">Enviar por QR code</string>
     <string name="action_receive_qr">Receber por QR code</string>
     <string name="transfer_receive_title">Receber do celular antigo</string>

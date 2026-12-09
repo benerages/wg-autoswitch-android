@@ -363,6 +363,8 @@
     <string name="confirm_import_rules_text">現在のすべてのルールと設定がバックアップファイルの内容に置き換わります。</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">新しいスマートフォンへ移行</string>
+    <string name="settings_transfer_file_heading">ファイルとパスワードで</string>
+    <string name="settings_transfer_qr_heading">QRコードで（スマートフォン同士）</string>
     <string name="settings_transfer_desc">すべてのトンネル（秘密鍵を含む）、すべてのルールと設定を1つのファイルに保存し、あなたが選んだパスワードで暗号化します。新しいスマートフォンで同じパスワードを使ってインポートしてください。</string>
     <string name="action_export_backup">すべてエクスポート</string>
     <string name="action_import_backup">すべてインポート</string>
@@ -395,7 +397,7 @@
     <string name="backup_failed_tunnel_unreadable">トンネル「%1$s」を読み取れなかったため、バックアップは作成されませんでした。エディタで開いて保存するか、削除してください。</string>
     <string name="backup_failed_io">バックアップファイルを読み書きできませんでした。</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">ファイルやパスワードを使わず、スマートフォン同士で直接移行することもできます。まず新しいスマートフォンで「QRコードで受信」をタップしてください。</string>
+    <string name="settings_transfer_qr_desc">ファイルもパスワードも不要です。まず新しいスマートフォンで「QRコードで受信」をタップしてください。</string>
     <string name="action_send_qr">QRコードで送信</string>
     <string name="action_receive_qr">QRコードで受信</string>
     <string name="transfer_receive_title">古いスマートフォンから受信</string>

@@ -374,6 +374,8 @@
     <string name="confirm_import_rules_text">Dadurch werden alle vorhandenen Regeln und Einstellungen durch den Inhalt der Sicherungsdatei ersetzt.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Auf ein neues Handy umziehen</string>
+    <string name="settings_transfer_file_heading">Mit Datei und Passwort</string>
+    <string name="settings_transfer_qr_heading">Per QR-Code, von Handy zu Handy</string>
     <string name="settings_transfer_desc">Speichert alle Tunnel samt privater Schlüssel, alle Regeln und Einstellungen in einer Datei, verschlüsselt mit einem Passwort deiner Wahl. Importiere die Datei auf dem neuen Handy mit demselben Passwort.</string>
     <string name="action_export_backup">Alles exportieren</string>
     <string name="action_import_backup">Alles importieren</string>
@@ -406,7 +408,7 @@
     <string name="backup_failed_tunnel_unreadable">Tunnel „%1$s“ konnte nicht gelesen werden, deshalb wurde keine Sicherung erstellt. Öffne und speichere ihn im Editor oder lösche ihn.</string>
     <string name="backup_failed_io">Die Sicherungsdatei konnte nicht gelesen oder geschrieben werden.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Oder direkt von Handy zu Handy, ohne Datei und ohne Passwort: Tippe zuerst auf dem neuen Handy auf „Per QR-Code empfangen“.</string>
+    <string name="settings_transfer_qr_desc">Ohne Datei und ohne Passwort. Tippe zuerst auf dem neuen Handy auf „Per QR-Code empfangen“.</string>
     <string name="action_send_qr">Per QR-Code senden</string>
     <string name="action_receive_qr">Per QR-Code empfangen</string>
     <string name="transfer_receive_title">Vom alten Handy empfangen</string>

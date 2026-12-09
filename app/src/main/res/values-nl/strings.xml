@@ -374,6 +374,8 @@
     <string name="confirm_import_rules_text">Hiermee worden alle bestaande regels en instellingen vervangen door de inhoud van het back-upbestand.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Overstappen naar een nieuwe telefoon</string>
+    <string name="settings_transfer_file_heading">Met bestand en wachtwoord</string>
+    <string name="settings_transfer_qr_heading">Via QR-code, van telefoon naar telefoon</string>
     <string name="settings_transfer_desc">Slaat alle tunnels inclusief privésleutels, alle regels en instellingen op in één bestand, versleuteld met een wachtwoord naar keuze. Importeer het bestand op de nieuwe telefoon met hetzelfde wachtwoord.</string>
     <string name="action_export_backup">Alles exporteren</string>
     <string name="action_import_backup">Alles importeren</string>
@@ -406,7 +408,7 @@
     <string name="backup_failed_tunnel_unreadable">Tunnel ‘%1$s’ kon niet worden gelezen, daarom is er geen back-up gemaakt. Open en bewaar hem in de editor, of verwijder hem.</string>
     <string name="backup_failed_io">Het back-upbestand kon niet worden gelezen of geschreven.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Of rechtstreeks van telefoon naar telefoon, zonder bestand of wachtwoord: tik eerst op de nieuwe telefoon op ‘Ontvangen via QR-code’.</string>
+    <string name="settings_transfer_qr_desc">Zonder bestand of wachtwoord. Tik eerst op de nieuwe telefoon op ‘Ontvangen via QR-code’.</string>
     <string name="action_send_qr">Verzenden via QR-code</string>
     <string name="action_receive_qr">Ontvangen via QR-code</string>
     <string name="transfer_receive_title">Ontvangen van de oude telefoon</string>

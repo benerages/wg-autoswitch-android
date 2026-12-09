@@ -362,6 +362,8 @@
     <string name="confirm_import_rules_text">Nke a ga-eji ihe dị na faịlụ nchekwa dochie iwu na ntọala niile dị ugbu a.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Kwaga gaa na ekwentị ọhụrụ</string>
+    <string name="settings_transfer_file_heading">Site na faịlụ na okwuntughe</string>
+    <string name="settings_transfer_qr_heading">Site na koodu QR, site n’ekwentị gaa n’ekwentị</string>
     <string name="settings_transfer_desc">Na-echekwa ọwa niile tinyere mkpịsị ugodi nzuzo ha, iwu na ntọala niile n’otu faịlụ, nke ejiri okwuntughe ị họọrọ zoo. Bubata faịlụ ahụ na ekwentị ọhụrụ jiri otu okwuntughe ahụ.</string>
     <string name="action_export_backup">Bupụ ihe niile</string>
     <string name="action_import_backup">Bubata ihe niile</string>
@@ -394,7 +396,7 @@
     <string name="backup_failed_tunnel_unreadable">Enweghị ike ịgụ ọwa “%1$s”, ya mere e meghị nchekwa ọ bụla. Mepee ya ma chekwaa ya na nhazi, ma ọ bụ hichapụ ya.</string>
     <string name="backup_failed_io">Enweghị ike ịgụ ma ọ bụ ide faịlụ nchekwa ahụ.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Ma ọ bụ ozugbo site n’ekwentị gaa n’ekwentị, na-enweghị faịlụ ma ọ bụ okwuntughe: buru ụzọ pịa “Nata site na koodu QR” na ekwentị ọhụrụ.</string>
+    <string name="settings_transfer_qr_desc">Na-enweghị faịlụ ma ọ bụ okwuntughe. Buru ụzọ pịa “Nata site na koodu QR” na ekwentị ọhụrụ.</string>
     <string name="action_send_qr">Zipu site na koodu QR</string>
     <string name="action_receive_qr">Nata site na koodu QR</string>
     <string name="transfer_receive_title">Nata site n’ekwentị ochie</string>
