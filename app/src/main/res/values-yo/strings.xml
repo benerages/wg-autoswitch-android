@@ -211,8 +211,6 @@
     <string name="action_source_code">Kòòdù orísun lórí GitHub</string>
     <string name="action_details">Àlàyé kíkún</string>
     <string name="action_less">Dín kù</string>
-    <string name="about_support">Ṣé ààpù yìí wù ọ́? Kọfí kan ń ran ìtọ́jú rẹ̀ lọ́wọ́.</string>
-    <string name="action_buy_me_a_coffee">Ra kọfí fún mi</string>
     <string name="rule_editor_new">Òfin tuntun</string>
     <string name="rule_editor_title">Ṣàtúnṣe òfin</string>
     <string name="rule_field_name">Orúkọ</string>
