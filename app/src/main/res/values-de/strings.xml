@@ -374,9 +374,15 @@
     <string name="confirm_import_rules_text">Dadurch werden alle vorhandenen Regeln und Einstellungen durch den Inhalt der Sicherungsdatei ersetzt.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Auf ein neues Handy umziehen</string>
-    <string name="settings_transfer_desc">Speichert alle Tunnel samt privater Schlüssel, alle Regeln und Einstellungen in einer Datei, verschlüsselt mit einem Passwort deiner Wahl. Importiere die Datei auf dem neuen Handy mit demselben Passwort.</string>
+    <string name="settings_transfer_desc">Überträgt alle Tunnel samt privater Schlüssel, alle Regeln und Einstellungen auf ein neues Handy – als verschlüsselte Datei mit Passwort oder direkt per QR-Code. Exportiere auf dem alten Handy, importiere auf dem neuen.</string>
     <string name="action_export_backup">Alles exportieren</string>
     <string name="action_import_backup">Alles importieren</string>
+    <string name="transfer_option_file">Datei mit Passwort</string>
+    <string name="transfer_option_qr">QR-Code</string>
+    <string name="transfer_export_file_desc">Eine verschlüsselte Datei, die du auf das neue Handy kopierst. Für beliebig viele Tunnel.</string>
+    <string name="transfer_export_qr_desc">Direkt an das neue Handy, ohne Datei und Passwort. Am besten für wenige Tunnel. Öffne zuerst auf dem neuen Handy „Alles importieren“ → „QR-Code“.</string>
+    <string name="transfer_import_file_desc">Wähle die Sicherungsdatei des alten Handys und gib ihr Passwort ein.</string>
+    <string name="transfer_import_qr_desc">Zeigt einen Code, den das alte Handy scannt. Öffne dort „Alles exportieren“ → „QR-Code“.</string>
     <string name="backup_auth_title">Bestätige, dass du es bist</string>
     <string name="backup_auth_subtitle">Erforderlich, um deine privaten Schlüssel zu exportieren</string>
     <string name="backup_password_title">Sicherung schützen</string>
@@ -405,4 +411,24 @@
     <string name="backup_failed_invalid">Der Inhalt der Sicherung ist ungültig. Es wurde nichts importiert.</string>
     <string name="backup_failed_tunnel_unreadable">Tunnel „%1$s“ konnte nicht gelesen werden, deshalb wurde keine Sicherung erstellt. Öffne und speichere ihn im Editor oder lösche ihn.</string>
     <string name="backup_failed_io">Die Sicherungsdatei konnte nicht gelesen oder geschrieben werden.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="transfer_receive_title">Vom alten Handy empfangen</string>
+    <string name="transfer_receive_text">1. Öffne auf dem alten Handy Einstellungen → „Alles exportieren“ → „QR-Code“ und scanne diesen Code.\n2. Tippe dann auf „Codes scannen“ und richte dieses Handy auf den Bildschirm des alten Handys.</string>
+    <string name="action_scan_codes">Codes scannen</string>
+    <string name="transfer_send_title">An das neue Handy senden</string>
+    <string name="transfer_send_text">Richte das neue Handy auf diese Codes. Sie wechseln von selbst, bis alle empfangen sind. Nur das neue Handy kann sie entschlüsseln.</string>
+    <string name="transfer_code_position">Code %1$d / %2$d</string>
+    <string name="action_done">Fertig</string>
+    <string name="transfer_scan_key_prompt">Scanne den Code auf dem neuen Handy</string>
+    <string name="transfer_scan_prompt">Richte die Kamera auf die Codes des alten Handys</string>
+    <string name="transfer_scan_progress">Empfangen: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Das ist kein Empfangscode. Tippe auf dem neuen Handy auf „Alles importieren“ → „QR-Code“ und scanne den dort angezeigten Code.</string>
+    <string name="transfer_failed_other_receive_code">Diese Codes wurden für einen anderen Empfangscode erstellt. Starte auf dem alten Handy „Alles exportieren“ → „QR-Code“ erneut und scanne den Code, der jetzt auf diesem Handy angezeigt wird.</string>
+    <string name="transfer_failed_too_large">Zu viele Daten für QR-Codes. Nutze „Alles exportieren“ und kopiere die Datei.</string>
+    <string name="transfer_many_title">Besser per Datei</string>
+    <string name="transfer_many_text">Bei mehr als fünf Tunneln braucht die Übertragung viele QR-Codes und etwas Geduld. Alles als passwortgeschützte Datei zu exportieren ist schneller und zuverlässiger.</string>
+    <string name="action_export_file">Als Datei exportieren</string>
+    <string name="action_qr_anyway">Trotzdem per QR-Code</string>
+    <string name="transfer_send_intro_text">1. Öffne auf dem neuen Handy Einstellungen → „Alles importieren“ → „QR-Code“. Es zeigt einen Code.\n2. Tippe auf „Code scannen“ und scanne diesen Code mit diesem Handy.\n3. Danach zeigt dieses Handy die Übertragungscodes – scanne sie mit dem neuen Handy.</string>
+    <string name="action_scan_receive_code">Code scannen</string>
 </resources>

@@ -73,7 +73,15 @@ sealed interface Message {
 }
 
 /** Why a full backup could not be exported or imported. */
-enum class BackupFailure { NO_SCREEN_LOCK, NOT_A_BACKUP, NEWER_VERSION, INVALID_CONTENT, TOO_MANY_TUNNELS, TUNNEL_UNREADABLE, READ_WRITE }
+enum class BackupFailure {
+    NO_SCREEN_LOCK, NOT_A_BACKUP, NEWER_VERSION, INVALID_CONTENT, TOO_MANY_TUNNELS, TUNNEL_UNREADABLE, READ_WRITE,
+    /** QR transfer: the scanned code is not the new phone's receive code. */
+    NOT_A_RECEIVE_CODE,
+    /** QR transfer: the data codes were encrypted for another receive code. */
+    OTHER_RECEIVE_CODE,
+    /** QR transfer: more data than [ch.wgautoswitch.android.store.TransferQr.MAX_FRAMES] codes. */
+    TOO_LARGE_FOR_QR,
+}
 
 /**
  * Replaces `wgas check` of the Windows version (A12): shows every property of every
@@ -157,6 +165,9 @@ internal fun MessageHint(m: Message, onRemoveKeepalive: ((String) -> Unit)? = nu
             )
             BackupFailure.TUNNEL_UNREADABLE -> stringResource(R.string.backup_failed_tunnel_unreadable, m.detail)
             BackupFailure.READ_WRITE -> stringResource(R.string.backup_failed_io)
+            BackupFailure.NOT_A_RECEIVE_CODE -> stringResource(R.string.transfer_failed_not_receive_code)
+            BackupFailure.OTHER_RECEIVE_CODE -> stringResource(R.string.transfer_failed_other_receive_code)
+            BackupFailure.TOO_LARGE_FOR_QR -> stringResource(R.string.transfer_failed_too_large)
         }
     }
     val warn = m is Message.SaveFailed || m is Message.ImportFailed || m is Message.RulesBackupFailed || m is Message.BackupFailed ||

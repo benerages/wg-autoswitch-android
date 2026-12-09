@@ -374,9 +374,15 @@
     <string name="confirm_import_rules_text">Wannan zai maye gurbin duk dokoki da saitunan da ake da su da abin da ke cikin fayil ɗin ajiyar.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Matsa zuwa sabuwar waya</string>
-    <string name="settings_transfer_desc">Yana adana dukkan hanyoyi tare da maɓallan sirrinsu, dukkan dokoki da saituna a fayil ɗaya, wanda aka ɓoye da kalmar sirri da ka zaɓa. Shigo da fayil ɗin a sabuwar waya da kalmar sirri ɗaya.</string>
+    <string name="settings_transfer_desc">Yana matsar da dukkan hanyoyi tare da maɓallan sirrinsu, dukkan dokoki da saituna zuwa sabuwar waya – a matsayin fayil da aka ɓoye da kalmar sirri ko kai tsaye ta lambar QR. Fitar a tsohuwar waya, shigo da a sabuwar.</string>
     <string name="action_export_backup">Fitar da komai</string>
     <string name="action_import_backup">Shigo da komai</string>
+    <string name="transfer_option_file">Fayil da kalmar sirri</string>
+    <string name="transfer_option_qr">Lambar QR</string>
+    <string name="transfer_export_file_desc">Fayil da aka ɓoye wanda za ka kwafa zuwa sabuwar waya. Don kowane adadin hanyoyi.</string>
+    <string name="transfer_export_qr_desc">Kai tsaye zuwa sabuwar waya, ba tare da fayil ko kalmar sirri ba. Ya fi dacewa idan hanyoyi kaɗan ne. Da farko buɗe “Shigo da komai” → “Lambar QR” a sabuwar waya.</string>
+    <string name="transfer_import_file_desc">Zaɓi fayil ɗin ajiya na tsohuwar waya ka shigar da kalmar sirrinsa.</string>
+    <string name="transfer_import_qr_desc">Yana nuna lambar da tsohuwar waya za ta duba. A can, buɗe “Fitar da komai” → “Lambar QR”.</string>
     <string name="backup_auth_title">Tabbatar cewa kai ne</string>
     <string name="backup_auth_subtitle">Ana buƙata don fitar da maɓallan sirrinka</string>
     <string name="backup_password_title">Kare ajiyar</string>
@@ -405,4 +411,24 @@
     <string name="backup_failed_invalid">Abin da ke cikin ajiyar ba daidai ba ne. Ba a shigo da komai ba.</string>
     <string name="backup_failed_tunnel_unreadable">Ba a iya karanta hanyar “%1$s” ba, don haka ba a ƙirƙiri ajiya ba. Buɗe ka adana ta a editan, ko ka share ta.</string>
     <string name="backup_failed_io">Ba a iya karanta ko rubuta fayil ɗin ajiyar ba.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="transfer_receive_title">Karɓa daga tsohuwar waya</string>
+    <string name="transfer_receive_text">1. A tsohuwar waya, buɗe Saituna → “Fitar da komai” → “Lambar QR” ka duba wannan lambar.\n2. Sannan danna “Duba lambobi” ka nuna wannan wayar ga allon tsohuwar waya.</string>
+    <string name="action_scan_codes">Duba lambobi</string>
+    <string name="transfer_send_title">Aika zuwa sabuwar waya</string>
+    <string name="transfer_send_text">Nuna sabuwar waya ga waɗannan lambobi. Suna canzawa da kansu har sai an karɓi duka. Sabuwar waya kaɗai ce za ta iya buɗe su.</string>
+    <string name="transfer_code_position">Lamba %1$d / %2$d</string>
+    <string name="action_done">An gama</string>
+    <string name="transfer_scan_key_prompt">Duba lambar da ke kan sabuwar waya</string>
+    <string name="transfer_scan_prompt">Nuna kyamara ga lambobin tsohuwar waya</string>
+    <string name="transfer_scan_progress">An karɓa: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Wannan ba lambar karɓa ba ce. A sabuwar waya, danna “Shigo da komai” → “Lambar QR” ka duba lambar da aka nuna a can.</string>
+    <string name="transfer_failed_other_receive_code">An ƙirƙiri waɗannan lambobi don wata lambar karɓa. A tsohuwar waya, sake fara “Fitar da komai” → “Lambar QR” ka duba lambar da ke nuna a wannan wayar yanzu.</string>
+    <string name="transfer_failed_too_large">Bayanai sun yi yawa don lambobin QR. Yi amfani da “Fitar da komai” ka kwafi fayil ɗin.</string>
+    <string name="transfer_many_title">Gara a yi amfani da fayil</string>
+    <string name="transfer_many_text">Idan hanyoyi sun fi biyar, matsawar tana buƙatar lambobin QR da yawa da ɗan haƙuri. Fitar da komai a matsayin fayil mai kalmar sirri ya fi sauri kuma ya fi aminci.</string>
+    <string name="action_export_file">Fitar a matsayin fayil</string>
+    <string name="action_qr_anyway">Yi amfani da lambobin QR duk da haka</string>
+    <string name="transfer_send_intro_text">1. A sabuwar waya, buɗe Saituna → “Shigo da komai” → “Lambar QR”. Za ta nuna lamba.\n2. Danna “Duba lamba” ka duba wannan lambar da wannan wayar.\n3. Sannan wannan wayar za ta nuna lambobin matsawa – duba su da sabuwar waya.</string>
+    <string name="action_scan_receive_code">Duba lamba</string>
 </resources>

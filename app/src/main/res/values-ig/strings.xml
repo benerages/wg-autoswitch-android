@@ -362,9 +362,15 @@
     <string name="confirm_import_rules_text">Nke a ga-eji ihe dị na faịlụ nchekwa dochie iwu na ntọala niile dị ugbu a.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Kwaga gaa na ekwentị ọhụrụ</string>
-    <string name="settings_transfer_desc">Na-echekwa ọwa niile tinyere mkpịsị ugodi nzuzo ha, iwu na ntọala niile n’otu faịlụ, nke ejiri okwuntughe ị họọrọ zoo. Bubata faịlụ ahụ na ekwentị ọhụrụ jiri otu okwuntughe ahụ.</string>
+    <string name="settings_transfer_desc">Na-ebufe ọwa niile tinyere mkpịsị ugodi nzuzo ha, iwu na ntọala niile gaa n’ekwentị ọhụrụ – dịka faịlụ ejiri okwuntughe zoo ma ọ bụ ozugbo site na koodu QR. Bupụ na ekwentị ochie, bubata na nke ọhụrụ.</string>
     <string name="action_export_backup">Bupụ ihe niile</string>
     <string name="action_import_backup">Bubata ihe niile</string>
+    <string name="transfer_option_file">Faịlụ nwere okwuntughe</string>
+    <string name="transfer_option_qr">Koodu QR</string>
+    <string name="transfer_export_file_desc">Faịlụ ezoro ezo ị ga-eṅomi gaa n’ekwentị ọhụrụ. Maka ọnụọgụ ọwa ọ bụla.</string>
+    <string name="transfer_export_qr_desc">Ozugbo gaa n’ekwentị ọhụrụ, na-enweghị faịlụ ma ọ bụ okwuntughe. Ọ kacha mma maka ọwa ole na ole. Buru ụzọ mepee “Bubata ihe niile” → “Koodu QR” na ekwentị ọhụrụ.</string>
+    <string name="transfer_import_file_desc">Họrọ faịlụ nchekwa nke ekwentị ochie ma tinye okwuntughe ya.</string>
+    <string name="transfer_import_qr_desc">Na-egosi koodu ekwentị ochie ga-enyocha. N’ebe ahụ, mepee “Bupụ ihe niile” → “Koodu QR”.</string>
     <string name="backup_auth_title">Gosi na ọ bụ gị</string>
     <string name="backup_auth_subtitle">Achọrọ ya iji bupụ mkpịsị ugodi nzuzo gị</string>
     <string name="backup_password_title">Chebe nchekwa ahụ</string>
@@ -393,4 +399,24 @@
     <string name="backup_failed_invalid">Ihe dị n’ime nchekwa ahụ ezighi ezi. Ọ dịghị ihe ebubatara.</string>
     <string name="backup_failed_tunnel_unreadable">Enweghị ike ịgụ ọwa “%1$s”, ya mere e meghị nchekwa ọ bụla. Mepee ya ma chekwaa ya na nhazi, ma ọ bụ hichapụ ya.</string>
     <string name="backup_failed_io">Enweghị ike ịgụ ma ọ bụ ide faịlụ nchekwa ahụ.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="transfer_receive_title">Nata site n’ekwentị ochie</string>
+    <string name="transfer_receive_text">1. Na ekwentị ochie, mepee Ntọala → “Bupụ ihe niile” → “Koodu QR” ma nyochaa koodu a.\n2. Mgbe ahụ pịa “Nyochaa koodu” ma tụgharịa ekwentị a gaa n’ihuenyo ekwentị ochie.</string>
+    <string name="action_scan_codes">Nyochaa koodu</string>
+    <string name="transfer_send_title">Zipu na ekwentị ọhụrụ</string>
+    <string name="transfer_send_text">Tụgharịa ekwentị ọhụrụ gaa na koodu ndị a. Ha na-agbanwe n’onwe ha ruo mgbe a natara ha niile. Ọ bụ naanị ekwentị ọhụrụ nwere ike imeghe ha.</string>
+    <string name="transfer_code_position">Koodu %1$d / %2$d</string>
+    <string name="action_done">Emechaala</string>
+    <string name="transfer_scan_key_prompt">Nyochaa koodu egosiri na ekwentị ọhụrụ</string>
+    <string name="transfer_scan_prompt">Tụgharịa igwefoto gaa na koodu ekwentị ochie</string>
+    <string name="transfer_scan_progress">Anatara: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Nke a abụghị koodu nnata. Na ekwentị ọhụrụ, pịa “Bubata ihe niile” → “Koodu QR” ma nyochaa koodu egosiri ebe ahụ.</string>
+    <string name="transfer_failed_other_receive_code">E mere koodu ndị a maka koodu nnata ọzọ. Na ekwentị ochie, malite “Bupụ ihe niile” → “Koodu QR” ọzọ ma nyochaa koodu egosiri ugbu a na ekwentị a.</string>
+    <string name="transfer_failed_too_large">Data karịrị akarị maka koodu QR. Jiri “Bupụ ihe niile” ma detuo faịlụ ahụ.</string>
+    <string name="transfer_many_title">Ka mma iji faịlụ</string>
+    <string name="transfer_many_text">Mgbe ọwa karịrị ise, nnyefe ahụ chọrọ ọtụtụ koodu QR na ntakịrị ndidi. Ibupụ ihe niile dịka faịlụ e ji okwuntughe chebe dị ngwa ma dị ntụkwasị obi karị.</string>
+    <string name="action_export_file">Bupụ dịka faịlụ</string>
+    <string name="action_qr_anyway">Jiri koodu QR n’agbanyeghị</string>
+    <string name="transfer_send_intro_text">1. Na ekwentị ọhụrụ, mepee Ntọala → “Bubata ihe niile” → “Koodu QR”. Ọ ga-egosi koodu.\n2. Pịa “Nyochaa koodu” ma jiri ekwentị a nyochaa koodu ahụ.\n3. Mgbe ahụ ekwentị a ga-egosi koodu nnyefe – jiri ekwentị ọhụrụ nyochaa ha.</string>
+    <string name="action_scan_receive_code">Nyochaa koodu</string>
 </resources>

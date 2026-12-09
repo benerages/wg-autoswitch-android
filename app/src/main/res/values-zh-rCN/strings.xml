@@ -362,9 +362,15 @@
     <string name="confirm_import_rules_text">这将用备份文件中的内容替换当前所有规则和设置。</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">迁移到新手机</string>
-    <string name="settings_transfer_desc">将所有隧道（包括私钥）、所有规则和设置保存到一个文件中，并使用您选择的密码加密。在新手机上使用相同的密码导入该文件。</string>
+    <string name="settings_transfer_desc">将所有隧道（包括私钥）、所有规则和设置迁移到新手机：可使用密码加密的文件，或直接通过二维码。在旧手机上导出，在新手机上导入。</string>
     <string name="action_export_backup">全部导出</string>
     <string name="action_import_backup">全部导入</string>
+    <string name="transfer_option_file">带密码的文件</string>
+    <string name="transfer_option_qr">二维码</string>
+    <string name="transfer_export_file_desc">一个加密文件，复制到新手机即可。隧道数量不限。</string>
+    <string name="transfer_export_qr_desc">直接发送到新手机，无需文件和密码。最适合隧道较少的情况。请先在新手机上打开“全部导入”→“二维码”。</string>
+    <string name="transfer_import_file_desc">选择旧手机的备份文件并输入其密码。</string>
+    <string name="transfer_import_qr_desc">显示一个二维码供旧手机扫描。请在旧手机上打开“全部导出”→“二维码”。</string>
     <string name="backup_auth_title">确认是您本人</string>
     <string name="backup_auth_subtitle">导出私钥前需要验证</string>
     <string name="backup_password_title">保护备份</string>
@@ -393,4 +399,24 @@
     <string name="backup_failed_invalid">备份内容无效，未导入任何内容。</string>
     <string name="backup_failed_tunnel_unreadable">无法读取隧道“%1$s”，因此未创建备份。请在编辑器中打开并保存它，或将其删除。</string>
     <string name="backup_failed_io">无法读取或写入备份文件。</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="transfer_receive_title">从旧手机接收</string>
+    <string name="transfer_receive_text">1. 在旧手机上打开 设置 →“全部导出”→“二维码”，并扫描此二维码。\n2. 然后点按“扫描二维码”，将本手机对准旧手机的屏幕。</string>
+    <string name="action_scan_codes">扫描二维码</string>
+    <string name="transfer_send_title">发送到新手机</string>
+    <string name="transfer_send_text">请将新手机对准这些二维码。它们会自动切换，直到全部接收完毕。只有新手机能够解密。</string>
+    <string name="transfer_code_position">二维码 %1$d / %2$d</string>
+    <string name="action_done">完成</string>
+    <string name="transfer_scan_key_prompt">扫描新手机上显示的二维码</string>
+    <string name="transfer_scan_prompt">将相机对准旧手机上的二维码</string>
+    <string name="transfer_scan_progress">已接收：%1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">这不是接收码。请在新手机上点按“全部导入”→“二维码”，然后扫描其中显示的二维码。</string>
+    <string name="transfer_failed_other_receive_code">这些二维码是为另一个接收码生成的。请在旧手机上重新开始“全部导出”→“二维码”，并扫描本手机当前显示的二维码。</string>
+    <string name="transfer_failed_too_large">数据太多，无法通过二维码传输。请使用“全部导出”并复制文件。</string>
+    <string name="transfer_many_title">建议使用文件</string>
+    <string name="transfer_many_text">隧道超过五个时，传输需要很多二维码，也需要一些耐心。将全部内容导出为受密码保护的文件更快、更可靠。</string>
+    <string name="action_export_file">导出为文件</string>
+    <string name="action_qr_anyway">仍使用二维码</string>
+    <string name="transfer_send_intro_text">1. 在新手机上打开 设置 →“全部导入”→“二维码”，会显示一个二维码。\n2. 点按“扫描二维码”，用本手机扫描该二维码。\n3. 然后本手机会显示传输二维码，请用新手机扫描。</string>
+    <string name="action_scan_receive_code">扫描二维码</string>
 </resources>

@@ -1,6 +1,9 @@
 package ch.wgautoswitch.android.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,16 +21,24 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,6 +47,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.store.BackupCrypto
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.google.zxing.qrcode.encoder.Encoder
+import kotlinx.coroutines.delay
+import kotlin.math.floor
 
 /**
  * Dialogs of the full backup (all tunnels with private keys + rules, password-encrypted).
@@ -44,6 +59,12 @@ import ch.wgautoswitch.android.store.BackupCrypto
  * IPC or on disk.
  */
 sealed interface BackupDialog {
+    /** "Export everything": password file or QR transfer to the new phone. */
+    data object ExportChoice : BackupDialog
+
+    /** "Import everything": password file or QR transfer from the old phone. */
+    data object ImportChoice : BackupDialog
+
     /** Export: choose the password (shown after the user confirmed it is them). */
     data object ExportPassword : BackupDialog
 
@@ -55,15 +76,47 @@ sealed interface BackupDialog {
 
     /** Key derivation runs (a few seconds); not dismissable. */
     data object Working : BackupDialog
+
+    /** QR transfer, new phone: shows its one-time public key ([keyText]) for the old phone to scan. */
+    data class ReceiveKey(val keyText: String) : BackupDialog
+
+    /** QR transfer, old phone: explains that the new phone's receive code is scanned first. */
+    data object SendIntro : BackupDialog
+
+    /** QR transfer, old phone: many tunnels – recommend the file before scanning anything. */
+    data object QrManyTunnels : BackupDialog
+
+    /** QR transfer, old phone: the encrypted backup as data codes, shown one after another. */
+    data class SendCodes(val frames: List<String>) : BackupDialog
 }
 
 @Composable
 internal fun BackupDialogHost(dialog: BackupDialog, actions: MainActions) {
     when (dialog) {
+        BackupDialog.ExportChoice -> ChoiceDialog(
+            title = stringResource(R.string.action_export_backup),
+            fileText = stringResource(R.string.transfer_export_file_desc),
+            qrText = stringResource(R.string.transfer_export_qr_desc),
+            onFile = actions::exportBackup,
+            onQr = actions::sendTransfer,
+            onDismiss = actions::dismissBackup,
+        )
+        BackupDialog.ImportChoice -> ChoiceDialog(
+            title = stringResource(R.string.action_import_backup),
+            fileText = stringResource(R.string.transfer_import_file_desc),
+            qrText = stringResource(R.string.transfer_import_qr_desc),
+            onFile = actions::importBackup,
+            onQr = actions::receiveTransfer,
+            onDismiss = actions::dismissBackup,
+        )
         BackupDialog.ExportPassword -> ExportPasswordDialog(actions::chooseBackupPassword, actions::dismissBackup)
         is BackupDialog.ImportPassword -> ImportPasswordDialog(dialog.wrong, actions::openBackup, actions::dismissBackup)
         is BackupDialog.ImportConfirm -> ImportConfirmDialog(dialog, actions::confirmBackupImport, actions::dismissBackup)
         BackupDialog.Working -> WorkingDialog()
+        is BackupDialog.ReceiveKey -> ReceiveKeyDialog(dialog.keyText, actions::scanTransfer, actions::dismissBackup)
+        is BackupDialog.SendCodes -> SendCodesDialog(dialog.frames, actions::dismissBackup)
+        BackupDialog.SendIntro -> SendIntroDialog(actions::scanReceiveCode, actions::dismissBackup)
+        BackupDialog.QrManyTunnels -> QrManyTunnelsDialog(actions::exportBackup, actions::sendTransferAnyway, actions::dismissBackup)
     }
 }
 
@@ -245,3 +298,157 @@ private fun ShowPasswordToggle(visible: Boolean, onChange: (Boolean) -> Unit) {
         )
     }
 }
+
+@Composable
+private fun ReceiveKeyDialog(keyText: String, onScan: () -> Unit, onDismiss: () -> Unit) {
+    KeepScreenOn()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = false),
+        title = { Text(stringResource(R.string.transfer_receive_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                QrCode(keyText, Modifier.fillMaxWidth())
+                Text(stringResource(R.string.transfer_receive_text), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = { TextButton(onClick = onScan) { Text(stringResource(R.string.action_scan_codes)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun SendCodesDialog(frames: List<String>, onDone: () -> Unit) {
+    KeepScreenOn()
+    var index by remember(frames) { mutableIntStateOf(0) }
+    LaunchedEffect(frames) {
+        while (frames.size > 1) {
+            delay(FRAME_INTERVAL_MS)
+            index = (index + 1) % frames.size
+        }
+    }
+    AlertDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        title = { Text(stringResource(R.string.transfer_send_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                QrCode(frames[index], Modifier.fillMaxWidth())
+                Text(
+                    stringResource(R.string.transfer_code_position, index + 1, frames.size),
+                    style = MaterialTheme.typography.labelLarge.tabular(),
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+                Text(stringResource(R.string.transfer_send_text), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.action_done)) } },
+    )
+}
+
+/** The two ways of moving to a new phone, each as a tappable card with a short explanation. */
+@Composable
+private fun ChoiceDialog(
+    title: String,
+    fileText: String,
+    qrText: String,
+    onFile: () -> Unit,
+    onQr: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ChoiceOption(stringResource(R.string.transfer_option_file), fileText, onFile)
+                ChoiceOption(stringResource(R.string.transfer_option_qr), qrText, onQr)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun ChoiceOption(title: String, text: String, onClick: () -> Unit) {
+    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SendIntroDialog(onScan: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.transfer_send_title)) },
+        text = { DialogText(stringResource(R.string.transfer_send_intro_text)) },
+        confirmButton = { TextButton(onClick = onScan) { Text(stringResource(R.string.action_scan_receive_code)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun QrManyTunnelsDialog(onExportFile: () -> Unit, onQrAnyway: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.transfer_many_title)) },
+        text = { DialogText(stringResource(R.string.transfer_many_text)) },
+        confirmButton = { TextButton(onClick = onExportFile) { Text(stringResource(R.string.action_export_file)) } },
+        dismissButton = { TextButton(onClick = onQrAnyway) { Text(stringResource(R.string.action_qr_anyway)) } },
+    )
+}
+
+/** How long each data code stays on screen: long enough for a camera to focus and decode it. */
+private const val FRAME_INTERVAL_MS = 700L
+
+/** Keeps the display on while a code is shown (the other phone may take a moment to scan). */
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+/**
+ * Draws [text] as a QR code: always dark on white with the standard 4-module quiet zone,
+ * whatever the app theme, so every camera reads it. Modules snap to whole pixels.
+ */
+@Composable
+internal fun QrCode(text: String, modifier: Modifier = Modifier) {
+    val matrix = remember(text) { Encoder.encode(text, ErrorCorrectionLevel.M).matrix }
+    Canvas(
+        modifier
+            .aspectRatio(1f)
+            .background(Color.White),
+    ) {
+        val modules = matrix.width + 2 * QUIET_ZONE
+        val cell = floor(size.minDimension / modules)
+        val origin = (size.minDimension - cell * modules) / 2 + cell * QUIET_ZONE
+        for (y in 0 until matrix.height) {
+            for (x in 0 until matrix.width) {
+                if (matrix.get(x, y).toInt() == 1) {
+                    drawRect(Color.Black, topLeft = Offset(origin + x * cell, origin + y * cell), size = Size(cell, cell))
+                }
+            }
+        }
+    }
+}
+
+private const val QUIET_ZONE = 4

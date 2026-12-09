@@ -4,8 +4,12 @@ import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -33,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.theme.ThemeMode
@@ -156,18 +161,12 @@ fun LazyListScope.settingsScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                ButtonFlow {
-                    OutlinedButton(
-                        onClick = actions::exportBackup,
-                        enabled = !rulesDamaged,
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.action_export_backup)) }
-                    OutlinedButton(
-                        onClick = actions::importBackup,
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.action_import_backup)) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TransferButton(stringResource(R.string.action_export_backup), actions::chooseExport, enabled = !rulesDamaged)
+                    TransferButton(stringResource(R.string.action_import_backup), actions::chooseImport)
                 }
             }
         }
@@ -234,6 +233,17 @@ fun LazyListScope.settingsScreen(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
         ) { Text("github.com/benerages/wg-autoswitch-android") }
     }
+}
+
+/** Export or import: both share the row equally and keep the same height when a label wraps. */
+@Composable
+private fun RowScope.TransferButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        contentPadding = CompactButtonPadding,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+    ) { Text(label, textAlign = TextAlign.Center) }
 }
 
 @Composable

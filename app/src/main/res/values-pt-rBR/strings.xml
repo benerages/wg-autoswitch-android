@@ -388,9 +388,15 @@
     <string name="confirm_import_rules_text">Isso substitui todas as regras e configurações atuais pelo conteúdo do arquivo de backup.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Mudar para um celular novo</string>
-    <string name="settings_transfer_desc">Salva todos os túneis com suas chaves privadas, todas as regras e configurações em um único arquivo, criptografado com uma senha escolhida por você. Importe o arquivo no celular novo com a mesma senha.</string>
+    <string name="settings_transfer_desc">Transfere todos os túneis com suas chaves privadas, todas as regras e configurações para um celular novo – como arquivo criptografado com senha ou direto por QR code. Exporte no celular antigo e importe no novo.</string>
     <string name="action_export_backup">Exportar tudo</string>
     <string name="action_import_backup">Importar tudo</string>
+    <string name="transfer_option_file">Arquivo com senha</string>
+    <string name="transfer_option_qr">QR code</string>
+    <string name="transfer_export_file_desc">Um arquivo criptografado que você copia para o celular novo. Para qualquer número de túneis.</string>
+    <string name="transfer_export_qr_desc">Direto para o celular novo, sem arquivo nem senha. Ideal para poucos túneis. Primeiro abra “Importar tudo” → “QR code” no celular novo.</string>
+    <string name="transfer_import_file_desc">Escolha o arquivo de backup do celular antigo e digite a senha dele.</string>
+    <string name="transfer_import_qr_desc">Mostra um código para o celular antigo escanear. Lá, abra “Exportar tudo” → “QR code”.</string>
     <string name="backup_auth_title">Confirme que é você</string>
     <string name="backup_auth_subtitle">Necessário para exportar suas chaves privadas</string>
     <string name="backup_password_title">Proteger o backup</string>
@@ -419,4 +425,24 @@
     <string name="backup_failed_invalid">O conteúdo do backup é inválido. Nada foi importado.</string>
     <string name="backup_failed_tunnel_unreadable">Não foi possível ler o túnel “%1$s”, então nenhum backup foi criado. Abra e salve-o no editor, ou exclua-o.</string>
     <string name="backup_failed_io">Não foi possível ler ou gravar o arquivo de backup.</string>
+    <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
+    <string name="transfer_receive_title">Receber do celular antigo</string>
+    <string name="transfer_receive_text">1. No celular antigo, abra Configurações → “Exportar tudo” → “QR code” e escaneie este código.\n2. Depois toque em “Escanear códigos” e aponte este celular para a tela do antigo.</string>
+    <string name="action_scan_codes">Escanear códigos</string>
+    <string name="transfer_send_title">Enviar para o celular novo</string>
+    <string name="transfer_send_text">Aponte o celular novo para estes códigos. Eles mudam sozinhos até que todos sejam recebidos. Só o celular novo consegue descriptografá-los.</string>
+    <string name="transfer_code_position">Código %1$d / %2$d</string>
+    <string name="action_done">Concluído</string>
+    <string name="transfer_scan_key_prompt">Escaneie o código exibido no celular novo</string>
+    <string name="transfer_scan_prompt">Aponte a câmera para os códigos do celular antigo</string>
+    <string name="transfer_scan_progress">Recebidos: %1$d / %2$d</string>
+    <string name="transfer_failed_not_receive_code">Este não é um código de recebimento. No celular novo, toque em “Importar tudo” → “QR code” e escaneie o código exibido.</string>
+    <string name="transfer_failed_other_receive_code">Estes códigos foram criados para outro código de recebimento. No celular antigo, inicie “Exportar tudo” → “QR code” de novo e escaneie o código exibido agora neste celular.</string>
+    <string name="transfer_failed_too_large">Dados demais para QR codes. Use “Exportar tudo” e copie o arquivo.</string>
+    <string name="transfer_many_title">Melhor usar um arquivo</string>
+    <string name="transfer_many_text">Com mais de cinco túneis, a transferência precisa de muitos QR codes e um pouco de paciência. Exportar tudo como arquivo protegido por senha é mais rápido e confiável.</string>
+    <string name="action_export_file">Exportar como arquivo</string>
+    <string name="action_qr_anyway">Usar QR codes mesmo assim</string>
+    <string name="transfer_send_intro_text">1. No celular novo, abra Configurações → “Importar tudo” → “QR code”. Ele mostra um código.\n2. Toque em “Escanear código” e escaneie esse código com este celular.\n3. Depois, este celular mostra os códigos de transferência – escaneie-os com o celular novo.</string>
+    <string name="action_scan_receive_code">Escanear código</string>
 </resources>
