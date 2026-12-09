@@ -374,4 +374,37 @@
     <string name="confirm_clear_log_text">This removes all saved entries from the local event log on this device.</string>
     <string name="confirm_import_rules_title">Import rules backup?</string>
     <string name="confirm_import_rules_text">This replaces all existing rules and settings with the contents of the backup file.</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">Move to a new phone</string>
+    <string name="settings_transfer_desc">Saves all tunnels including their private keys, all rules and settings in one file, encrypted with a password you choose. Import the file on the new phone with the same password.</string>
+    <string name="action_export_backup">Export everything</string>
+    <string name="action_import_backup">Import everything</string>
+    <string name="backup_auth_title">Confirm it’s you</string>
+    <string name="backup_auth_subtitle">Needed to export your private keys</string>
+    <string name="backup_password_title">Protect the backup</string>
+    <string name="backup_password_desc">The file contains your private keys. You will need this password on the new phone – it cannot be recovered.</string>
+    <string name="backup_password_label">Password</string>
+    <string name="backup_password_repeat_label">Repeat password</string>
+    <string name="backup_password_show">Show password</string>
+    <string name="backup_password_too_short">Minimum length: %1$d</string>
+    <string name="backup_password_mismatch">The passwords do not match.</string>
+    <string name="action_generate_password">Generate password</string>
+    <string name="backup_password_generated_hint">Write this password down before you continue.</string>
+    <string name="backup_open_title">Open backup</string>
+    <string name="backup_open_desc">Enter the password that was chosen when this backup was exported.</string>
+    <string name="backup_wrong_password">Wrong password, or the file was changed.</string>
+    <string name="backup_working">Please wait – this takes a few seconds …</string>
+    <string name="backup_confirm_title">Import backup?</string>
+    <string name="backup_confirm_counts">Tunnels: %1$d · Rules: %2$d</string>
+    <string name="backup_confirm_replaces">%1$s (replaces the existing tunnel)</string>
+    <string name="backup_confirm_text">Your current rules and settings are replaced. Tunnels with the same name are overwritten; your other tunnels stay.</string>
+    <string name="backup_one_device_warning">Use each tunnel on one device at a time: if the same key is active on two phones, their connections keep interrupting each other. Delete the tunnels on the old phone after the transfer.</string>
+    <string name="backup_exported">Backup saved (tunnels: %1$d, rules: %2$d). Keep the password safe.</string>
+    <string name="backup_imported">Backup imported (tunnels: %1$d, rules: %2$d).</string>
+    <string name="backup_failed_no_screen_lock">Set up a screen lock (PIN, pattern or password) first. It protects the export of your private keys.</string>
+    <string name="backup_failed_not_backup">This file is not a WG-AutoSwitch backup.</string>
+    <string name="backup_failed_newer">This backup was created by a newer version of WG-AutoSwitch. Update the app first.</string>
+    <string name="backup_failed_invalid">The backup content is invalid. Nothing was imported.</string>
+    <string name="backup_failed_tunnel_unreadable">Tunnel “%1$s” could not be read, so no backup was created. Open and save it in the editor, or delete it.</string>
+    <string name="backup_failed_io">The backup file could not be read or written.</string>
 </resources>

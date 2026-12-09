@@ -372,4 +372,37 @@
     <string name="confirm_clear_log_text">Hiermee worden alle opgeslagen vermeldingen uit het lokale logboek op dit apparaat verwijderd.</string>
     <string name="confirm_import_rules_title">Regelback-up importeren?</string>
     <string name="confirm_import_rules_text">Hiermee worden alle bestaande regels en instellingen vervangen door de inhoud van het back-upbestand.</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">Overstappen naar een nieuwe telefoon</string>
+    <string name="settings_transfer_desc">Slaat alle tunnels inclusief privésleutels, alle regels en instellingen op in één bestand, versleuteld met een wachtwoord naar keuze. Importeer het bestand op de nieuwe telefoon met hetzelfde wachtwoord.</string>
+    <string name="action_export_backup">Alles exporteren</string>
+    <string name="action_import_backup">Alles importeren</string>
+    <string name="backup_auth_title">Bevestig dat jij het bent</string>
+    <string name="backup_auth_subtitle">Nodig om je privésleutels te exporteren</string>
+    <string name="backup_password_title">Back-up beveiligen</string>
+    <string name="backup_password_desc">Het bestand bevat je privésleutels. Je hebt dit wachtwoord nodig op de nieuwe telefoon – het kan niet worden hersteld.</string>
+    <string name="backup_password_label">Wachtwoord</string>
+    <string name="backup_password_repeat_label">Wachtwoord herhalen</string>
+    <string name="backup_password_show">Wachtwoord tonen</string>
+    <string name="backup_password_too_short">Minimale lengte: %1$d</string>
+    <string name="backup_password_mismatch">De wachtwoorden komen niet overeen.</string>
+    <string name="action_generate_password">Wachtwoord genereren</string>
+    <string name="backup_password_generated_hint">Schrijf dit wachtwoord op voordat je verdergaat.</string>
+    <string name="backup_open_title">Back-up openen</string>
+    <string name="backup_open_desc">Voer het wachtwoord in dat bij het exporteren van deze back-up is gekozen.</string>
+    <string name="backup_wrong_password">Onjuist wachtwoord, of het bestand is gewijzigd.</string>
+    <string name="backup_working">Even geduld – dit duurt een paar seconden …</string>
+    <string name="backup_confirm_title">Back-up importeren?</string>
+    <string name="backup_confirm_counts">Tunnels: %1$d · Regels: %2$d</string>
+    <string name="backup_confirm_replaces">%1$s (vervangt de bestaande tunnel)</string>
+    <string name="backup_confirm_text">Je huidige regels en instellingen worden vervangen. Tunnels met dezelfde naam worden overschreven; je andere tunnels blijven behouden.</string>
+    <string name="backup_one_device_warning">Gebruik elke tunnel op één apparaat tegelijk: als dezelfde sleutel op twee telefoons actief is, onderbreken hun verbindingen elkaar steeds. Verwijder de tunnels na de overstap van de oude telefoon.</string>
+    <string name="backup_exported">Back-up opgeslagen (tunnels: %1$d, regels: %2$d). Bewaar het wachtwoord goed.</string>
+    <string name="backup_imported">Back-up geïmporteerd (tunnels: %1$d, regels: %2$d).</string>
+    <string name="backup_failed_no_screen_lock">Stel eerst een schermvergrendeling in (pincode, patroon of wachtwoord). Die beschermt de export van je privésleutels.</string>
+    <string name="backup_failed_not_backup">Dit bestand is geen WG-AutoSwitch-back-up.</string>
+    <string name="backup_failed_newer">Deze back-up is gemaakt met een nieuwere versie van WG-AutoSwitch. Werk eerst de app bij.</string>
+    <string name="backup_failed_invalid">De inhoud van de back-up is ongeldig. Er is niets geïmporteerd.</string>
+    <string name="backup_failed_tunnel_unreadable">Tunnel ‘%1$s’ kon niet worden gelezen, daarom is er geen back-up gemaakt. Open en bewaar hem in de editor, of verwijder hem.</string>
+    <string name="backup_failed_io">Het back-upbestand kon niet worden gelezen of geschreven.</string>
 </resources>

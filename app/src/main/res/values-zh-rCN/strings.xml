@@ -360,4 +360,37 @@
     <string name="confirm_clear_log_text">这将删除此设备本地事件日志中保存的所有记录。</string>
     <string name="confirm_import_rules_title">导入规则备份？</string>
     <string name="confirm_import_rules_text">这将用备份文件中的内容替换当前所有规则和设置。</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">迁移到新手机</string>
+    <string name="settings_transfer_desc">将所有隧道（包括私钥）、所有规则和设置保存到一个文件中，并使用您选择的密码加密。在新手机上使用相同的密码导入该文件。</string>
+    <string name="action_export_backup">全部导出</string>
+    <string name="action_import_backup">全部导入</string>
+    <string name="backup_auth_title">确认是您本人</string>
+    <string name="backup_auth_subtitle">导出私钥前需要验证</string>
+    <string name="backup_password_title">保护备份</string>
+    <string name="backup_password_desc">该文件包含您的私钥。在新手机上需要此密码，且密码无法找回。</string>
+    <string name="backup_password_label">密码</string>
+    <string name="backup_password_repeat_label">重复密码</string>
+    <string name="backup_password_show">显示密码</string>
+    <string name="backup_password_too_short">最少字符数：%1$d</string>
+    <string name="backup_password_mismatch">两次输入的密码不一致。</string>
+    <string name="action_generate_password">生成密码</string>
+    <string name="backup_password_generated_hint">继续之前请记下此密码。</string>
+    <string name="backup_open_title">打开备份</string>
+    <string name="backup_open_desc">请输入导出此备份时设置的密码。</string>
+    <string name="backup_wrong_password">密码错误，或文件已被修改。</string>
+    <string name="backup_working">请稍候，这需要几秒钟 …</string>
+    <string name="backup_confirm_title">导入备份？</string>
+    <string name="backup_confirm_counts">隧道：%1$d · 规则：%2$d</string>
+    <string name="backup_confirm_replaces">%1$s（替换现有隧道）</string>
+    <string name="backup_confirm_text">当前的规则和设置将被替换。同名隧道会被覆盖，其他隧道保持不变。</string>
+    <string name="backup_one_device_warning">每个隧道同一时间只能在一台设备上使用：如果同一密钥在两部手机上同时启用，它们的连接会不断互相中断。迁移完成后请删除旧手机上的隧道。</string>
+    <string name="backup_exported">备份已保存（隧道：%1$d，规则：%2$d）。请妥善保管密码。</string>
+    <string name="backup_imported">备份已导入（隧道：%1$d，规则：%2$d）。</string>
+    <string name="backup_failed_no_screen_lock">请先设置屏幕锁定（PIN 码、图案或密码）。它用于保护私钥的导出。</string>
+    <string name="backup_failed_not_backup">此文件不是 WG-AutoSwitch 备份。</string>
+    <string name="backup_failed_newer">此备份由更新版本的 WG-AutoSwitch 创建。请先更新应用。</string>
+    <string name="backup_failed_invalid">备份内容无效，未导入任何内容。</string>
+    <string name="backup_failed_tunnel_unreadable">无法读取隧道“%1$s”，因此未创建备份。请在编辑器中打开并保存它，或将其删除。</string>
+    <string name="backup_failed_io">无法读取或写入备份文件。</string>
 </resources>

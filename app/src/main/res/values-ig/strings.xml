@@ -360,4 +360,37 @@
     <string name="confirm_clear_log_text">Nke a ga-ewepụ ndekọ niile echekwara na ndekọ mpaghara dị na ngwaọrụ a.</string>
     <string name="confirm_import_rules_title">Bubata nchekwa iwu?</string>
     <string name="confirm_import_rules_text">Nke a ga-eji ihe dị na faịlụ nchekwa dochie iwu na ntọala niile dị ugbu a.</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">Kwaga gaa na ekwentị ọhụrụ</string>
+    <string name="settings_transfer_desc">Na-echekwa ọwa niile tinyere mkpịsị ugodi nzuzo ha, iwu na ntọala niile n’otu faịlụ, nke ejiri okwuntughe ị họọrọ zoo. Bubata faịlụ ahụ na ekwentị ọhụrụ jiri otu okwuntughe ahụ.</string>
+    <string name="action_export_backup">Bupụ ihe niile</string>
+    <string name="action_import_backup">Bubata ihe niile</string>
+    <string name="backup_auth_title">Gosi na ọ bụ gị</string>
+    <string name="backup_auth_subtitle">Achọrọ ya iji bupụ mkpịsị ugodi nzuzo gị</string>
+    <string name="backup_password_title">Chebe nchekwa ahụ</string>
+    <string name="backup_password_desc">Faịlụ a nwere mkpịsị ugodi nzuzo gị. Ị ga-achọ okwuntughe a na ekwentị ọhụrụ – enweghị ike iweghachi ya.</string>
+    <string name="backup_password_label">Okwuntughe</string>
+    <string name="backup_password_repeat_label">Megharịa okwuntughe</string>
+    <string name="backup_password_show">Gosi okwuntughe</string>
+    <string name="backup_password_too_short">Ogologo kacha nta: %1$d</string>
+    <string name="backup_password_mismatch">Okwuntughe ndị ahụ adabaghị.</string>
+    <string name="action_generate_password">Mepụta okwuntughe</string>
+    <string name="backup_password_generated_hint">Dee okwuntughe a tupu ị gaa n’ihu.</string>
+    <string name="backup_open_title">Mepee nchekwa</string>
+    <string name="backup_open_desc">Tinye okwuntughe a họọrọ mgbe e bupụrụ nchekwa a.</string>
+    <string name="backup_wrong_password">Okwuntughe ezighi ezi, ma ọ bụ a gbanwere faịlụ ahụ.</string>
+    <string name="backup_working">Biko chere – nke a na-ewe sekọnd ole na ole …</string>
+    <string name="backup_confirm_title">Bubata nchekwa?</string>
+    <string name="backup_confirm_counts">Ọwa: %1$d · Iwu: %2$d</string>
+    <string name="backup_confirm_replaces">%1$s (na-edochi ọwa dị adị)</string>
+    <string name="backup_confirm_text">A ga-edochi iwu na ntọala gị ugbu a. A ga-edegharị ọwa nwere otu aha; ọwa gị ndị ọzọ ga-anọgide.</string>
+    <string name="backup_one_device_warning">Jiri ọwa ọ bụla naanị n’otu ngwaọrụ n’otu oge: ọ bụrụ na otu mkpịsị ugodi na-arụ ọrụ na ekwentị abụọ, njikọ ha ga na-egbochi ibe ha. Hichapụ ọwa ndị ahụ na ekwentị ochie mgbe ị kwagachara.</string>
+    <string name="backup_exported">Echekwala nchekwa (ọwa: %1$d, iwu: %2$d). Chekwaa okwuntughe ahụ nke ọma.</string>
+    <string name="backup_imported">Ebubatala nchekwa (ọwa: %1$d, iwu: %2$d).</string>
+    <string name="backup_failed_no_screen_lock">Buru ụzọ hazie mkpọchi ihuenyo (PIN, ụkpụrụ ma ọ bụ okwuntughe). Ọ na-echebe mbupụ nke mkpịsị ugodi nzuzo gị.</string>
+    <string name="backup_failed_not_backup">Faịlụ a abụghị nchekwa WG-AutoSwitch.</string>
+    <string name="backup_failed_newer">E mepụtara nchekwa a site na ụdị WG-AutoSwitch ọhụrụ karị. Buru ụzọ melite ngwa ahụ.</string>
+    <string name="backup_failed_invalid">Ihe dị n’ime nchekwa ahụ ezighi ezi. Ọ dịghị ihe ebubatara.</string>
+    <string name="backup_failed_tunnel_unreadable">Enweghị ike ịgụ ọwa “%1$s”, ya mere e meghị nchekwa ọ bụla. Mepee ya ma chekwaa ya na nhazi, ma ọ bụ hichapụ ya.</string>
+    <string name="backup_failed_io">Enweghị ike ịgụ ma ọ bụ ide faịlụ nchekwa ahụ.</string>
 </resources>

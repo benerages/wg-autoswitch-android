@@ -77,6 +77,8 @@ data class UiState(
     val apPicker: ApPickerState? = null,
     val keepaliveImport: KeepaliveImportState? = null,
     val confirmRulesImport: Boolean = false,
+    /** Full backup (tunnels + rules, password-encrypted) dialog, or null. */
+    val backup: BackupDialog? = null,
     val learning: ApLearner.Session? = null,
     /** Prominent disclosure before a location permission prompt (Google Play policy). */
     val locationDisclosure: LocationRequest? = null,
@@ -97,6 +99,12 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun importRules()
     fun confirmImportRules()
     fun dismissImportRules()
+    fun exportBackup()
+    fun importBackup()
+    fun chooseBackupPassword(password: String)
+    fun openBackup(password: String)
+    fun confirmBackupImport()
+    fun dismissBackup()
     fun clearLog()
     fun openAppLanguage()
     fun removeKeepalive(tunnel: String)
@@ -137,6 +145,7 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
     state.keepaliveImport?.let { ka ->
         KeepaliveImportDialog(ka, actions::confirmKeepaliveImport, actions::dismissKeepaliveImport)
     }
+    state.backup?.let { BackupDialogHost(it, actions) }
     if (state.confirmRulesImport) {
         AlertDialog(
             onDismissRequest = actions::dismissImportRules,

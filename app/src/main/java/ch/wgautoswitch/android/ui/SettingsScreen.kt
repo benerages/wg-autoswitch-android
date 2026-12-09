@@ -39,7 +39,7 @@ import ch.wgautoswitch.android.ui.theme.ThemeMode
 
 /**
  * Settings page behind the gear on the status tab: captive-portal handling, Always-on VPN,
- * rules backup, appearance, language (Android 13+) and "About".
+ * full backup for a new phone, rules backup, appearance, language (Android 13+) and "About".
  */
 fun LazyListScope.settingsScreen(
     themeMode: ThemeMode,
@@ -138,6 +138,36 @@ fun LazyListScope.settingsScreen(
                 )
                 OutlinedButton(onClick = actions::openVpnSettings) {
                     Text(stringResource(R.string.action_open_vpn_settings))
+                }
+            }
+        }
+    }
+    item(key = "transfer-title") { SectionTitle(stringResource(R.string.settings_transfer_title)) }
+    item(key = "transfer") {
+        Card(
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.settings_transfer_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ButtonFlow {
+                    OutlinedButton(
+                        onClick = actions::exportBackup,
+                        enabled = !rulesDamaged,
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_export_backup)) }
+                    OutlinedButton(
+                        onClick = actions::importBackup,
+                        contentPadding = CompactButtonPadding,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_import_backup)) }
                 }
             }
         }

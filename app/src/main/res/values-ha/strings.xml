@@ -372,4 +372,37 @@
     <string name="confirm_clear_log_text">Wannan zai goge duk bayanan da aka adana a rajistar wannan na\'ura.</string>
     <string name="confirm_import_rules_title">A shigo da ajiyar dokoki?</string>
     <string name="confirm_import_rules_text">Wannan zai maye gurbin duk dokoki da saitunan da ake da su da abin da ke cikin fayil ɗin ajiyar.</string>
+    <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
+    <string name="settings_transfer_title">Matsa zuwa sabuwar waya</string>
+    <string name="settings_transfer_desc">Yana adana dukkan hanyoyi tare da maɓallan sirrinsu, dukkan dokoki da saituna a fayil ɗaya, wanda aka ɓoye da kalmar sirri da ka zaɓa. Shigo da fayil ɗin a sabuwar waya da kalmar sirri ɗaya.</string>
+    <string name="action_export_backup">Fitar da komai</string>
+    <string name="action_import_backup">Shigo da komai</string>
+    <string name="backup_auth_title">Tabbatar cewa kai ne</string>
+    <string name="backup_auth_subtitle">Ana buƙata don fitar da maɓallan sirrinka</string>
+    <string name="backup_password_title">Kare ajiyar</string>
+    <string name="backup_password_desc">Fayil ɗin yana ɗauke da maɓallan sirrinka. Za ka buƙaci wannan kalmar sirri a sabuwar waya – ba za a iya dawo da ita ba.</string>
+    <string name="backup_password_label">Kalmar sirri</string>
+    <string name="backup_password_repeat_label">Maimaita kalmar sirri</string>
+    <string name="backup_password_show">Nuna kalmar sirri</string>
+    <string name="backup_password_too_short">Mafi ƙarancin tsawo: %1$d</string>
+    <string name="backup_password_mismatch">Kalmomin sirrin ba su yi daidai ba.</string>
+    <string name="action_generate_password">Ƙirƙiri kalmar sirri</string>
+    <string name="backup_password_generated_hint">Rubuta wannan kalmar sirri kafin ka ci gaba.</string>
+    <string name="backup_open_title">Buɗe ajiya</string>
+    <string name="backup_open_desc">Shigar da kalmar sirrin da aka zaɓa lokacin da aka fitar da wannan ajiyar.</string>
+    <string name="backup_wrong_password">Kalmar sirri ba daidai ba ce, ko an canza fayil ɗin.</string>
+    <string name="backup_working">Da fatan za a jira – wannan yana ɗaukar ’yan daƙiƙoƙi …</string>
+    <string name="backup_confirm_title">Shigo da ajiyar?</string>
+    <string name="backup_confirm_counts">Hanyoyi: %1$d · Dokoki: %2$d</string>
+    <string name="backup_confirm_replaces">%1$s (yana maye gurbin hanyar da ake da ita)</string>
+    <string name="backup_confirm_text">Za a maye gurbin dokokinka da saitunanka na yanzu. Za a sake rubuta hanyoyi masu suna ɗaya; sauran hanyoyinka za su kasance.</string>
+    <string name="backup_one_device_warning">Yi amfani da kowace hanya a na’ura ɗaya kawai a lokaci guda: idan maɓalli ɗaya yana aiki a waya biyu, haɗinsu zai riƙa katse juna. Share hanyoyin a tsohuwar waya bayan matsawa.</string>
+    <string name="backup_exported">An adana ajiya (hanyoyi: %1$d, dokoki: %2$d). Ka kiyaye kalmar sirrin sosai.</string>
+    <string name="backup_imported">An shigo da ajiya (hanyoyi: %1$d, dokoki: %2$d).</string>
+    <string name="backup_failed_no_screen_lock">Da farko saita kulle allo (PIN, zane ko kalmar sirri). Yana kare fitar da maɓallan sirrinka.</string>
+    <string name="backup_failed_not_backup">Wannan fayil ba ajiyar WG-AutoSwitch ba ne.</string>
+    <string name="backup_failed_newer">An ƙirƙiri wannan ajiyar da sabon sigar WG-AutoSwitch. Sabunta manhajar da farko.</string>
+    <string name="backup_failed_invalid">Abin da ke cikin ajiyar ba daidai ba ne. Ba a shigo da komai ba.</string>
+    <string name="backup_failed_tunnel_unreadable">Ba a iya karanta hanyar “%1$s” ba, don haka ba a ƙirƙiri ajiya ba. Buɗe ka adana ta a editan, ko ka share ta.</string>
+    <string name="backup_failed_io">Ba a iya karanta ko rubuta fayil ɗin ajiyar ba.</string>
 </resources>

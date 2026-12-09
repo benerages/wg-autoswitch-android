@@ -29,6 +29,7 @@ ALLOWED_PERMISSIONS = {
     "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.ACCESS_BACKGROUND_LOCATION",
     "android.permission.CAMERA",
+    "android.permission.USE_BIOMETRIC",
     # Added by AndroidX for dynamic receivers; signature-level, only usable by this app itself
     PKG + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
 }

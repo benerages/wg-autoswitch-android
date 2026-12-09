@@ -30,6 +30,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
+    <!-- Only to confirm the screen lock before exporting the full backup (private keys) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <!-- Only while scanning a QR code -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
