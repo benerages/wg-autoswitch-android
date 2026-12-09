@@ -437,4 +437,6 @@
     <string name="transfer_many_text">Avec plus de cinq tunnels, le transfert nécessite de nombreux QR codes et un peu de patience. Tout exporter dans un fichier protégé par mot de passe est plus rapide et plus fiable.</string>
     <string name="action_export_file">Exporter en fichier</string>
     <string name="action_qr_anyway">Utiliser quand même les QR codes</string>
+    <string name="transfer_send_intro_text">1. Sur le nouveau téléphone, ouvrez Réglages → « Recevoir par QR code ». Un code s’affiche.\n2. Touchez « Scanner le code » et scannez ce code avec ce téléphone.\n3. Ce téléphone affiche ensuite les codes de transfert : scannez-les avec le nouveau téléphone.</string>
+    <string name="action_scan_receive_code">Scanner le code</string>
 </resources>

@@ -437,4 +437,6 @@
     <string name="transfer_many_text">Con más de cinco túneles, el traspaso necesita muchos códigos QR y algo de paciencia. Exportar todo como archivo protegido con contraseña es más rápido y fiable.</string>
     <string name="action_export_file">Exportar como archivo</string>
     <string name="action_qr_anyway">Usar códigos QR igualmente</string>
+    <string name="transfer_send_intro_text">1. En el teléfono nuevo, abre Ajustes → «Recibir por código QR». Mostrará un código.\n2. Toca «Escanear código» y escanéalo con este teléfono.\n3. Después, este teléfono muestra los códigos de traspaso: escanéalos con el teléfono nuevo.</string>
+    <string name="action_scan_receive_code">Escanear código</string>
 </resources>

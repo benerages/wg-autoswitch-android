@@ -440,4 +440,6 @@
     <string name="transfer_many_text">Com mais de cinco túneis, a transferência precisa de muitos QR codes e um pouco de paciência. Exportar tudo como arquivo protegido por senha é mais rápido e confiável.</string>
     <string name="action_export_file">Exportar como arquivo</string>
     <string name="action_qr_anyway">Usar QR codes mesmo assim</string>
+    <string name="transfer_send_intro_text">1. No celular novo, abra Configurações → “Receber por QR code”. Ele mostra um código.\n2. Toque em “Escanear código” e escaneie esse código com este celular.\n3. Depois, este celular mostra os códigos de transferência – escaneie-os com o celular novo.</string>
+    <string name="action_scan_receive_code">Escanear código</string>
 </resources>

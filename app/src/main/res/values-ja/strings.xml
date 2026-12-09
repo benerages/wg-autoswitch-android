@@ -415,4 +415,6 @@
     <string name="transfer_many_text">トンネルが5つを超えると、転送に多くのQRコードが必要になり時間がかかります。パスワードで保護されたファイルとしてすべてエクスポートする方が速く確実です。</string>
     <string name="action_export_file">ファイルとしてエクスポート</string>
     <string name="action_qr_anyway">QRコードで続ける</string>
+    <string name="transfer_send_intro_text">1. 新しいスマートフォンで 設定 →「QRコードで受信」を開きます。コードが表示されます。\n2.「コードをスキャン」をタップし、このスマートフォンでそのコードをスキャンします。\n3. するとこのスマートフォンに転送用コードが表示されます。新しいスマートフォンでスキャンしてください。</string>
+    <string name="action_scan_receive_code">コードをスキャン</string>
 </resources>

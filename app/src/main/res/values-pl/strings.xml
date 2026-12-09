@@ -447,4 +447,6 @@
     <string name="transfer_many_text">Przy więcej niż pięciu tunelach przeniesienie wymaga wielu kodów QR i nieco cierpliwości. Eksport wszystkiego do pliku chronionego hasłem jest szybszy i pewniejszy.</string>
     <string name="action_export_file">Eksportuj jako plik</string>
     <string name="action_qr_anyway">Mimo to użyj kodów QR</string>
+    <string name="transfer_send_intro_text">1. Na nowym telefonie otwórz Ustawienia → „Odbierz przez kod QR”. Pojawi się kod.\n2. Dotknij „Zeskanuj kod” i zeskanuj go tym telefonem.\n3. Następnie ten telefon pokaże kody przeniesienia – zeskanuj je nowym telefonem.</string>
+    <string name="action_scan_receive_code">Zeskanuj kod</string>
 </resources>

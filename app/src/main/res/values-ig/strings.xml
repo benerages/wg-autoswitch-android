@@ -414,4 +414,6 @@
     <string name="transfer_many_text">Mgbe ọwa karịrị ise, nnyefe ahụ chọrọ ọtụtụ koodu QR na ntakịrị ndidi. Ibupụ ihe niile dịka faịlụ e ji okwuntughe chebe dị ngwa ma dị ntụkwasị obi karị.</string>
     <string name="action_export_file">Bupụ dịka faịlụ</string>
     <string name="action_qr_anyway">Jiri koodu QR n’agbanyeghị</string>
+    <string name="transfer_send_intro_text">1. Na ekwentị ọhụrụ, mepee Ntọala → “Nata site na koodu QR”. Ọ ga-egosi koodu.\n2. Pịa “Nyochaa koodu” ma jiri ekwentị a nyochaa koodu ahụ.\n3. Mgbe ahụ ekwentị a ga-egosi koodu nnyefe – jiri ekwentị ọhụrụ nyochaa ha.</string>
+    <string name="action_scan_receive_code">Nyochaa koodu</string>
 </resources>

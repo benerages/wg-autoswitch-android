@@ -414,4 +414,6 @@
     <string name="transfer_many_text">隧道超过五个时，传输需要很多二维码，也需要一些耐心。将全部内容导出为受密码保护的文件更快、更可靠。</string>
     <string name="action_export_file">导出为文件</string>
     <string name="action_qr_anyway">仍使用二维码</string>
+    <string name="transfer_send_intro_text">1. 在新手机上打开 设置 →“通过二维码接收”，会显示一个二维码。\n2. 点按“扫描二维码”，用本手机扫描该二维码。\n3. 然后本手机会显示传输二维码，请用新手机扫描。</string>
+    <string name="action_scan_receive_code">扫描二维码</string>
 </resources>

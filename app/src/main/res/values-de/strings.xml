@@ -426,4 +426,6 @@
     <string name="transfer_many_text">Bei mehr als fünf Tunneln braucht die Übertragung viele QR-Codes und etwas Geduld. Alles als passwortgeschützte Datei zu exportieren ist schneller und zuverlässiger.</string>
     <string name="action_export_file">Als Datei exportieren</string>
     <string name="action_qr_anyway">Trotzdem per QR-Code</string>
+    <string name="transfer_send_intro_text">1. Öffne auf dem neuen Handy Einstellungen → „Per QR-Code empfangen“. Es zeigt einen Code.\n2. Tippe auf „Code scannen“ und scanne diesen Code mit diesem Handy.\n3. Danach zeigt dieses Handy die Übertragungscodes – scanne sie mit dem neuen Handy.</string>
+    <string name="action_scan_receive_code">Code scannen</string>
 </resources>

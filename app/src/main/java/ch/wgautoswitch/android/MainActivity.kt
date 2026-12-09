@@ -719,16 +719,16 @@ class MainActivity : ComponentActivity(), MainActions {
         runIo {
             val count = tunnelStore.names().size
             postMain {
-                if (count > TransferQr.RECOMMENDED_MAX_TUNNELS) {
-                    update { it.copy(backup = BackupDialog.QrManyTunnels, message = null) }
-                } else {
-                    startSendTransfer()
-                }
+                val next = if (count > TransferQr.RECOMMENDED_MAX_TUNNELS) BackupDialog.QrManyTunnels else BackupDialog.SendIntro
+                update { it.copy(backup = next, message = null) }
             }
         }
     }
 
-    override fun sendTransferAnyway() {
+    override fun sendTransferAnyway() = update { it.copy(backup = BackupDialog.SendIntro) }
+
+    /** After the explanation: screen lock, then the camera for the new phone's receive code. */
+    override fun scanReceiveCode() {
         update { it.copy(backup = null) }
         startSendTransfer()
     }
@@ -850,7 +850,7 @@ class MainActivity : ComponentActivity(), MainActions {
         is BackupDialog.ImportPassword -> d.takeIf { retained.backupBlob != null }
         is BackupDialog.ImportConfirm -> d.takeIf { retained.pendingBackup != null }
         is BackupDialog.ReceiveKey -> d.takeIf { retained.transferKey != null }
-        is BackupDialog.SendCodes, BackupDialog.QrManyTunnels -> d
+        is BackupDialog.SendCodes, BackupDialog.QrManyTunnels, BackupDialog.SendIntro -> d
         // The running job reports to the destroyed activity: start over
         BackupDialog.Working, null -> null
     }

@@ -426,4 +426,6 @@
     <string name="transfer_many_text">Met meer dan vijf tunnels zijn er veel QR-codes en wat geduld nodig. Alles exporteren als met een wachtwoord beveiligd bestand is sneller en betrouwbaarder.</string>
     <string name="action_export_file">Exporteren als bestand</string>
     <string name="action_qr_anyway">Toch QR-codes gebruiken</string>
+    <string name="transfer_send_intro_text">1. Open op de nieuwe telefoon Instellingen → ‘Ontvangen via QR-code’. Er verschijnt een code.\n2. Tik op ‘Code scannen’ en scan die code met deze telefoon.\n3. Daarna toont deze telefoon de overdrachtscodes – scan ze met de nieuwe telefoon.</string>
+    <string name="action_scan_receive_code">Code scannen</string>
 </resources>

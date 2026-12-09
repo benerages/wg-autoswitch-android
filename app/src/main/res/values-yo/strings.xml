@@ -415,4 +415,6 @@
     <string name="transfer_many_text">Bí àwọn tunnel bá ju márùn-ún lọ, ìṣílọ náà nílò ọ̀pọ̀ kóòdù QR àti sùúrù díẹ̀. Gbígbé gbogbo rẹ̀ jáde gẹ́gẹ́ bí fáìlì tí ọ̀rọ̀ aṣínà dáàbò bò yára jù, ó sì ṣeé gbẹ́kẹ̀lé jù.</string>
     <string name="action_export_file">Gbé jáde gẹ́gẹ́ bí fáìlì</string>
     <string name="action_qr_anyway">Lo àwọn kóòdù QR síbẹ̀</string>
+    <string name="transfer_send_intro_text">1. Lórí fóònù tuntun, ṣí Ètò → “Gbà nípasẹ̀ kóòdù QR”. Yóò fi kóòdù kan hàn.\n2. Tẹ “Ṣàyẹ̀wò kóòdù” kí o sì fi fóònù yìí ṣàyẹ̀wò kóòdù náà.\n3. Lẹ́yìn náà fóònù yìí yóò fi àwọn kóòdù ìṣílọ hàn – fi fóònù tuntun ṣàyẹ̀wò wọn.</string>
+    <string name="action_scan_receive_code">Ṣàyẹ̀wò kóòdù</string>
 </resources>

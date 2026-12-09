@@ -428,4 +428,6 @@
     <string name="transfer_many_text">With more than five tunnels, the transfer needs many QR codes and some patience. Exporting everything as a password-protected file is faster and more reliable.</string>
     <string name="action_export_file">Export as file</string>
     <string name="action_qr_anyway">Use QR codes anyway</string>
+    <string name="transfer_send_intro_text">1. On the new phone, open Settings → “Receive by QR code”. It shows a code.\n2. Tap “Scan code” and scan that code with this phone.\n3. This phone then shows the transfer codes – scan them with the new phone.</string>
+    <string name="action_scan_receive_code">Scan code</string>
 </resources>

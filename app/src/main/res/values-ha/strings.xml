@@ -426,4 +426,6 @@
     <string name="transfer_many_text">Idan hanyoyi sun fi biyar, matsawar tana buƙatar lambobin QR da yawa da ɗan haƙuri. Fitar da komai a matsayin fayil mai kalmar sirri ya fi sauri kuma ya fi aminci.</string>
     <string name="action_export_file">Fitar a matsayin fayil</string>
     <string name="action_qr_anyway">Yi amfani da lambobin QR duk da haka</string>
+    <string name="transfer_send_intro_text">1. A sabuwar waya, buɗe Saituna → “Karɓa ta lambar QR”. Za ta nuna lamba.\n2. Danna “Duba lamba” ka duba wannan lambar da wannan wayar.\n3. Sannan wannan wayar za ta nuna lambobin matsawa – duba su da sabuwar waya.</string>
+    <string name="action_scan_receive_code">Duba lamba</string>
 </resources>
