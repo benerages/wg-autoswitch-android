@@ -374,11 +374,15 @@
     <string name="confirm_import_rules_text">Hiermee worden alle bestaande regels en instellingen vervangen door de inhoud van het back-upbestand.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Overstappen naar een nieuwe telefoon</string>
-    <string name="settings_transfer_file_heading">Met bestand en wachtwoord</string>
-    <string name="settings_transfer_qr_heading">Via QR-code, van telefoon naar telefoon</string>
-    <string name="settings_transfer_desc">Slaat alle tunnels inclusief privésleutels, alle regels en instellingen op in één bestand, versleuteld met een wachtwoord naar keuze. Importeer het bestand op de nieuwe telefoon met hetzelfde wachtwoord.</string>
+    <string name="settings_transfer_desc">Zet alle tunnels inclusief privésleutels, alle regels en instellingen over naar een nieuwe telefoon – als met een wachtwoord versleuteld bestand of rechtstreeks via QR-code. Exporteer op de oude telefoon, importeer op de nieuwe.</string>
     <string name="action_export_backup">Alles exporteren</string>
     <string name="action_import_backup">Alles importeren</string>
+    <string name="transfer_option_file">Bestand met wachtwoord</string>
+    <string name="transfer_option_qr">QR-code</string>
+    <string name="transfer_export_file_desc">Een versleuteld bestand dat je naar de nieuwe telefoon kopieert. Voor elk aantal tunnels.</string>
+    <string name="transfer_export_qr_desc">Rechtstreeks naar de nieuwe telefoon, zonder bestand of wachtwoord. Het best voor een paar tunnels. Open eerst ‘Alles importeren’ → ‘QR-code’ op de nieuwe telefoon.</string>
+    <string name="transfer_import_file_desc">Kies het back-upbestand van de oude telefoon en voer het wachtwoord in.</string>
+    <string name="transfer_import_qr_desc">Toont een code die de oude telefoon scant. Open daar ‘Alles exporteren’ → ‘QR-code’.</string>
     <string name="backup_auth_title">Bevestig dat jij het bent</string>
     <string name="backup_auth_subtitle">Nodig om je privésleutels te exporteren</string>
     <string name="backup_password_title">Back-up beveiligen</string>
@@ -408,11 +412,8 @@
     <string name="backup_failed_tunnel_unreadable">Tunnel ‘%1$s’ kon niet worden gelezen, daarom is er geen back-up gemaakt. Open en bewaar hem in de editor, of verwijder hem.</string>
     <string name="backup_failed_io">Het back-upbestand kon niet worden gelezen of geschreven.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Zonder bestand of wachtwoord. Tik eerst op de nieuwe telefoon op ‘Ontvangen via QR-code’.</string>
-    <string name="action_send_qr">Verzenden via QR-code</string>
-    <string name="action_receive_qr">Ontvangen via QR-code</string>
     <string name="transfer_receive_title">Ontvangen van de oude telefoon</string>
-    <string name="transfer_receive_text">1. Open op de oude telefoon Instellingen → ‘Verzenden via QR-code’ en scan deze code.\n2. Tik daarna op ‘Codes scannen’ en richt deze telefoon op het scherm van de oude.</string>
+    <string name="transfer_receive_text">1. Open op de oude telefoon Instellingen → ‘Alles exporteren’ → ‘QR-code’ en scan deze code.\n2. Tik daarna op ‘Codes scannen’ en richt deze telefoon op het scherm van de oude.</string>
     <string name="action_scan_codes">Codes scannen</string>
     <string name="transfer_send_title">Verzenden naar de nieuwe telefoon</string>
     <string name="transfer_send_text">Richt de nieuwe telefoon op deze codes. Ze wisselen vanzelf tot alles is ontvangen. Alleen de nieuwe telefoon kan ze ontsleutelen.</string>
@@ -421,13 +422,13 @@
     <string name="transfer_scan_key_prompt">Scan de code op de nieuwe telefoon</string>
     <string name="transfer_scan_prompt">Richt de camera op de codes van de oude telefoon</string>
     <string name="transfer_scan_progress">Ontvangen: %1$d / %2$d</string>
-    <string name="transfer_failed_not_receive_code">Dit is geen ontvangstcode. Tik op de nieuwe telefoon op ‘Ontvangen via QR-code’ en scan de code die daar staat.</string>
-    <string name="transfer_failed_other_receive_code">Deze codes zijn gemaakt voor een andere ontvangstcode. Start op de oude telefoon opnieuw ‘Verzenden via QR-code’ en scan de code die nu op deze telefoon staat.</string>
+    <string name="transfer_failed_not_receive_code">Dit is geen ontvangstcode. Tik op de nieuwe telefoon op ‘Alles importeren’ → ‘QR-code’ en scan de code die daar staat.</string>
+    <string name="transfer_failed_other_receive_code">Deze codes zijn gemaakt voor een andere ontvangstcode. Start op de oude telefoon opnieuw ‘Alles exporteren’ → ‘QR-code’ en scan de code die nu op deze telefoon staat.</string>
     <string name="transfer_failed_too_large">Te veel gegevens voor QR-codes. Gebruik ‘Alles exporteren’ en kopieer het bestand.</string>
     <string name="transfer_many_title">Beter via een bestand</string>
     <string name="transfer_many_text">Met meer dan vijf tunnels zijn er veel QR-codes en wat geduld nodig. Alles exporteren als met een wachtwoord beveiligd bestand is sneller en betrouwbaarder.</string>
     <string name="action_export_file">Exporteren als bestand</string>
     <string name="action_qr_anyway">Toch QR-codes gebruiken</string>
-    <string name="transfer_send_intro_text">1. Open op de nieuwe telefoon Instellingen → ‘Ontvangen via QR-code’. Er verschijnt een code.\n2. Tik op ‘Code scannen’ en scan die code met deze telefoon.\n3. Daarna toont deze telefoon de overdrachtscodes – scan ze met de nieuwe telefoon.</string>
+    <string name="transfer_send_intro_text">1. Open op de nieuwe telefoon Instellingen → ‘Alles importeren’ → ‘QR-code’. Er verschijnt een code.\n2. Tik op ‘Code scannen’ en scan die code met deze telefoon.\n3. Daarna toont deze telefoon de overdrachtscodes – scan ze met de nieuwe telefoon.</string>
     <string name="action_scan_receive_code">Code scannen</string>
 </resources>

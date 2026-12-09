@@ -363,11 +363,15 @@
     <string name="confirm_import_rules_text">Eyi yoo rọpo gbogbo awọn ofin ati eto ti o wa tẹlẹ pẹlu akoonu faili afẹyinti naa.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Ṣí lọ sí fóònù tuntun</string>
-    <string name="settings_transfer_file_heading">Pẹ̀lú fáìlì àti ọ̀rọ̀ aṣínà</string>
-    <string name="settings_transfer_qr_heading">Nípasẹ̀ kóòdù QR, láti fóònù sí fóònù</string>
-    <string name="settings_transfer_desc">Ó ń fi gbogbo àwọn tunnel pẹ̀lú kọ́kọ́rọ́ ìkọ̀kọ̀ wọn, gbogbo àwọn òfin àti ètò pamọ́ sínú fáìlì kan, tí a fi ọ̀rọ̀ aṣínà tí o yàn pa àṣírí rẹ̀ mọ́. Gbé fáìlì náà wọlé sórí fóònù tuntun pẹ̀lú ọ̀rọ̀ aṣínà kan náà.</string>
+    <string name="settings_transfer_desc">Ó ń gbé gbogbo àwọn tunnel pẹ̀lú kọ́kọ́rọ́ ìkọ̀kọ̀ wọn, gbogbo àwọn òfin àti ètò lọ sí fóònù tuntun – gẹ́gẹ́ bí fáìlì tí a fi ọ̀rọ̀ aṣínà pa àṣírí rẹ̀ mọ́ tàbí tààrà nípasẹ̀ kóòdù QR. Gbé jáde lórí fóònù àtijọ́, gbé wọlé lórí tuntun.</string>
     <string name="action_export_backup">Gbé gbogbo rẹ̀ jáde</string>
     <string name="action_import_backup">Gbé gbogbo rẹ̀ wọlé</string>
+    <string name="transfer_option_file">Fáìlì pẹ̀lú ọ̀rọ̀ aṣínà</string>
+    <string name="transfer_option_qr">Kóòdù QR</string>
+    <string name="transfer_export_file_desc">Fáìlì tí a pa àṣírí rẹ̀ mọ́ tí o máa dà kọ sí fóònù tuntun. Fún iye tunnel èyíkéyìí.</string>
+    <string name="transfer_export_qr_desc">Tààrà sí fóònù tuntun, láìsí fáìlì tàbí ọ̀rọ̀ aṣínà. Ó dára jù fún tunnel díẹ̀. Kọ́kọ́ ṣí “Gbé gbogbo rẹ̀ wọlé” → “Kóòdù QR” lórí fóònù tuntun.</string>
+    <string name="transfer_import_file_desc">Yan fáìlì ìpamọ́ fóònù àtijọ́ kí o sì tẹ ọ̀rọ̀ aṣínà rẹ̀.</string>
+    <string name="transfer_import_qr_desc">Ó ń fi kóòdù kan hàn tí fóònù àtijọ́ yóò ṣàyẹ̀wò. Níbẹ̀, ṣí “Gbé gbogbo rẹ̀ jáde” → “Kóòdù QR”.</string>
     <string name="backup_auth_title">Jẹ́rìí pé ìwọ ni</string>
     <string name="backup_auth_subtitle">Ó pọndandan láti gbé kọ́kọ́rọ́ ìkọ̀kọ̀ rẹ jáde</string>
     <string name="backup_password_title">Dáàbò bo àfipamọ́ náà</string>
@@ -397,11 +401,8 @@
     <string name="backup_failed_tunnel_unreadable">A kò lè ka tunnel “%1$s”, nítorí náà a kò ṣẹ̀dá àfipamọ́ kankan. Ṣí i kí o sì fi pamọ́ nínú olóòtú, tàbí pa á rẹ́.</string>
     <string name="backup_failed_io">A kò lè ka tàbí kọ fáìlì àfipamọ́ náà.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Láìsí fáìlì tàbí ọ̀rọ̀ aṣínà. Kọ́kọ́ tẹ “Gbà nípasẹ̀ kóòdù QR” lórí fóònù tuntun.</string>
-    <string name="action_send_qr">Fi ránṣẹ́ nípasẹ̀ kóòdù QR</string>
-    <string name="action_receive_qr">Gbà nípasẹ̀ kóòdù QR</string>
     <string name="transfer_receive_title">Gbà láti fóònù àtijọ́</string>
-    <string name="transfer_receive_text">1. Lórí fóònù àtijọ́, ṣí Ètò → “Fi ránṣẹ́ nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù yìí.\n2. Lẹ́yìn náà tẹ “Ṣàyẹ̀wò àwọn kóòdù” kí o sì dojú fóònù yìí kọ ojú-ìbojú fóònù àtijọ́.</string>
+    <string name="transfer_receive_text">1. Lórí fóònù àtijọ́, ṣí Ètò → “Gbé gbogbo rẹ̀ jáde” → “Kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù yìí.\n2. Lẹ́yìn náà tẹ “Ṣàyẹ̀wò àwọn kóòdù” kí o sì dojú fóònù yìí kọ ojú-ìbojú fóònù àtijọ́.</string>
     <string name="action_scan_codes">Ṣàyẹ̀wò àwọn kóòdù</string>
     <string name="transfer_send_title">Fi ránṣẹ́ sí fóònù tuntun</string>
     <string name="transfer_send_text">Dojú fóònù tuntun kọ àwọn kóòdù wọ̀nyí. Wọ́n ń yí padà fúnra wọn títí a ó fi gba gbogbo wọn. Fóònù tuntun nìkan ló lè ṣí wọn.</string>
@@ -410,13 +411,13 @@
     <string name="transfer_scan_key_prompt">Ṣàyẹ̀wò kóòdù tó hàn lórí fóònù tuntun</string>
     <string name="transfer_scan_prompt">Dojú kámẹ́rà kọ àwọn kóòdù fóònù àtijọ́</string>
     <string name="transfer_scan_progress">A ti gbà: %1$d / %2$d</string>
-    <string name="transfer_failed_not_receive_code">Èyí kì í ṣe kóòdù ìgbàwọlé. Lórí fóònù tuntun, tẹ “Gbà nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó hàn níbẹ̀.</string>
-    <string name="transfer_failed_other_receive_code">A ṣe àwọn kóòdù wọ̀nyí fún kóòdù ìgbàwọlé mìíràn. Lórí fóònù àtijọ́, tún bẹ̀rẹ̀ “Fi ránṣẹ́ nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó ń hàn lórí fóònù yìí báyìí.</string>
+    <string name="transfer_failed_not_receive_code">Èyí kì í ṣe kóòdù ìgbàwọlé. Lórí fóònù tuntun, tẹ “Gbé gbogbo rẹ̀ wọlé” → “Kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó hàn níbẹ̀.</string>
+    <string name="transfer_failed_other_receive_code">A ṣe àwọn kóòdù wọ̀nyí fún kóòdù ìgbàwọlé mìíràn. Lórí fóònù àtijọ́, tún bẹ̀rẹ̀ “Gbé gbogbo rẹ̀ jáde” → “Kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó ń hàn lórí fóònù yìí báyìí.</string>
     <string name="transfer_failed_too_large">Dátà ti pọ̀ jù fún àwọn kóòdù QR. Lo “Gbé gbogbo rẹ̀ jáde” kí o sì da fáìlì náà kọ.</string>
     <string name="transfer_many_title">Ó dára jù láti lo fáìlì</string>
     <string name="transfer_many_text">Bí àwọn tunnel bá ju márùn-ún lọ, ìṣílọ náà nílò ọ̀pọ̀ kóòdù QR àti sùúrù díẹ̀. Gbígbé gbogbo rẹ̀ jáde gẹ́gẹ́ bí fáìlì tí ọ̀rọ̀ aṣínà dáàbò bò yára jù, ó sì ṣeé gbẹ́kẹ̀lé jù.</string>
     <string name="action_export_file">Gbé jáde gẹ́gẹ́ bí fáìlì</string>
     <string name="action_qr_anyway">Lo àwọn kóòdù QR síbẹ̀</string>
-    <string name="transfer_send_intro_text">1. Lórí fóònù tuntun, ṣí Ètò → “Gbà nípasẹ̀ kóòdù QR”. Yóò fi kóòdù kan hàn.\n2. Tẹ “Ṣàyẹ̀wò kóòdù” kí o sì fi fóònù yìí ṣàyẹ̀wò kóòdù náà.\n3. Lẹ́yìn náà fóònù yìí yóò fi àwọn kóòdù ìṣílọ hàn – fi fóònù tuntun ṣàyẹ̀wò wọn.</string>
+    <string name="transfer_send_intro_text">1. Lórí fóònù tuntun, ṣí Ètò → “Gbé gbogbo rẹ̀ wọlé” → “Kóòdù QR”. Yóò fi kóòdù kan hàn.\n2. Tẹ “Ṣàyẹ̀wò kóòdù” kí o sì fi fóònù yìí ṣàyẹ̀wò kóòdù náà.\n3. Lẹ́yìn náà fóònù yìí yóò fi àwọn kóòdù ìṣílọ hàn – fi fóònù tuntun ṣàyẹ̀wò wọn.</string>
     <string name="action_scan_receive_code">Ṣàyẹ̀wò kóòdù</string>
 </resources>

@@ -36,7 +36,7 @@ device to read the code and are neither stored nor transmitted.
 
 ### Full backup and screen lock
 
-Only when you tap "Export everything", the app writes all tunnels (including private keys),
+Only when you tap "Export everything" → "File with password", the app writes all tunnels (including private keys),
 rules and settings into one file at a location **you** choose. Before that, Android asks for
 your screen lock (fingerprint, face or PIN/pattern/password; the app only learns whether it
 succeeded). The file is encrypted with AES-256-GCM using a key derived from a password you
@@ -44,7 +44,7 @@ choose (PBKDF2-HMAC-SHA256, 600 000 iterations); the developer cannot open it, a
 password cannot be recovered. What happens to the file afterwards (for example, copying it
 to your new phone) is up to you.
 
-"Send by QR code" transfers the same content directly to your new phone, also only after the
+"Export everything" → "QR code" transfers the same content directly to your new phone, also only after the
 screen lock. The new phone shows a one-time key; the old phone encrypts everything for exactly
 that key (ECDH P-256, AES-256-GCM) and shows the result as QR codes on its screen. Nothing is
 sent over a network, no file is written, and only the new phone can decrypt the codes.
@@ -118,7 +118,7 @@ werden auf dem Gerät ausgewertet und weder gespeichert noch übertragen.
 
 ### Vollständige Sicherung und Displaysperre
 
-Nur wenn du auf „Alles exportieren“ tippst, schreibt die App alle Tunnel (inkl. privater
+Nur wenn du auf „Alles exportieren“ → „Datei mit Passwort“ tippst, schreibt die App alle Tunnel (inkl. privater
 Schlüssel), Regeln und Einstellungen in eine Datei an einem Ort, den **du** wählst. Vorher
 fragt Android nach deiner Displaysperre (Fingerabdruck, Gesicht oder PIN/Muster/Passwort; die
 App erfährt nur, ob sie erfolgreich war). Die Datei ist mit AES-256-GCM verschlüsselt, mit
@@ -127,7 +127,7 @@ Entwickler kann sie nicht öffnen, und ein vergessenes Passwort lässt sich nich
 wiederherstellen. Was danach mit der Datei geschieht (etwa das Kopieren auf dein neues
 Handy), bestimmst du.
 
-„Per QR-Code senden“ überträgt denselben Inhalt direkt auf dein neues Handy, ebenfalls erst
+„Alles exportieren“ → „QR-Code“ überträgt denselben Inhalt direkt auf dein neues Handy, ebenfalls erst
 nach der Displaysperre. Das neue Handy zeigt einen Einmal-Schlüssel; das alte verschlüsselt
 alles genau für diesen Schlüssel (ECDH P-256, AES-256-GCM) und zeigt das Ergebnis als QR-Codes
 auf dem Bildschirm. Es wird nichts über ein Netzwerk gesendet, keine Datei geschrieben, und nur

@@ -156,20 +156,17 @@ fun LazyListScope.settingsScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TransferPart(
-                    title = stringResource(R.string.settings_transfer_file_heading),
-                    text = stringResource(R.string.settings_transfer_desc),
+                Text(
+                    stringResource(R.string.settings_transfer_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TransferButton(stringResource(R.string.action_export_backup), actions::exportBackup, enabled = !rulesDamaged)
-                    TransferButton(stringResource(R.string.action_import_backup), actions::importBackup)
-                }
-                HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                TransferPart(
-                    title = stringResource(R.string.settings_transfer_qr_heading),
-                    text = stringResource(R.string.settings_transfer_qr_desc),
-                ) {
-                    TransferButton(stringResource(R.string.action_send_qr), actions::sendTransfer, enabled = !rulesDamaged)
-                    TransferButton(stringResource(R.string.action_receive_qr), actions::receiveTransfer)
+                    TransferButton(stringResource(R.string.action_export_backup), actions::chooseExport, enabled = !rulesDamaged)
+                    TransferButton(stringResource(R.string.action_import_backup), actions::chooseImport)
                 }
             }
         }
@@ -238,28 +235,7 @@ fun LazyListScope.settingsScreen(
     }
 }
 
-/**
- * One way of moving to a new phone: a small heading, its explanation and two buttons side by side.
- * The buttons share the row equally and always have the same height, even when a long label wraps.
- */
-@Composable
-private fun TransferPart(title: String, text: String, buttons: @Composable RowScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        content = buttons,
-    )
-}
-
+/** Export or import: both share the row equally and keep the same height when a label wraps. */
 @Composable
 private fun RowScope.TransferButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
     OutlinedButton(

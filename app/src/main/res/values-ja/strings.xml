@@ -363,11 +363,15 @@
     <string name="confirm_import_rules_text">現在のすべてのルールと設定がバックアップファイルの内容に置き換わります。</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">新しいスマートフォンへ移行</string>
-    <string name="settings_transfer_file_heading">ファイルとパスワードで</string>
-    <string name="settings_transfer_qr_heading">QRコードで（スマートフォン同士）</string>
-    <string name="settings_transfer_desc">すべてのトンネル（秘密鍵を含む）、すべてのルールと設定を1つのファイルに保存し、あなたが選んだパスワードで暗号化します。新しいスマートフォンで同じパスワードを使ってインポートしてください。</string>
+    <string name="settings_transfer_desc">すべてのトンネル（秘密鍵を含む）、すべてのルールと設定を新しいスマートフォンに移行します。パスワードで暗号化したファイル、またはQRコードで直接移行できます。古いスマートフォンでエクスポートし、新しいスマートフォンでインポートしてください。</string>
     <string name="action_export_backup">すべてエクスポート</string>
     <string name="action_import_backup">すべてインポート</string>
+    <string name="transfer_option_file">パスワード付きファイル</string>
+    <string name="transfer_option_qr">QRコード</string>
+    <string name="transfer_export_file_desc">新しいスマートフォンにコピーする暗号化ファイルです。トンネルの数に制限はありません。</string>
+    <string name="transfer_export_qr_desc">ファイルもパスワードも使わず、新しいスマートフォンへ直接送ります。トンネルが少ない場合に最適です。先に新しいスマートフォンで「すべてインポート」→「QRコード」を開いてください。</string>
+    <string name="transfer_import_file_desc">古いスマートフォンのバックアップファイルを選び、そのパスワードを入力します。</string>
+    <string name="transfer_import_qr_desc">古いスマートフォンでスキャンするコードを表示します。古いスマートフォンで「すべてエクスポート」→「QRコード」を開いてください。</string>
     <string name="backup_auth_title">本人確認</string>
     <string name="backup_auth_subtitle">秘密鍵をエクスポートするために必要です</string>
     <string name="backup_password_title">バックアップを保護</string>
@@ -397,11 +401,8 @@
     <string name="backup_failed_tunnel_unreadable">トンネル「%1$s」を読み取れなかったため、バックアップは作成されませんでした。エディタで開いて保存するか、削除してください。</string>
     <string name="backup_failed_io">バックアップファイルを読み書きできませんでした。</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">ファイルもパスワードも不要です。まず新しいスマートフォンで「QRコードで受信」をタップしてください。</string>
-    <string name="action_send_qr">QRコードで送信</string>
-    <string name="action_receive_qr">QRコードで受信</string>
     <string name="transfer_receive_title">古いスマートフォンから受信</string>
-    <string name="transfer_receive_text">1. 古いスマートフォンで 設定 →「QRコードで送信」を開き、このコードをスキャンします。\n2. 次に「コードをスキャン」をタップし、このスマートフォンを古いスマートフォンの画面に向けます。</string>
+    <string name="transfer_receive_text">1. 古いスマートフォンで 設定 →「すべてエクスポート」→「QRコード」を開き、このコードをスキャンします。\n2. 次に「コードをスキャン」をタップし、このスマートフォンを古いスマートフォンの画面に向けます。</string>
     <string name="action_scan_codes">コードをスキャン</string>
     <string name="transfer_send_title">新しいスマートフォンへ送信</string>
     <string name="transfer_send_text">新しいスマートフォンをこれらのコードに向けてください。すべて受信されるまで自動で切り替わります。復号できるのは新しいスマートフォンだけです。</string>
@@ -410,13 +411,13 @@
     <string name="transfer_scan_key_prompt">新しいスマートフォンに表示されたコードをスキャン</string>
     <string name="transfer_scan_prompt">古いスマートフォンのコードにカメラを向けてください</string>
     <string name="transfer_scan_progress">受信済み：%1$d / %2$d</string>
-    <string name="transfer_failed_not_receive_code">これは受信用コードではありません。新しいスマートフォンで「QRコードで受信」をタップし、表示されたコードをスキャンしてください。</string>
-    <string name="transfer_failed_other_receive_code">これらのコードは別の受信用コード向けに作成されました。古いスマートフォンで「QRコードで送信」をやり直し、このスマートフォンに今表示されているコードをスキャンしてください。</string>
+    <string name="transfer_failed_not_receive_code">これは受信用コードではありません。新しいスマートフォンで「すべてインポート」→「QRコード」をタップし、表示されたコードをスキャンしてください。</string>
+    <string name="transfer_failed_other_receive_code">これらのコードは別の受信用コード向けに作成されました。古いスマートフォンで「すべてエクスポート」→「QRコード」をやり直し、このスマートフォンに今表示されているコードをスキャンしてください。</string>
     <string name="transfer_failed_too_large">QRコードで送るにはデータが多すぎます。「すべてエクスポート」でファイルをコピーしてください。</string>
     <string name="transfer_many_title">ファイルの使用をおすすめします</string>
     <string name="transfer_many_text">トンネルが5つを超えると、転送に多くのQRコードが必要になり時間がかかります。パスワードで保護されたファイルとしてすべてエクスポートする方が速く確実です。</string>
     <string name="action_export_file">ファイルとしてエクスポート</string>
     <string name="action_qr_anyway">QRコードで続ける</string>
-    <string name="transfer_send_intro_text">1. 新しいスマートフォンで 設定 →「QRコードで受信」を開きます。コードが表示されます。\n2.「コードをスキャン」をタップし、このスマートフォンでそのコードをスキャンします。\n3. するとこのスマートフォンに転送用コードが表示されます。新しいスマートフォンでスキャンしてください。</string>
+    <string name="transfer_send_intro_text">1. 新しいスマートフォンで 設定 →「すべてインポート」→「QRコード」を開きます。コードが表示されます。\n2.「コードをスキャン」をタップし、このスマートフォンでそのコードをスキャンします。\n3. するとこのスマートフォンに転送用コードが表示されます。新しいスマートフォンでスキャンしてください。</string>
     <string name="action_scan_receive_code">コードをスキャン</string>
 </resources>

@@ -532,7 +532,14 @@ class MainActivity : ComponentActivity(), MainActions {
     // ------------------------------------------------------------ full backup (new phone)
 
     /** Export needs the screen lock: the file carries every private key. */
+    /** "Export everything": choose between the password file and the QR transfer. */
+    override fun chooseExport() = update { it.copy(backup = BackupDialog.ExportChoice, message = null) }
+
+    /** "Import everything": choose between the password file and the QR transfer. */
+    override fun chooseImport() = update { it.copy(backup = BackupDialog.ImportChoice, message = null) }
+
     override fun exportBackup() {
+        update { it.copy(backup = null) }
         confirmIdentity { update { it.copy(backup = BackupDialog.ExportPassword, message = null) } }
     }
 
@@ -602,7 +609,10 @@ class MainActivity : ComponentActivity(), MainActions {
         return Collected.Ok(BackupCodec.Backup(tunnels, rules))
     }
 
-    override fun importBackup() = openFullBackup.launch(arrayOf("*/*"))
+    override fun importBackup() {
+        update { it.copy(backup = null) }
+        openFullBackup.launch(arrayOf("*/*"))
+    }
 
     private fun importBackupFrom(uri: Uri) {
         runIo {
@@ -733,11 +743,6 @@ class MainActivity : ComponentActivity(), MainActions {
         startSendTransfer()
     }
 
-    override fun exportInsteadOfQr() {
-        update { it.copy(backup = null) }
-        exportBackup()
-    }
-
     /** Like the file export, sending every private key needs the screen lock first. */
     private fun startSendTransfer() {
         confirmIdentity {
@@ -850,7 +855,8 @@ class MainActivity : ComponentActivity(), MainActions {
         is BackupDialog.ImportPassword -> d.takeIf { retained.backupBlob != null }
         is BackupDialog.ImportConfirm -> d.takeIf { retained.pendingBackup != null }
         is BackupDialog.ReceiveKey -> d.takeIf { retained.transferKey != null }
-        is BackupDialog.SendCodes, BackupDialog.QrManyTunnels, BackupDialog.SendIntro -> d
+        is BackupDialog.SendCodes, BackupDialog.QrManyTunnels, BackupDialog.SendIntro,
+        BackupDialog.ExportChoice, BackupDialog.ImportChoice -> d
         // The running job reports to the destroyed activity: start over
         BackupDialog.Working, null -> null
     }

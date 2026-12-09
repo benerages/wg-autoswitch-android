@@ -385,11 +385,15 @@
     <string name="confirm_import_rules_text">Esto reemplaza todas las reglas y ajustes actuales con el contenido del archivo de copia.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
     <string name="settings_transfer_title">Pasar a un teléfono nuevo</string>
-    <string name="settings_transfer_file_heading">Con archivo y contraseña</string>
-    <string name="settings_transfer_qr_heading">Por código QR, de teléfono a teléfono</string>
-    <string name="settings_transfer_desc">Guarda todos los túneles con sus claves privadas, todas las reglas y ajustes en un solo archivo, cifrado con una contraseña que tú eliges. Importa el archivo en el teléfono nuevo con la misma contraseña.</string>
+    <string name="settings_transfer_desc">Traslada todos los túneles con sus claves privadas, todas las reglas y ajustes a un teléfono nuevo: como archivo cifrado con contraseña o directamente por código QR. Exporta en el teléfono antiguo e importa en el nuevo.</string>
     <string name="action_export_backup">Exportar todo</string>
     <string name="action_import_backup">Importar todo</string>
+    <string name="transfer_option_file">Archivo con contraseña</string>
+    <string name="transfer_option_qr">Código QR</string>
+    <string name="transfer_export_file_desc">Un archivo cifrado que copias al teléfono nuevo. Sirve para cualquier número de túneles.</string>
+    <string name="transfer_export_qr_desc">Directamente al teléfono nuevo, sin archivo ni contraseña. Ideal para pocos túneles. Primero abre «Importar todo» → «Código QR» en el teléfono nuevo.</string>
+    <string name="transfer_import_file_desc">Elige el archivo de copia del teléfono antiguo e introduce su contraseña.</string>
+    <string name="transfer_import_qr_desc">Muestra un código que escanea el teléfono antiguo. Allí, abre «Exportar todo» → «Código QR».</string>
     <string name="backup_auth_title">Confirma que eres tú</string>
     <string name="backup_auth_subtitle">Necesario para exportar tus claves privadas</string>
     <string name="backup_password_title">Proteger la copia</string>
@@ -419,11 +423,8 @@
     <string name="backup_failed_tunnel_unreadable">No se pudo leer el túnel «%1$s», por lo que no se creó ninguna copia. Ábrelo y guárdalo en el editor, o elimínalo.</string>
     <string name="backup_failed_io">No se pudo leer ni escribir el archivo de copia.</string>
     <!-- Phone-to-phone transfer by QR code, end-to-end encrypted (0.6.0) -->
-    <string name="settings_transfer_qr_desc">Sin archivo ni contraseña. Primero toca «Recibir por código QR» en el teléfono nuevo.</string>
-    <string name="action_send_qr">Enviar por código QR</string>
-    <string name="action_receive_qr">Recibir por código QR</string>
     <string name="transfer_receive_title">Recibir del teléfono antiguo</string>
-    <string name="transfer_receive_text">1. En el teléfono antiguo, abre Ajustes → «Enviar por código QR» y escanea este código.\n2. Luego toca «Escanear códigos» y apunta este teléfono a la pantalla del antiguo.</string>
+    <string name="transfer_receive_text">1. En el teléfono antiguo, abre Ajustes → «Exportar todo» → «Código QR» y escanea este código.\n2. Luego toca «Escanear códigos» y apunta este teléfono a la pantalla del antiguo.</string>
     <string name="action_scan_codes">Escanear códigos</string>
     <string name="transfer_send_title">Enviar al teléfono nuevo</string>
     <string name="transfer_send_text">Apunta el teléfono nuevo a estos códigos. Cambian solos hasta que se hayan recibido todos. Solo el teléfono nuevo puede descifrarlos.</string>
@@ -432,13 +433,13 @@
     <string name="transfer_scan_key_prompt">Escanea el código que muestra el teléfono nuevo</string>
     <string name="transfer_scan_prompt">Apunta la cámara a los códigos del teléfono antiguo</string>
     <string name="transfer_scan_progress">Recibidos: %1$d / %2$d</string>
-    <string name="transfer_failed_not_receive_code">No es un código de recepción. En el teléfono nuevo, toca «Recibir por código QR» y escanea el código que aparece.</string>
-    <string name="transfer_failed_other_receive_code">Estos códigos se crearon para otro código de recepción. En el teléfono antiguo, vuelve a iniciar «Enviar por código QR» y escanea el código que muestra ahora este teléfono.</string>
+    <string name="transfer_failed_not_receive_code">No es un código de recepción. En el teléfono nuevo, toca «Importar todo» → «Código QR» y escanea el código que aparece.</string>
+    <string name="transfer_failed_other_receive_code">Estos códigos se crearon para otro código de recepción. En el teléfono antiguo, vuelve a iniciar «Exportar todo» → «Código QR» y escanea el código que muestra ahora este teléfono.</string>
     <string name="transfer_failed_too_large">Demasiados datos para códigos QR. Usa «Exportar todo» y copia el archivo.</string>
     <string name="transfer_many_title">Mejor con un archivo</string>
     <string name="transfer_many_text">Con más de cinco túneles, el traspaso necesita muchos códigos QR y algo de paciencia. Exportar todo como archivo protegido con contraseña es más rápido y fiable.</string>
     <string name="action_export_file">Exportar como archivo</string>
     <string name="action_qr_anyway">Usar códigos QR igualmente</string>
-    <string name="transfer_send_intro_text">1. En el teléfono nuevo, abre Ajustes → «Recibir por código QR». Mostrará un código.\n2. Toca «Escanear código» y escanéalo con este teléfono.\n3. Después, este teléfono muestra los códigos de traspaso: escanéalos con el teléfono nuevo.</string>
+    <string name="transfer_send_intro_text">1. En el teléfono nuevo, abre Ajustes → «Importar todo» → «Código QR». Mostrará un código.\n2. Toca «Escanear código» y escanéalo con este teléfono.\n3. Después, este teléfono muestra los códigos de traspaso: escanéalos con el teléfono nuevo.</string>
     <string name="action_scan_receive_code">Escanear código</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +59,12 @@ import kotlin.math.floor
  * IPC or on disk.
  */
 sealed interface BackupDialog {
+    /** "Export everything": password file or QR transfer to the new phone. */
+    data object ExportChoice : BackupDialog
+
+    /** "Import everything": password file or QR transfer from the old phone. */
+    data object ImportChoice : BackupDialog
+
     /** Export: choose the password (shown after the user confirmed it is them). */
     data object ExportPassword : BackupDialog
 
@@ -86,6 +93,22 @@ sealed interface BackupDialog {
 @Composable
 internal fun BackupDialogHost(dialog: BackupDialog, actions: MainActions) {
     when (dialog) {
+        BackupDialog.ExportChoice -> ChoiceDialog(
+            title = stringResource(R.string.action_export_backup),
+            fileText = stringResource(R.string.transfer_export_file_desc),
+            qrText = stringResource(R.string.transfer_export_qr_desc),
+            onFile = actions::exportBackup,
+            onQr = actions::sendTransfer,
+            onDismiss = actions::dismissBackup,
+        )
+        BackupDialog.ImportChoice -> ChoiceDialog(
+            title = stringResource(R.string.action_import_backup),
+            fileText = stringResource(R.string.transfer_import_file_desc),
+            qrText = stringResource(R.string.transfer_import_qr_desc),
+            onFile = actions::importBackup,
+            onQr = actions::receiveTransfer,
+            onDismiss = actions::dismissBackup,
+        )
         BackupDialog.ExportPassword -> ExportPasswordDialog(actions::chooseBackupPassword, actions::dismissBackup)
         is BackupDialog.ImportPassword -> ImportPasswordDialog(dialog.wrong, actions::openBackup, actions::dismissBackup)
         is BackupDialog.ImportConfirm -> ImportConfirmDialog(dialog, actions::confirmBackupImport, actions::dismissBackup)
@@ -93,7 +116,7 @@ internal fun BackupDialogHost(dialog: BackupDialog, actions: MainActions) {
         is BackupDialog.ReceiveKey -> ReceiveKeyDialog(dialog.keyText, actions::scanTransfer, actions::dismissBackup)
         is BackupDialog.SendCodes -> SendCodesDialog(dialog.frames, actions::dismissBackup)
         BackupDialog.SendIntro -> SendIntroDialog(actions::scanReceiveCode, actions::dismissBackup)
-        BackupDialog.QrManyTunnels -> QrManyTunnelsDialog(actions::exportInsteadOfQr, actions::sendTransferAnyway, actions::dismissBackup)
+        BackupDialog.QrManyTunnels -> QrManyTunnelsDialog(actions::exportBackup, actions::sendTransferAnyway, actions::dismissBackup)
     }
 }
 
@@ -327,6 +350,45 @@ private fun SendCodesDialog(frames: List<String>, onDone: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.action_done)) } },
     )
+}
+
+/** The two ways of moving to a new phone, each as a tappable card with a short explanation. */
+@Composable
+private fun ChoiceDialog(
+    title: String,
+    fileText: String,
+    qrText: String,
+    onFile: () -> Unit,
+    onQr: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ChoiceOption(stringResource(R.string.transfer_option_file), fileText, onFile)
+                ChoiceOption(stringResource(R.string.transfer_option_qr), qrText, onQr)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun ChoiceOption(title: String, text: String, onClick: () -> Unit) {
+    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 @Composable
