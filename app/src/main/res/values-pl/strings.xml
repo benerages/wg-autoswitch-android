@@ -443,4 +443,8 @@
     <string name="transfer_failed_not_receive_code">To nie jest kod odbioru. Na nowym telefonie dotknij „Odbierz przez kod QR” i zeskanuj wyświetlony tam kod.</string>
     <string name="transfer_failed_other_receive_code">Te kody utworzono dla innego kodu odbioru. Na starym telefonie uruchom ponownie „Wyślij przez kod QR” i zeskanuj kod wyświetlany teraz na tym telefonie.</string>
     <string name="transfer_failed_too_large">Za dużo danych na kody QR. Użyj „Eksportuj wszystko” i skopiuj plik.</string>
+    <string name="transfer_many_title">Lepiej użyj pliku</string>
+    <string name="transfer_many_text">Przy więcej niż pięciu tunelach przeniesienie wymaga wielu kodów QR i nieco cierpliwości. Eksport wszystkiego do pliku chronionego hasłem jest szybszy i pewniejszy.</string>
+    <string name="action_export_file">Eksportuj jako plik</string>
+    <string name="action_qr_anyway">Mimo to użyj kodów QR</string>
 </resources>

@@ -73,6 +73,9 @@ sealed interface BackupDialog {
     /** QR transfer, new phone: shows its one-time public key ([keyText]) for the old phone to scan. */
     data class ReceiveKey(val keyText: String) : BackupDialog
 
+    /** QR transfer, old phone: many tunnels – recommend the file before scanning anything. */
+    data object QrManyTunnels : BackupDialog
+
     /** QR transfer, old phone: the encrypted backup as data codes, shown one after another. */
     data class SendCodes(val frames: List<String>) : BackupDialog
 }
@@ -86,6 +89,7 @@ internal fun BackupDialogHost(dialog: BackupDialog, actions: MainActions) {
         BackupDialog.Working -> WorkingDialog()
         is BackupDialog.ReceiveKey -> ReceiveKeyDialog(dialog.keyText, actions::scanTransfer, actions::dismissBackup)
         is BackupDialog.SendCodes -> SendCodesDialog(dialog.frames, actions::dismissBackup)
+        BackupDialog.QrManyTunnels -> QrManyTunnelsDialog(actions::exportInsteadOfQr, actions::sendTransferAnyway, actions::dismissBackup)
     }
 }
 
@@ -318,6 +322,17 @@ private fun SendCodesDialog(frames: List<String>, onDone: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.action_done)) } },
+    )
+}
+
+@Composable
+private fun QrManyTunnelsDialog(onExportFile: () -> Unit, onQrAnyway: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.transfer_many_title)) },
+        text = { DialogText(stringResource(R.string.transfer_many_text)) },
+        confirmButton = { TextButton(onClick = onExportFile) { Text(stringResource(R.string.action_export_file)) } },
+        dismissButton = { TextButton(onClick = onQrAnyway) { Text(stringResource(R.string.action_qr_anyway)) } },
     )
 }
 

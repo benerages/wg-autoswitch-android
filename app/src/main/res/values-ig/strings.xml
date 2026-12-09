@@ -410,4 +410,8 @@
     <string name="transfer_failed_not_receive_code">Nke a abụghị koodu nnata. Na ekwentị ọhụrụ, pịa “Nata site na koodu QR” ma nyochaa koodu egosiri ebe ahụ.</string>
     <string name="transfer_failed_other_receive_code">E mere koodu ndị a maka koodu nnata ọzọ. Na ekwentị ochie, malite “Zipu site na koodu QR” ọzọ ma nyochaa koodu egosiri ugbu a na ekwentị a.</string>
     <string name="transfer_failed_too_large">Data karịrị akarị maka koodu QR. Jiri “Bupụ ihe niile” ma detuo faịlụ ahụ.</string>
+    <string name="transfer_many_title">Ka mma iji faịlụ</string>
+    <string name="transfer_many_text">Mgbe ọwa karịrị ise, nnyefe ahụ chọrọ ọtụtụ koodu QR na ntakịrị ndidi. Ibupụ ihe niile dịka faịlụ e ji okwuntughe chebe dị ngwa ma dị ntụkwasị obi karị.</string>
+    <string name="action_export_file">Bupụ dịka faịlụ</string>
+    <string name="action_qr_anyway">Jiri koodu QR n’agbanyeghị</string>
 </resources>

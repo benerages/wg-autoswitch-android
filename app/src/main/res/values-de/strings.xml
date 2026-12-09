@@ -422,4 +422,8 @@
     <string name="transfer_failed_not_receive_code">Das ist kein Empfangscode. Tippe auf dem neuen Handy auf „Per QR-Code empfangen“ und scanne den dort angezeigten Code.</string>
     <string name="transfer_failed_other_receive_code">Diese Codes wurden für einen anderen Empfangscode erstellt. Starte auf dem alten Handy „Per QR-Code senden“ erneut und scanne den Code, der jetzt auf diesem Handy angezeigt wird.</string>
     <string name="transfer_failed_too_large">Zu viele Daten für QR-Codes. Nutze „Alles exportieren“ und kopiere die Datei.</string>
+    <string name="transfer_many_title">Besser per Datei</string>
+    <string name="transfer_many_text">Bei mehr als fünf Tunneln braucht die Übertragung viele QR-Codes und etwas Geduld. Alles als passwortgeschützte Datei zu exportieren ist schneller und zuverlässiger.</string>
+    <string name="action_export_file">Als Datei exportieren</string>
+    <string name="action_qr_anyway">Trotzdem per QR-Code</string>
 </resources>

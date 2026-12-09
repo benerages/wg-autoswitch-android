@@ -424,4 +424,8 @@
     <string name="transfer_failed_not_receive_code">This is not a receive code. On the new phone, tap “Receive by QR code” and scan the code shown there.</string>
     <string name="transfer_failed_other_receive_code">These codes were made for another receive code. On the old phone, start “Send by QR code” again and scan the code now shown on this phone.</string>
     <string name="transfer_failed_too_large">Too much data for QR codes. Use “Export everything” and copy the file instead.</string>
+    <string name="transfer_many_title">Better use a file</string>
+    <string name="transfer_many_text">With more than five tunnels, the transfer needs many QR codes and some patience. Exporting everything as a password-protected file is faster and more reliable.</string>
+    <string name="action_export_file">Export as file</string>
+    <string name="action_qr_anyway">Use QR codes anyway</string>
 </resources>

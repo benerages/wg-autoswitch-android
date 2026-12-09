@@ -21,6 +21,12 @@ object TransferQr {
     /** Bytes per data code: about 450 characters, a QR code a phone camera reads quickly. */
     const val FRAME_BYTES = 300
 
+    /**
+     * Above this many tunnels the app recommends the file instead: every tunnel adds about one
+     * code, and scanning a long series of codes takes patience.
+     */
+    const val RECOMMENDED_MAX_TUNNELS = 5
+
     /** 64 × 300 bytes is far more than 16 tunnels and 32 rules need after compression. */
     const val MAX_FRAMES = 64
 

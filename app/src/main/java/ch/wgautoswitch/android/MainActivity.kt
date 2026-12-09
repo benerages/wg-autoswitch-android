@@ -714,8 +714,32 @@ class MainActivity : ComponentActivity(), MainActions {
         }
     }
 
-    /** Old phone: like the file export, sending every private key needs the screen lock first. */
+    /** Old phone: with many tunnels the file is recommended first (a long series of codes). */
     override fun sendTransfer() {
+        runIo {
+            val count = tunnelStore.names().size
+            postMain {
+                if (count > TransferQr.RECOMMENDED_MAX_TUNNELS) {
+                    update { it.copy(backup = BackupDialog.QrManyTunnels, message = null) }
+                } else {
+                    startSendTransfer()
+                }
+            }
+        }
+    }
+
+    override fun sendTransferAnyway() {
+        update { it.copy(backup = null) }
+        startSendTransfer()
+    }
+
+    override fun exportInsteadOfQr() {
+        update { it.copy(backup = null) }
+        exportBackup()
+    }
+
+    /** Like the file export, sending every private key needs the screen lock first. */
+    private fun startSendTransfer() {
         confirmIdentity {
             keyScan.launch(
                 ScanOptions()
@@ -826,7 +850,7 @@ class MainActivity : ComponentActivity(), MainActions {
         is BackupDialog.ImportPassword -> d.takeIf { retained.backupBlob != null }
         is BackupDialog.ImportConfirm -> d.takeIf { retained.pendingBackup != null }
         is BackupDialog.ReceiveKey -> d.takeIf { retained.transferKey != null }
-        is BackupDialog.SendCodes -> d
+        is BackupDialog.SendCodes, BackupDialog.QrManyTunnels -> d
         // The running job reports to the destroyed activity: start over
         BackupDialog.Working, null -> null
     }

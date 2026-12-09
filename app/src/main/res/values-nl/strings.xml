@@ -422,4 +422,8 @@
     <string name="transfer_failed_not_receive_code">Dit is geen ontvangstcode. Tik op de nieuwe telefoon op ‘Ontvangen via QR-code’ en scan de code die daar staat.</string>
     <string name="transfer_failed_other_receive_code">Deze codes zijn gemaakt voor een andere ontvangstcode. Start op de oude telefoon opnieuw ‘Verzenden via QR-code’ en scan de code die nu op deze telefoon staat.</string>
     <string name="transfer_failed_too_large">Te veel gegevens voor QR-codes. Gebruik ‘Alles exporteren’ en kopieer het bestand.</string>
+    <string name="transfer_many_title">Beter via een bestand</string>
+    <string name="transfer_many_text">Met meer dan vijf tunnels zijn er veel QR-codes en wat geduld nodig. Alles exporteren als met een wachtwoord beveiligd bestand is sneller en betrouwbaarder.</string>
+    <string name="action_export_file">Exporteren als bestand</string>
+    <string name="action_qr_anyway">Toch QR-codes gebruiken</string>
 </resources>

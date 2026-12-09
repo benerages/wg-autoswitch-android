@@ -106,6 +106,8 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun confirmBackupImport()
     fun dismissBackup()
     fun sendTransfer()
+    fun sendTransferAnyway()
+    fun exportInsteadOfQr()
     fun receiveTransfer()
     fun scanTransfer()
     fun clearLog()

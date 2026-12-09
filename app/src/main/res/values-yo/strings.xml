@@ -411,4 +411,8 @@
     <string name="transfer_failed_not_receive_code">Èyí kì í ṣe kóòdù ìgbàwọlé. Lórí fóònù tuntun, tẹ “Gbà nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó hàn níbẹ̀.</string>
     <string name="transfer_failed_other_receive_code">A ṣe àwọn kóòdù wọ̀nyí fún kóòdù ìgbàwọlé mìíràn. Lórí fóònù àtijọ́, tún bẹ̀rẹ̀ “Fi ránṣẹ́ nípasẹ̀ kóòdù QR” kí o sì ṣàyẹ̀wò kóòdù tó ń hàn lórí fóònù yìí báyìí.</string>
     <string name="transfer_failed_too_large">Dátà ti pọ̀ jù fún àwọn kóòdù QR. Lo “Gbé gbogbo rẹ̀ jáde” kí o sì da fáìlì náà kọ.</string>
+    <string name="transfer_many_title">Ó dára jù láti lo fáìlì</string>
+    <string name="transfer_many_text">Bí àwọn tunnel bá ju márùn-ún lọ, ìṣílọ náà nílò ọ̀pọ̀ kóòdù QR àti sùúrù díẹ̀. Gbígbé gbogbo rẹ̀ jáde gẹ́gẹ́ bí fáìlì tí ọ̀rọ̀ aṣínà dáàbò bò yára jù, ó sì ṣeé gbẹ́kẹ̀lé jù.</string>
+    <string name="action_export_file">Gbé jáde gẹ́gẹ́ bí fáìlì</string>
+    <string name="action_qr_anyway">Lo àwọn kóòdù QR síbẹ̀</string>
 </resources>

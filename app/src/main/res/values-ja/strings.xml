@@ -411,4 +411,8 @@
     <string name="transfer_failed_not_receive_code">これは受信用コードではありません。新しいスマートフォンで「QRコードで受信」をタップし、表示されたコードをスキャンしてください。</string>
     <string name="transfer_failed_other_receive_code">これらのコードは別の受信用コード向けに作成されました。古いスマートフォンで「QRコードで送信」をやり直し、このスマートフォンに今表示されているコードをスキャンしてください。</string>
     <string name="transfer_failed_too_large">QRコードで送るにはデータが多すぎます。「すべてエクスポート」でファイルをコピーしてください。</string>
+    <string name="transfer_many_title">ファイルの使用をおすすめします</string>
+    <string name="transfer_many_text">トンネルが5つを超えると、転送に多くのQRコードが必要になり時間がかかります。パスワードで保護されたファイルとしてすべてエクスポートする方が速く確実です。</string>
+    <string name="action_export_file">ファイルとしてエクスポート</string>
+    <string name="action_qr_anyway">QRコードで続ける</string>
 </resources>

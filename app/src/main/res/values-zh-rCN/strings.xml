@@ -410,4 +410,8 @@
     <string name="transfer_failed_not_receive_code">这不是接收码。请在新手机上点按“通过二维码接收”，然后扫描其中显示的二维码。</string>
     <string name="transfer_failed_other_receive_code">这些二维码是为另一个接收码生成的。请在旧手机上重新开始“通过二维码发送”，并扫描本手机当前显示的二维码。</string>
     <string name="transfer_failed_too_large">数据太多，无法通过二维码传输。请使用“全部导出”并复制文件。</string>
+    <string name="transfer_many_title">建议使用文件</string>
+    <string name="transfer_many_text">隧道超过五个时，传输需要很多二维码，也需要一些耐心。将全部内容导出为受密码保护的文件更快、更可靠。</string>
+    <string name="action_export_file">导出为文件</string>
+    <string name="action_qr_anyway">仍使用二维码</string>
 </resources>

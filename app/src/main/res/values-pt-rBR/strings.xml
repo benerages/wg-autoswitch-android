@@ -436,4 +436,8 @@
     <string name="transfer_failed_not_receive_code">Este não é um código de recebimento. No celular novo, toque em “Receber por QR code” e escaneie o código exibido.</string>
     <string name="transfer_failed_other_receive_code">Estes códigos foram criados para outro código de recebimento. No celular antigo, inicie “Enviar por QR code” de novo e escaneie o código exibido agora neste celular.</string>
     <string name="transfer_failed_too_large">Dados demais para QR codes. Use “Exportar tudo” e copie o arquivo.</string>
+    <string name="transfer_many_title">Melhor usar um arquivo</string>
+    <string name="transfer_many_text">Com mais de cinco túneis, a transferência precisa de muitos QR codes e um pouco de paciência. Exportar tudo como arquivo protegido por senha é mais rápido e confiável.</string>
+    <string name="action_export_file">Exportar como arquivo</string>
+    <string name="action_qr_anyway">Usar QR codes mesmo assim</string>
 </resources>

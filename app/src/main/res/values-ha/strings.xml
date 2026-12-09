@@ -422,4 +422,8 @@
     <string name="transfer_failed_not_receive_code">Wannan ba lambar karɓa ba ce. A sabuwar waya, danna “Karɓa ta lambar QR” ka duba lambar da aka nuna a can.</string>
     <string name="transfer_failed_other_receive_code">An ƙirƙiri waɗannan lambobi don wata lambar karɓa. A tsohuwar waya, sake fara “Aika ta lambar QR” ka duba lambar da ke nuna a wannan wayar yanzu.</string>
     <string name="transfer_failed_too_large">Bayanai sun yi yawa don lambobin QR. Yi amfani da “Fitar da komai” ka kwafi fayil ɗin.</string>
+    <string name="transfer_many_title">Gara a yi amfani da fayil</string>
+    <string name="transfer_many_text">Idan hanyoyi sun fi biyar, matsawar tana buƙatar lambobin QR da yawa da ɗan haƙuri. Fitar da komai a matsayin fayil mai kalmar sirri ya fi sauri kuma ya fi aminci.</string>
+    <string name="action_export_file">Fitar a matsayin fayil</string>
+    <string name="action_qr_anyway">Yi amfani da lambobin QR duk da haka</string>
 </resources>
