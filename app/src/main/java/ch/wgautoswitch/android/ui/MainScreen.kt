@@ -129,7 +129,6 @@ interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun dismissLocationDisclosure()
     fun closeSettings()
     fun openSourceCode()
-    fun openSupport()
 }
 
 /** Which location permission prompt follows the disclosure. */

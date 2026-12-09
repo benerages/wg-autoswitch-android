@@ -1050,7 +1050,6 @@ class MainActivity : ComponentActivity(), MainActions {
 
     /** Opens the repository in the browser; the app itself makes no network connection. */
     override fun openSourceCode() = openInBrowser(SOURCE_URL)
-    override fun openSupport() = openInBrowser(SUPPORT_URL)
 
     /** Hands a fixed https link to the browser; the app itself makes no network connection. */
     private fun openInBrowser(url: String) {
@@ -1554,7 +1553,6 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private companion object {
         const val SOURCE_URL = "https://github.com/benerages/wg-autoswitch-android"
-        const val SUPPORT_URL = "https://buymeacoffee.com/benerages"
         const val RULES_BACKUP_NAME = "wg-autoswitch-rules.json"
         const val BACKUP_NAME = "wg-autoswitch-backup.wgas"
         const val BACKUP_MIME = "application/octet-stream"

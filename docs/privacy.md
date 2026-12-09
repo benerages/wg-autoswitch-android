@@ -53,8 +53,8 @@ Network connections occur only for:
    a rule (or tap "Pin router certificate"), the app opens a brief local TLS handshake to the
    router or host **you** entered to verify its certificate fingerprint (no HTTP data is sent).
 
-The links "Source code on GitHub" and "Buy me a coffee" open your browser; the privacy
-policies of those websites apply there.
+The links to the project page on GitHub open your browser; GitHub's privacy policy
+applies there.
 
 Android may send its own connectivity checks and time synchronisation past the VPN;
 an app cannot prevent this.
@@ -131,8 +131,8 @@ Dritten auf. Netzverbindungen entstehen ausschliesslich für:
    einen kurzen lokalen TLS-Handshake mit dem von **dir** angegebenen Router/Host durch, um
    dessen Zertifikats-Fingerabdruck zu prüfen (ohne HTTP-Daten zu senden).
 
-Die Links «Quellcode auf GitHub» und «Buy me a coffee» öffnen deinen Browser; dort gelten
-die Datenschutzbestimmungen dieser Websites.
+Die Links zur Projektseite auf GitHub öffnen deinen Browser; dort gilt die
+Datenschutzerklärung von GitHub.
 
 Android kann eigene Konnektivitätsprüfungen und die Zeitsynchronisation am VPN vorbei
 senden; das kann keine App verhindern.
