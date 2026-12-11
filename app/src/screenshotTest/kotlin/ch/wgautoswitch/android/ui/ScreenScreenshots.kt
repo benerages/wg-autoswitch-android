@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
+import ch.wgautoswitch.android.service.TunnelStats
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.Decision
 import ch.wgautoswitch.decide.Kind
@@ -82,9 +83,9 @@ fun SettingsScreenshot() = Screen(
 )
 
 @Composable
-private fun Screen(state: UiState) {
+internal fun Screen(state: UiState, stats: TunnelStats? = null) {
     WgasTheme(dark = isSystemInDarkTheme()) {
-        MainScreen(state.copy(visible = false), statsProvider = { null }, actions = NO_ACTIONS)
+        MainScreen(state.copy(visible = false), statsProvider = { stats }, actions = NO_ACTIONS)
     }
 }
 
@@ -96,7 +97,7 @@ private val NO_ACTIONS: MainActions = Proxy.newProxyInstance(
 
 private val NETWORK = CurrentNetworkState(tunnels = setOf("wg-home", "wg-travel"), locationGranted = true)
 
-private fun snapshot(current: Target, tunnel: String?, reason: Reason) = Engine.Snapshot(
+internal fun snapshot(current: Target, tunnel: String?, reason: Reason) = Engine.Snapshot(
     current = current,
     tunnel = tunnel,
     cause = EventLog.Cause.Decided(reason),
