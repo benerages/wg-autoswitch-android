@@ -18,7 +18,7 @@ class LogLinesTest {
         val b = block(1_000)
         val o = on(4_000)
         assertEquals(listOf<LogLine>(LogLine.State(to = o, from = b)), logLines(listOf(b, o)))
-        assertEquals(1_000L, logLines(listOf(b, o)).single().atMillis)   // shown at the time of the change
+        assertEquals(4_000L, logLines(listOf(b, o)).single().atMillis)   // shown at the time of the state reached
     }
 
     @Test fun lateDecisionStaysSeparate() {

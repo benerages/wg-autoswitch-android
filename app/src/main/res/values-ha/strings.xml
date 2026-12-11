@@ -57,6 +57,9 @@
     <!-- Matsayi -->
     <string name="status_title_not_running">Kariya a kashe</string>
     <string name="status_title_off">A kashe</string>
+    <string name="status_title_trusted">Amintacciyar cibiyar sadarwa</string>
+    <string name="status_trusted_sub">Kariya na aiki · hanyar VPN a kashe</string>
+    <string name="status_trusted_text">Ba a buƙatar hanyar VPN a nan. WG-AutoSwitch tana sake dubawa duk lokacin da cibiyar sadarwa ta canza.</string>
     <string name="status_title_block">An toshe</string>
     <string name="status_title_on">Cikin kariya – %1$s</string>
     <string name="status_not_running_hint">Manhajar ba ta lura da cibiyoyin sadarwa ba. Fara kariya don canzawa ta atomatik.</string>
@@ -343,11 +346,20 @@
     <string name="hint_always_on_off">“Always-on VPN” a kashe yake don WG-AutoSwitch. Bayan sake kunna waya ko sabunta manhaja, kariya za ta kasance a kashe har sai ka buɗe manhajar ka danna “Fara kariya”.</string>
     <string name="hint_battery_restricted">An saita amfani da baturi na WG-AutoSwitch zuwa “Restricted”. Android na iya dakatar da kariya a bango. Saita shi zuwa “Unrestricted”.</string>
     <string name="settings_battery_desc">Wasu masana’anta (misali Samsung, Xiaomi) suna dakatar da ayyukan bango ko da VPN yana aiki. Idan kariya ta kashe ba zato ba tsammani, saita amfani da baturi na manhajar zuwa “Unrestricted”.</string>
-    <string name="settings_battery_unrestricted">Amfani da baturi: Unrestricted</string>
-    <string name="settings_battery_optimized">Amfani da baturi: Optimized (tsohon saitin Android)</string>
-    <string name="settings_battery_restricted">Amfani da baturi: Restricted – kariya na iya tsayawa a bango</string>
+    <string name="settings_battery_unrestricted">Unrestricted</string>
+    <string name="settings_battery_optimized">Optimized (tsohon saitin Android)</string>
+    <string name="settings_battery_restricted">Restricted – kariya na iya tsayawa a bango</string>
     <string name="action_open_battery_settings">Buɗe saitunan baturi</string>
-    <string name="settings_backup_title">Ajiyar dokoki</string>
+    <string name="settings_always_on_row">Always-on VPN</string>
+    <string name="settings_always_on_on">A kunne</string>
+    <string name="settings_always_on_off">A kashe – bayan sake kunna waya, sai ka fara kariya da kanka</string>
+    <string name="settings_always_on_lockdown">A kunne – tana toshe haɗin intanet ba tare da VPN ba (yanayin tsauri)</string>
+    <string name="settings_always_on_unknown">Za a nuna idan kariya na aiki</string>
+    <string name="settings_battery_row">Amfani da baturi</string>
+    <string name="settings_why_title">Me ya sa wannan ke da muhimmanci?</string>
+    <string name="settings_data_title">Ajiya &amp; matsawa</string>
+    <string name="settings_data_all_title">Komai (tare da maɓallai)</string>
+    <string name="settings_data_rules_title">Dokoki kawai</string>
     <string name="settings_backup_desc">Fitar ko shigo da dokokin cibiyar sadarwarka da saituna a matsayin fayil ɗin JSON. Ba a taɓa haɗawa da hanyoyin WireGuard ko maɓallan sirri ba.</string>
     <string name="action_export_rules">Fitar da dokoki</string>
     <string name="action_import_rules">Shigo da dokoki</string>
@@ -380,7 +392,6 @@
     <string name="confirm_import_rules_title">A shigo da ajiyar dokoki?</string>
     <string name="confirm_import_rules_text">Wannan zai maye gurbin duk dokoki da saitunan da ake da su da abin da ke cikin fayil ɗin ajiyar.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Matsa zuwa sabuwar waya</string>
     <string name="settings_transfer_desc">Yana matsar da dukkan hanyoyi tare da maɓallan sirrinsu, dukkan dokoki da saituna zuwa sabuwar waya – a matsayin fayil da aka ɓoye da kalmar sirri ko kai tsaye ta lambar QR. Fitar a tsohuwar waya, shigo da a sabuwar.</string>
     <string name="action_export_backup">Fitar da komai</string>
     <string name="action_import_backup">Shigo da komai</string>

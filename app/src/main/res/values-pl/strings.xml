@@ -56,6 +56,9 @@
     <!-- Status -->
     <string name="status_title_not_running">Ochrona wyłączona</string>
     <string name="status_title_off">Wyłączono</string>
+    <string name="status_title_trusted">Zaufana sieć</string>
+    <string name="status_trusted_sub">Ochrona aktywna · tunel wyłączony</string>
+    <string name="status_trusted_text">Tutaj tunel nie jest potrzebny. WG-AutoSwitch sprawdza ponownie przy każdej zmianie sieci.</string>
     <string name="status_title_block">Zablokowano</string>
     <string name="status_title_on">Chronione – %1$s</string>
     <string name="status_not_running_hint">Aplikacja nie monitoruje sieci. Uruchom ochronę, aby przełączać automatycznie.</string>
@@ -360,11 +363,20 @@
     <string name="hint_always_on_off">„Zawsze aktywna sieć VPN” jest wyłączona dla WG-AutoSwitch. Po ponownym uruchomieniu lub aktualizacji aplikacji ochrona pozostaje wyłączona, dopóki nie otworzysz aplikacji i nie dotkniesz „Uruchom ochronę”.</string>
     <string name="hint_battery_restricted">Wykorzystanie baterii przez WG-AutoSwitch jest ustawione na „Ograniczone”. Android może wtedy zatrzymać ochronę w tle. Ustaw „Bez ograniczeń”.</string>
     <string name="settings_battery_desc">Niektórzy producenci (np. Samsung, Xiaomi) zatrzymują usługi w tle nawet przy działającej sieci VPN. Jeśli ochrona niespodziewanie się wyłącza, ustaw wykorzystanie baterii przez aplikację na „Bez ograniczeń”.</string>
-    <string name="settings_battery_unrestricted">Wykorzystanie baterii: Bez ograniczeń</string>
-    <string name="settings_battery_optimized">Wykorzystanie baterii: Optymalizacja (domyślne w Androidzie)</string>
-    <string name="settings_battery_restricted">Wykorzystanie baterii: Ograniczone – ochrona może zatrzymać się w tle</string>
+    <string name="settings_battery_unrestricted">Bez ograniczeń</string>
+    <string name="settings_battery_optimized">Optymalizacja (domyślne w Androidzie)</string>
+    <string name="settings_battery_restricted">Ograniczone – ochrona może zatrzymać się w tle</string>
     <string name="action_open_battery_settings">Otwórz ustawienia baterii</string>
-    <string name="settings_backup_title">Kopia zapasowa reguł</string>
+    <string name="settings_always_on_row">Zawsze aktywna sieć VPN</string>
+    <string name="settings_always_on_on">Włączona</string>
+    <string name="settings_always_on_off">Wyłączona – po ponownym uruchomieniu ochronę trzeba włączyć ręcznie</string>
+    <string name="settings_always_on_lockdown">Włączona – blokuje połączenia bez VPN (tryb ścisły)</string>
+    <string name="settings_always_on_unknown">Widoczne, gdy ochrona działa</string>
+    <string name="settings_battery_row">Wykorzystanie baterii</string>
+    <string name="settings_why_title">Dlaczego to ważne?</string>
+    <string name="settings_data_title">Kopia zapasowa i przeniesienie</string>
+    <string name="settings_data_all_title">Wszystko (z kluczami)</string>
+    <string name="settings_data_rules_title">Tylko reguły</string>
     <string name="settings_backup_desc">Eksportuj lub importuj swoje reguły sieciowe i ustawienia jako plik JSON. Tunele WireGuard i klucze prywatne nigdy nie są dołączane.</string>
     <string name="action_export_rules">Eksportuj reguły</string>
     <string name="action_import_rules">Importuj reguły</string>
@@ -401,7 +413,6 @@
     <string name="confirm_import_rules_title">Zaimportować kopię reguł?</string>
     <string name="confirm_import_rules_text">Zastąpi to wszystkie obecne reguły i ustawienia zawartością pliku kopii zapasowej.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Przenieś na nowy telefon</string>
     <string name="settings_transfer_desc">Przenosi wszystkie tunele wraz z kluczami prywatnymi, wszystkie reguły i ustawienia na nowy telefon – jako plik zaszyfrowany hasłem lub bezpośrednio kodem QR. Eksportuj na starym telefonie, importuj na nowym.</string>
     <string name="action_export_backup">Eksportuj wszystko</string>
     <string name="action_import_backup">Importuj wszystko</string>

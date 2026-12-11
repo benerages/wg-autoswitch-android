@@ -2,6 +2,7 @@ package ch.wgautoswitch.android.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -44,6 +46,7 @@ import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.MAX_RULES
 import ch.wgautoswitch.decide.Mac
 import ch.wgautoswitch.decide.Rule
+import ch.wgautoswitch.decide.Target
 import ch.wgautoswitch.decide.TlsPin
 import ch.wgautoswitch.decide.ruleStrongEnough
 
@@ -113,9 +116,9 @@ fun LazyListScope.rulesTab(
                     Text(stringResource(R.string.rules_rest_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.rules_rest_text), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (defaultTunnel != null) {
-                        Chip(stringResource(R.string.verdict_untrusted, defaultTunnel), sc.on, sc.onOn)
+                        VerdictLabel(stringResource(R.string.verdict_untrusted, defaultTunnel), Target.ON)
                     } else {
-                        Chip(stringResource(R.string.verdict_untrusted_no_tunnel), sc.block, sc.onBlock)
+                        VerdictLabel(stringResource(R.string.verdict_untrusted_no_tunnel), Target.BLOCK)
                     }
                 }
             }
@@ -190,11 +193,15 @@ private fun RuleCard(r: Rule, isFirst: Boolean, isLast: Boolean, editable: Boole
     val sc = WgasTheme.state
     val unknown = stringResource(R.string.value_unknown)
 
+    // The whole card opens the editor; the ⋮ menu keeps the rarer actions (order, learn, delete)
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(enabled = editable, onClickLabel = stringResource(R.string.action_edit)) { actions.editRule(r.name) },
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -256,9 +263,9 @@ private fun RuleCard(r: Rule, isFirst: Boolean, isLast: Boolean, editable: Boole
                 }
             }
             if (r.tunnel == null) {
-                Chip(stringResource(R.string.verdict_trusted), sc.offSurface, sc.offOnSurface)
+                VerdictLabel(stringResource(R.string.verdict_trusted), Target.OFF, trusted = true)
             } else {
-                Chip(stringResource(R.string.rule_uses_tunnel, r.tunnel.orEmpty()), sc.on, sc.onOn)
+                VerdictLabel(stringResource(R.string.rule_uses_tunnel, r.tunnel.orEmpty()), Target.ON)
             }
             r.ssid?.let { Property(stringResource(R.string.label_ssid), it) }
             if (r.bssids.isNotEmpty()) {
@@ -293,6 +300,24 @@ private fun RuleCard(r: Rule, isFirst: Boolean, isLast: Boolean, editable: Boole
                 TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
+    }
+}
+
+/**
+ * What a rule does, as a quiet label: the status card's shield shape and a short text. A
+ * coloured pill looked like a button and drew more attention than the rule's name.
+ */
+@Composable
+private fun VerdictLabel(text: String, target: Target, trusted: Boolean = false) {
+    val sc = WgasTheme.state
+    val colour = when (target) {
+        Target.ON -> sc.on
+        Target.BLOCK -> sc.block
+        Target.OFF -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StateShield(target, colour, MaterialTheme.colorScheme.surface, Modifier.size(18.dp), trusted = trusted)
+        Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }
 

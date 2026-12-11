@@ -169,6 +169,9 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
      */
     fun alwaysOnEnabled(): Boolean = !stopping && isAlwaysOn
 
+    /** Android's "Block connections without VPN" for this app (not the app's own strict mode). */
+    fun lockdownEnabled(): Boolean = !stopping && isLockdownEnabled
+
     /** Runs [c] on the service thread. */
     fun command(c: Command) {
         handler.post {

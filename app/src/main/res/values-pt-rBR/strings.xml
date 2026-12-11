@@ -57,6 +57,9 @@
     <!-- Status -->
     <string name="status_title_not_running">Proteção desativada</string>
     <string name="status_title_off">Desligado</string>
+    <string name="status_title_trusted">Rede confiável</string>
+    <string name="status_trusted_sub">Proteção ativa · túnel desligado</string>
+    <string name="status_trusted_text">Aqui não é preciso túnel. O WG-AutoSwitch verifica de novo sempre que a rede muda.</string>
     <string name="status_title_block">Bloqueado</string>
     <string name="status_title_on">Protegido – %1$s</string>
     <string name="status_not_running_hint">O app não está monitorando as redes. Inicie a proteção para alternar automaticamente.</string>
@@ -355,11 +358,20 @@
     <string name="hint_always_on_off">“VPN sempre ativa” está desativada para o WG-AutoSwitch. Depois de reiniciar ou atualizar o app, a proteção fica desligada até você abrir o app e tocar em “Iniciar proteção”.</string>
     <string name="hint_battery_restricted">O uso da bateria do WG-AutoSwitch está como “Restrito”. O Android pode parar a proteção em segundo plano. Mude para “Sem restrições”.</string>
     <string name="settings_battery_desc">Alguns fabricantes (ex.: Samsung, Xiaomi) param serviços em segundo plano mesmo com uma VPN ativa. Se a proteção parar inesperadamente, defina o uso da bateria do app como “Sem restrições”.</string>
-    <string name="settings_battery_unrestricted">Uso da bateria: Sem restrições</string>
-    <string name="settings_battery_optimized">Uso da bateria: Otimizado (padrão do Android)</string>
-    <string name="settings_battery_restricted">Uso da bateria: Restrito – a proteção pode parar em segundo plano</string>
+    <string name="settings_battery_unrestricted">Sem restrições</string>
+    <string name="settings_battery_optimized">Otimizado (padrão do Android)</string>
+    <string name="settings_battery_restricted">Restrito – a proteção pode parar em segundo plano</string>
     <string name="action_open_battery_settings">Abrir configurações de bateria</string>
-    <string name="settings_backup_title">Backup de regras</string>
+    <string name="settings_always_on_row">VPN sempre ativa</string>
+    <string name="settings_always_on_on">Ativada</string>
+    <string name="settings_always_on_off">Desativada – após reiniciar, a proteção precisa ser iniciada manualmente</string>
+    <string name="settings_always_on_lockdown">Ativada – bloqueia conexões sem VPN (modo estrito)</string>
+    <string name="settings_always_on_unknown">Aparece quando a proteção estiver em execução</string>
+    <string name="settings_battery_row">Uso da bateria</string>
+    <string name="settings_why_title">Por que isso importa?</string>
+    <string name="settings_data_title">Backup e mudança de celular</string>
+    <string name="settings_data_all_title">Tudo (com chaves)</string>
+    <string name="settings_data_rules_title">Somente regras</string>
     <string name="settings_backup_desc">Exporte ou importe suas regras de rede e configurações como arquivo JSON. Túneis WireGuard e chaves privadas nunca são incluídos.</string>
     <string name="action_export_rules">Exportar regras</string>
     <string name="action_import_rules">Importar regras</string>
@@ -394,7 +406,6 @@
     <string name="confirm_import_rules_title">Importar backup de regras?</string>
     <string name="confirm_import_rules_text">Isso substitui todas as regras e configurações atuais pelo conteúdo do arquivo de backup.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Mudar para um celular novo</string>
     <string name="settings_transfer_desc">Transfere todos os túneis com suas chaves privadas, todas as regras e configurações para um celular novo – como arquivo criptografado com senha ou direto por QR code. Exporte no celular antigo e importe no novo.</string>
     <string name="action_export_backup">Exportar tudo</string>
     <string name="action_import_backup">Importar tudo</string>

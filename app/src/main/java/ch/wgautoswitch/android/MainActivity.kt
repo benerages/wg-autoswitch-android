@@ -275,8 +275,12 @@ class MainActivity : ComponentActivity(), MainActions {
             getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName) -> BatteryMode.UNRESTRICTED
             else -> BatteryMode.OPTIMIZED
         }
-        val alwaysOn = WgasVpnService.instance?.alwaysOnEnabled()
-        update { it.copy(battery = battery, alwaysOn = alwaysOn) }
+        // Only while protection runs: a stopping service still exists for a moment and would
+        // report "off" for both, which is not known – it is simply not running
+        val service = WgasVpnService.instance?.takeIf { ui.value.snapshot != null }
+        val alwaysOn = service?.alwaysOnEnabled()
+        val lockdown = service?.lockdownEnabled()
+        update { it.copy(battery = battery, alwaysOn = alwaysOn, lockdown = lockdown) }
     }
 
     override fun onStop() {

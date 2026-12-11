@@ -57,6 +57,9 @@
     <!-- Estado -->
     <string name="status_title_not_running">Protección desactivada</string>
     <string name="status_title_off">Desactivado</string>
+    <string name="status_title_trusted">Red de confianza</string>
+    <string name="status_trusted_sub">Protección activa · túnel apagado</string>
+    <string name="status_trusted_text">Aquí no hace falta el túnel. WG-AutoSwitch vuelve a comprobarlo cada vez que cambia la red.</string>
     <string name="status_title_block">Bloqueado</string>
     <string name="status_title_on">Protegido – %1$s</string>
     <string name="status_not_running_hint">La app no está supervisando redes. Inicia la protección para cambiar automáticamente.</string>
@@ -352,11 +355,20 @@
     <string name="hint_always_on_off">“VPN siempre activa” está desactivada para WG-AutoSwitch. Tras reiniciar o actualizar la app, la protección sigue desactivada hasta que abras la app y toques «Iniciar protección».</string>
     <string name="hint_battery_restricted">El uso de batería de WG-AutoSwitch está en “Restringido”. Android puede detener la protección en segundo plano. Cámbialo a “Sin restricciones”.</string>
     <string name="settings_battery_desc">Algunos fabricantes (p. ej., Samsung, Xiaomi) detienen servicios en segundo plano aunque haya una VPN activa. Si la protección se desactiva inesperadamente, pon el uso de batería de la app en “Sin restricciones”.</string>
-    <string name="settings_battery_unrestricted">Uso de batería: Sin restricciones</string>
-    <string name="settings_battery_optimized">Uso de batería: Optimizado (predeterminado de Android)</string>
-    <string name="settings_battery_restricted">Uso de batería: Restringido – la protección puede detenerse en segundo plano</string>
+    <string name="settings_battery_unrestricted">Sin restricciones</string>
+    <string name="settings_battery_optimized">Optimizado (predeterminado de Android)</string>
+    <string name="settings_battery_restricted">Restringido – la protección puede detenerse en segundo plano</string>
     <string name="action_open_battery_settings">Abrir ajustes de batería</string>
-    <string name="settings_backup_title">Copia de seguridad de reglas</string>
+    <string name="settings_always_on_row">VPN siempre activa</string>
+    <string name="settings_always_on_on">Activada</string>
+    <string name="settings_always_on_off">Desactivada – tras reiniciar, la protección se inicia a mano</string>
+    <string name="settings_always_on_lockdown">Activada – bloquea las conexiones sin VPN (modo estricto)</string>
+    <string name="settings_always_on_unknown">Se muestra cuando la protección está en marcha</string>
+    <string name="settings_battery_row">Uso de batería</string>
+    <string name="settings_why_title">¿Por qué es importante?</string>
+    <string name="settings_data_title">Copia de seguridad y cambio de teléfono</string>
+    <string name="settings_data_all_title">Todo (con claves)</string>
+    <string name="settings_data_rules_title">Solo reglas</string>
     <string name="settings_backup_desc">Exporta o importa tus reglas de red y ajustes como archivo JSON. Nunca se incluyen túneles WireGuard ni claves privadas.</string>
     <string name="action_export_rules">Exportar reglas</string>
     <string name="action_import_rules">Importar reglas</string>
@@ -391,7 +403,6 @@
     <string name="confirm_import_rules_title">¿Importar copia de reglas?</string>
     <string name="confirm_import_rules_text">Esto reemplaza todas las reglas y ajustes actuales con el contenido del archivo de copia.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Pasar a un teléfono nuevo</string>
     <string name="settings_transfer_desc">Traslada todos los túneles con sus claves privadas, todas las reglas y ajustes a un teléfono nuevo: como archivo cifrado con contraseña o directamente por código QR. Exporta en el teléfono antiguo e importa en el nuevo.</string>
     <string name="action_export_backup">Exportar todo</string>
     <string name="action_import_backup">Importar todo</string>

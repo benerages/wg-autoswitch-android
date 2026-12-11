@@ -57,6 +57,9 @@
     <!-- Statut -->
     <string name="status_title_not_running">Protection désactivée</string>
     <string name="status_title_off">Désactivé</string>
+    <string name="status_title_trusted">Réseau fiable</string>
+    <string name="status_trusted_sub">Protection active · tunnel désactivé</string>
+    <string name="status_trusted_text">Aucun tunnel n’est nécessaire ici. WG-AutoSwitch vérifie à nouveau à chaque changement de réseau.</string>
     <string name="status_title_block">Bloqué</string>
     <string name="status_title_on">Protégé – %1$s</string>
     <string name="status_not_running_hint">L’application ne surveille pas les réseaux. Démarrez la protection pour basculer automatiquement.</string>
@@ -352,11 +355,20 @@
     <string name="hint_always_on_off">« VPN permanent » est désactivé pour WG-AutoSwitch. Après un redémarrage ou une mise à jour de l’app, la protection reste désactivée jusqu’à ce que vous ouvriez l’app et touchiez « Démarrer la protection ».</string>
     <string name="hint_battery_restricted">L’utilisation de la batterie de WG-AutoSwitch est réglée sur « Restreinte ». Android peut alors arrêter la protection en arrière-plan. Réglez-la sur « Non restreinte ».</string>
     <string name="settings_battery_desc">Certains fabricants (p. ex. Samsung, Xiaomi) arrêtent les services en arrière-plan même lorsqu’un VPN est actif. Si la protection s’arrête de façon inattendue, réglez l’utilisation de la batterie de l’app sur « Non restreinte ».</string>
-    <string name="settings_battery_unrestricted">Utilisation de la batterie : Non restreinte</string>
-    <string name="settings_battery_optimized">Utilisation de la batterie : Optimisée (par défaut sur Android)</string>
-    <string name="settings_battery_restricted">Utilisation de la batterie : Restreinte – la protection peut s’arrêter en arrière-plan</string>
+    <string name="settings_battery_unrestricted">Non restreinte</string>
+    <string name="settings_battery_optimized">Optimisée (par défaut sur Android)</string>
+    <string name="settings_battery_restricted">Restreinte – la protection peut s’arrêter en arrière-plan</string>
     <string name="action_open_battery_settings">Ouvrir les paramètres de batterie</string>
-    <string name="settings_backup_title">Sauvegarder les règles</string>
+    <string name="settings_always_on_row">VPN permanent</string>
+    <string name="settings_always_on_on">Activé</string>
+    <string name="settings_always_on_off">Désactivé – après un redémarrage, la protection se lance à la main</string>
+    <string name="settings_always_on_lockdown">Activé – bloque les connexions sans VPN (mode strict)</string>
+    <string name="settings_always_on_unknown">Affiché une fois la protection en marche</string>
+    <string name="settings_battery_row">Utilisation de la batterie</string>
+    <string name="settings_why_title">Pourquoi est-ce important ?</string>
+    <string name="settings_data_title">Sauvegarde &amp; changement de téléphone</string>
+    <string name="settings_data_all_title">Tout (avec les clés)</string>
+    <string name="settings_data_rules_title">Règles uniquement</string>
     <string name="settings_backup_desc">Exportez ou importez vos règles réseau et réglages en fichier JSON. Les tunnels WireGuard et clés privées ne sont jamais inclus.</string>
     <string name="action_export_rules">Exporter les règles</string>
     <string name="action_import_rules">Importer des règles</string>
@@ -391,7 +403,6 @@
     <string name="confirm_import_rules_title">Importer la sauvegarde des règles ?</string>
     <string name="confirm_import_rules_text">Cela remplace toutes les règles et paramètres existants par le contenu du fichier de sauvegarde.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Passer à un nouveau téléphone</string>
     <string name="settings_transfer_desc">Transfère tous les tunnels avec leurs clés privées, toutes les règles et tous les réglages vers un nouveau téléphone : dans un fichier chiffré par mot de passe ou directement par QR code. Exportez sur l’ancien téléphone, importez sur le nouveau.</string>
     <string name="action_export_backup">Tout exporter</string>
     <string name="action_import_backup">Tout importer</string>

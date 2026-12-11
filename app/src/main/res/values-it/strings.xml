@@ -57,6 +57,9 @@
     <!-- Stato -->
     <string name="status_title_not_running">Protezione disattivata</string>
     <string name="status_title_off">Disattivato</string>
+    <string name="status_title_trusted">Rete attendibile</string>
+    <string name="status_trusted_sub">Protezione attiva · tunnel disattivato</string>
+    <string name="status_trusted_text">Qui il tunnel non serve. WG-AutoSwitch ricontrolla a ogni cambio di rete.</string>
     <string name="status_title_block">Bloccato</string>
     <string name="status_title_on">Protetto – %1$s</string>
     <string name="status_not_running_hint">L’app non sta monitorando le reti. Avvia la protezione per attivare il cambio automatico.</string>
@@ -352,11 +355,20 @@
     <string name="hint_always_on_off">“VPN sempre attiva” è disattivata per WG-AutoSwitch. Dopo un riavvio o un aggiornamento dell’app, la protezione resta disattivata finché non apri l’app e tocchi «Avvia protezione».</string>
     <string name="hint_battery_restricted">L’utilizzo della batteria di WG-AutoSwitch è impostato su “Con restrizioni”. Android può interrompere la protezione in background. Impostalo su “Senza restrizioni”.</string>
     <string name="settings_battery_desc">Alcuni produttori (ad es. Samsung, Xiaomi) interrompono i servizi in background anche con una VPN attiva. Se la protezione si disattiva inaspettatamente, imposta l’utilizzo della batteria dell’app su “Senza restrizioni”.</string>
-    <string name="settings_battery_unrestricted">Utilizzo batteria: Senza restrizioni</string>
-    <string name="settings_battery_optimized">Utilizzo batteria: Ottimizzato (predefinito di Android)</string>
-    <string name="settings_battery_restricted">Utilizzo batteria: Con restrizioni – la protezione può interrompersi in background</string>
+    <string name="settings_battery_unrestricted">Senza restrizioni</string>
+    <string name="settings_battery_optimized">Ottimizzato (predefinito di Android)</string>
+    <string name="settings_battery_restricted">Con restrizioni – la protezione può interrompersi in background</string>
     <string name="action_open_battery_settings">Apri impostazioni batteria</string>
-    <string name="settings_backup_title">Backup regole</string>
+    <string name="settings_always_on_row">VPN sempre attiva</string>
+    <string name="settings_always_on_on">Attiva</string>
+    <string name="settings_always_on_off">Disattivata – dopo un riavvio la protezione va avviata a mano</string>
+    <string name="settings_always_on_lockdown">Attiva – blocca le connessioni senza VPN (modalità rigorosa)</string>
+    <string name="settings_always_on_unknown">Visibile quando la protezione è attiva</string>
+    <string name="settings_battery_row">Utilizzo batteria</string>
+    <string name="settings_why_title">Perché è importante?</string>
+    <string name="settings_data_title">Backup &amp; trasferimento</string>
+    <string name="settings_data_all_title">Tutto (con le chiavi)</string>
+    <string name="settings_data_rules_title">Solo regole</string>
     <string name="settings_backup_desc">Esporta o importa le tue regole di rete e impostazioni come file JSON. I tunnel WireGuard e le chiavi private non vengono mai inclusi.</string>
     <string name="action_export_rules">Esporta regole</string>
     <string name="action_import_rules">Importa regole</string>
@@ -391,7 +403,6 @@
     <string name="confirm_import_rules_title">Importare il backup delle regole?</string>
     <string name="confirm_import_rules_text">Sostituisce tutte le regole e impostazioni esistenti con il contenuto del file di backup.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Passa a un nuovo telefono</string>
     <string name="settings_transfer_desc">Trasferisce tutti i tunnel con le chiavi private, tutte le regole e le impostazioni su un nuovo telefono: come file cifrato con password o direttamente tramite codice QR. Esporta sul vecchio telefono, importa sul nuovo.</string>
     <string name="action_export_backup">Esporta tutto</string>
     <string name="action_import_backup">Importa tutto</string>

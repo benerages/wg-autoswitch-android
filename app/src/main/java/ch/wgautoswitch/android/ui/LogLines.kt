@@ -6,16 +6,19 @@ import ch.wgautoswitch.decide.Target
 /**
  * What the log screen shows. Every network change first blocks, then decides a few seconds
  * later; shown as two lines this doubled the log. A BLOCK followed within [MERGE_WINDOW_MS]
- * by the decided state becomes one line: "Blocked → Protected – wg-fiji · Hotel".
+ * by the decided state becomes one line showing the decided state: "Protected – wg-fiji · Hotel".
  *
  * Pure Kotlin without Android imports, unit-tested on the JVM. The stored log is unchanged.
  */
 internal sealed interface LogLine {
     val atMillis: Long
 
-    /** [from] is the BLOCK that preceded [to] on the same network change, if merged. */
+    /**
+     * [from] is the BLOCK that preceded [to] on the same network change, if merged. Only [to]
+     * is shown, so the line carries its time: "Protected" is not dated before the tunnel was up.
+     */
     data class State(val to: Entry.State, val from: Entry.State? = null) : LogLine {
-        override val atMillis get() = (from ?: to).atMillis
+        override val atMillis get() = to.atMillis
     }
 
     data class Error(val entry: Entry.Error) : LogLine {

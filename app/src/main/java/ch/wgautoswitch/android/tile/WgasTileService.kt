@@ -59,7 +59,7 @@ class WgasTileService : TileService() {
             Target.BLOCK, Target.ON -> Tile.STATE_ACTIVE
         }
         tile.subtitle = stateTitle(s)
-        tile.icon = Icon.createWithResource(this, stateIcon(s?.current))
+        tile.icon = Icon.createWithResource(this, stateIcon(s))
         tile.updateTile()
     }
 

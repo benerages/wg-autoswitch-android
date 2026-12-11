@@ -26,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -301,18 +300,6 @@ private fun NetworkCard(item: NetworkItem, tunnels: Set<String>, canSave: Boolea
 
 @Composable
 internal fun Property(label: String, value: String) = LabelValue(label, value)
-
-@Composable
-internal fun Chip(text: String, bg: Color, fg: Color) {
-    Text(
-        text,
-        color = fg,
-        style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier
-            .background(bg, MaterialTheme.shapes.small)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-    )
-}
 
 @Composable
 internal fun Hint(text: String, warn: Boolean, action: (@Composable () -> Unit)? = null) {

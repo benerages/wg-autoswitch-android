@@ -57,6 +57,9 @@
     <!-- Status -->
     <string name="status_title_not_running">Bescherming uit</string>
     <string name="status_title_off">Uit</string>
+    <string name="status_title_trusted">Vertrouwd netwerk</string>
+    <string name="status_trusted_sub">Bescherming actief · tunnel uit</string>
+    <string name="status_trusted_text">Hier is geen tunnel nodig. WG-AutoSwitch controleert opnieuw bij elke netwerkwissel.</string>
     <string name="status_title_block">Geblokkeerd</string>
     <string name="status_title_on">Beschermd – %1$s</string>
     <string name="status_not_running_hint">De app bewaakt geen netwerken. Start bescherming om automatisch te schakelen.</string>
@@ -343,11 +346,20 @@
     <string name="hint_always_on_off">“Altijd actieve VPN” staat uit voor WG-AutoSwitch. Na opnieuw opstarten of een app-update blijft de bescherming uit tot je de app opent en op ‘Bescherming starten’ tikt.</string>
     <string name="hint_battery_restricted">Het batterijgebruik van WG-AutoSwitch staat op ‘Beperkt’. Android kan de bescherming dan op de achtergrond stoppen. Zet het op ‘Onbeperkt’.</string>
     <string name="settings_battery_desc">Sommige fabrikanten (bijv. Samsung, Xiaomi) stoppen achtergronddiensten ook als er een VPN actief is. Staat de bescherming onverwacht uit, zet het batterijgebruik van de app dan op ‘Onbeperkt’.</string>
-    <string name="settings_battery_unrestricted">Batterijgebruik: Onbeperkt</string>
-    <string name="settings_battery_optimized">Batterijgebruik: Geoptimaliseerd (Android-standaard)</string>
-    <string name="settings_battery_restricted">Batterijgebruik: Beperkt – bescherming kan op de achtergrond stoppen</string>
+    <string name="settings_battery_unrestricted">Onbeperkt</string>
+    <string name="settings_battery_optimized">Geoptimaliseerd (Android-standaard)</string>
+    <string name="settings_battery_restricted">Beperkt – bescherming kan op de achtergrond stoppen</string>
     <string name="action_open_battery_settings">Batterij-instellingen openen</string>
-    <string name="settings_backup_title">Regels back-uppen</string>
+    <string name="settings_always_on_row">Altijd actieve VPN</string>
+    <string name="settings_always_on_on">Aan</string>
+    <string name="settings_always_on_off">Uit – na opnieuw opstarten start je de bescherming zelf</string>
+    <string name="settings_always_on_lockdown">Aan – blokkeert verbindingen zonder VPN (strenge modus)</string>
+    <string name="settings_always_on_unknown">Zichtbaar zodra de bescherming loopt</string>
+    <string name="settings_battery_row">Batterijgebruik</string>
+    <string name="settings_why_title">Waarom is dit belangrijk?</string>
+    <string name="settings_data_title">Back-up &amp; overstappen</string>
+    <string name="settings_data_all_title">Alles (met sleutels)</string>
+    <string name="settings_data_rules_title">Alleen regels</string>
     <string name="settings_backup_desc">Exporteer of importeer je netwerkregels en instellingen als JSON-bestand. WireGuard-tunnels en privésleutels worden nooit meegenomen.</string>
     <string name="action_export_rules">Regels exporteren</string>
     <string name="action_import_rules">Regels importeren</string>
@@ -380,7 +392,6 @@
     <string name="confirm_import_rules_title">Regelback-up importeren?</string>
     <string name="confirm_import_rules_text">Hiermee worden alle bestaande regels en instellingen vervangen door de inhoud van het back-upbestand.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Overstappen naar een nieuwe telefoon</string>
     <string name="settings_transfer_desc">Zet alle tunnels inclusief privésleutels, alle regels en instellingen over naar een nieuwe telefoon – als met een wachtwoord versleuteld bestand of rechtstreeks via QR-code. Exporteer op de oude telefoon, importeer op de nieuwe.</string>
     <string name="action_export_backup">Alles exporteren</string>
     <string name="action_import_backup">Alles importeren</string>

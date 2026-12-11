@@ -17,13 +17,20 @@ import ch.wgautoswitch.decide.Target
  * values-de). Kept in one place so a new enum value fails to compile here, not at runtime.
  */
 
-/** Status bar and tile icon: the shield shape of the status card (outline / bar / filled with check). */
+/**
+ * Status bar and tile icon: the shield shape of the status card (dashed / outline, with a check
+ * when trusted / bar / filled with check).
+ */
 @DrawableRes
-internal fun stateIcon(target: Target?): Int = when (target) {
-    null, Target.OFF -> R.drawable.ic_stat_shield
+internal fun stateIcon(target: Target?, trusted: Boolean = false): Int = when (target) {
+    null -> R.drawable.ic_stat_shield_idle
+    Target.OFF -> if (trusted) R.drawable.ic_stat_shield_trusted else R.drawable.ic_stat_shield
     Target.BLOCK -> R.drawable.ic_stat_shield_block
     Target.ON -> R.drawable.ic_stat_shield_on
 }
+
+@DrawableRes
+internal fun stateIcon(s: Engine.Snapshot?): Int = stateIcon(s?.current, s?.isTrustedOff() == true)
 
 @StringRes
 internal fun Kind.label(): Int = when (this) {
@@ -54,10 +61,24 @@ internal fun Suggestion.Why.label(): Int = when (this) {
     Suggestion.Why.GATEWAY_MISSING -> R.string.why_gateway_missing
 }
 
+/**
+ * OFF because a rule trusts the network: protection is running and decided that no tunnel is
+ * needed. Shown as "Trusted network", not "Off", which would read like "unprotected".
+ */
+internal fun isTrustedOff(target: Target?, cause: EventLog.Cause?): Boolean =
+    target == Target.OFF && (cause as? EventLog.Cause.Decided)?.reason == Reason.TRUSTED
+
+/**
+ * The live state also needs the current decision to agree: if blocking failed after a move
+ * to an untrusted network, [Engine.Snapshot.cause] still says TRUSTED from before.
+ */
+internal fun Engine.Snapshot.isTrustedOff(): Boolean =
+    isTrustedOff(current, cause) && decision?.let { it.target == Target.OFF && it.reason == Reason.TRUSTED } == true
+
 /** One-line state for notification, tile and status card, e.g. "Protected – wg-home". */
 internal fun Context.stateTitle(s: Engine.Snapshot?): String = when (s?.current) {
     null -> getString(R.string.status_title_not_running)
-    Target.OFF -> getString(R.string.status_title_off)
+    Target.OFF -> getString(if (s.isTrustedOff()) R.string.status_title_trusted else R.string.status_title_off)
     Target.BLOCK -> getString(R.string.status_title_block)
     Target.ON -> getString(R.string.status_title_on, s.tunnel.orEmpty())
 }

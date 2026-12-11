@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,7 +53,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -66,7 +62,6 @@ import ch.wgautoswitch.android.service.Engine
 import ch.wgautoswitch.android.service.EventLog
 import ch.wgautoswitch.android.service.TunnelStall
 import ch.wgautoswitch.android.service.TunnelStats
-import ch.wgautoswitch.android.ui.theme.ThemeMode
 import ch.wgautoswitch.android.ui.theme.WgasTheme
 import ch.wgautoswitch.decide.Kind
 import ch.wgautoswitch.decide.Target
@@ -209,8 +204,11 @@ private fun StatusCard(s: Engine.Snapshot?, statsProvider: () -> TunnelStats?, v
     val bg by animateColorAsState(bgTarget, spec, label = "status-bg")
     val fg by animateColorAsState(fgTarget, spec, label = "status-fg")
     // Exactly one main action, the one that fits the state; manual switching may add a quiet
-    // second one (the opposite switch), so "Back to automatic" stays the obvious way out
+    // second one (the opposite switch), so "Back to automatic" stays the obvious way out.
+    // Filled only for what the user needs to do (start, resume, sign in, back to automatic);
+    // overriding the automation ("switch on anyway", "switch off") is optional and stays outlined.
     val main: Pair<Int, () -> Unit>?
+    var mainNeeded = true
     var second: Pair<Int, () -> Unit>? = null
     when {
         s == null -> main = R.string.action_start to actions::start
@@ -226,10 +224,17 @@ private fun StatusCard(s: Engine.Snapshot?, statsProvider: () -> TunnelStats?, v
                 }
             }
         }
-        s.current == Target.OFF -> main = R.string.action_switch_on_anyway to { actions.manual(true) }
-        s.current == Target.ON && !s.strict -> main = R.string.action_switch_off_tunnel to { actions.manual(false) }
+        s.current == Target.OFF -> {
+            main = R.string.action_switch_on_anyway to { actions.manual(true) }
+            mainNeeded = false
+        }
+        s.current == Target.ON && !s.strict -> {
+            main = R.string.action_switch_off_tunnel to { actions.manual(false) }
+            mainNeeded = false
+        }
         else -> main = null
     }
+    val trusted = s?.isTrustedOff() == true
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = bg, contentColor = fg),
@@ -243,18 +248,24 @@ private fun StatusCard(s: Engine.Snapshot?, statsProvider: () -> TunnelStats?, v
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             ) {
-                StateShield(s?.current, fg, bg, Modifier.size(32.dp))
+                StateShield(s?.current, fg, bg, Modifier.size(32.dp), trusted = trusted)
                 Column {
                     // "Protected" alone as the title; the tunnel goes below, so the state stays the
                     // biggest word and the title wraps well with large text
                     Text(cardTitleText(s), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     if (s?.current == Target.ON && s.tunnel != null) {
                         Text(stringResource(R.string.status_via_tunnel, s.tunnel), style = MaterialTheme.typography.titleMedium)
+                    } else if (trusted) {
+                        Text(stringResource(R.string.status_trusted_sub), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
             Text(
-                if (s == null) stringResource(R.string.status_not_running_hint) else stringResource(causeText(s.cause)),
+                when {
+                    s == null -> stringResource(R.string.status_not_running_hint)
+                    trusted -> stringResource(R.string.status_trusted_text)
+                    else -> stringResource(causeText(s.cause))
+                },
                 style = MaterialTheme.typography.bodyLarge,
             )
             if (s?.strict == true) Text(stringResource(R.string.status_strict), style = MaterialTheme.typography.bodyMedium)
@@ -273,12 +284,19 @@ private fun StatusCard(s: Engine.Snapshot?, statsProvider: () -> TunnelStats?, v
                 Text(res.getQuantityString(R.plurals.status_paused_for, min, min), style = MaterialTheme.typography.bodyMedium)
             }
             StatusStats(s, statsProvider)
-            if (main != null) {
+            if (main != null && mainNeeded) {
                 Button(
                     onClick = main.second,
                     colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) { Text(stringResource(main.first), fontWeight = FontWeight.Bold) }
+            } else if (main != null) {
+                OutlinedButton(
+                    onClick = main.second,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = fg),
+                    border = BorderStroke(1.dp, fg.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(main.first)) }
             }
             second?.let { (label, onClick) ->
                 TextButton(
@@ -408,38 +426,6 @@ private fun MoreActions(s: Engine.Snapshot, actions: StatusActions) {
     }
 }
 
-/** Light / dark / follow the system. The selected choice is a filled button. */
-fun LazyListScope.appearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
-    item(key = "appearance-title") { SectionTitle(stringResource(R.string.appearance_title)) }
-    item(key = "appearance") {
-        ButtonFlow(Modifier.selectableGroup()) {
-            for ((m, label) in listOf(
-                ThemeMode.SYSTEM to R.string.theme_system,
-                ThemeMode.LIGHT to R.string.theme_light,
-                ThemeMode.DARK to R.string.theme_dark,
-            )) {
-                if (m == mode) {
-                    Button(
-                        onClick = { onChange(m) },
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f).semantics { selected = true },
-                    ) {
-                        Text(stringResource(label))
-                    }
-                } else {
-                    OutlinedButton(
-                        onClick = { onChange(m) },
-                        contentPadding = CompactButtonPadding,
-                        modifier = Modifier.weight(1f).semantics { selected = false },
-                    ) {
-                        Text(stringResource(label))
-                    }
-                }
-            }
-        }
-    }
-}
-
 /** Ring log, newest first (A10), grouped by day; a dot in the state colour marks each entry. */
 internal fun LazyListScope.logSection(lines: List<LogLine>, onClear: () -> Unit) {
     item(key = "log-title") { LogHeader(hasEntries = lines.isNotEmpty(), onClear = onClear) }
@@ -516,23 +502,43 @@ private fun LogRow(line: LogLine) {
     val sc = WgasTheme.state
     val locale = LocalResources.current.configuration.locales[0]
     val timeFormat = remember(locale) { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
+    val dateTimeFormat = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
     val time = timeFormat.format(Date(line.atMillis))
-    // First line: what happened and where; second line, quieter: why
-    val (dot, head, why) = when (line) {
+    val bg = MaterialTheme.colorScheme.background
+    // First line: the state reached and where; second line, quieter: why, and the brief BLOCK
+    // every network change passes through first. The symbol repeats the status card's
+    // shield shapes, so the states differ in shape, not only in colour.
+    val head: String
+    val why: String?
+    val symbol: @Composable () -> Unit
+    when (line) {
         is LogLine.State -> {
             val e = line.to
+            val where = e.nets.map { netText(it) }.joinToString(", ")
+            val state = logStateText(e)
+            head = if (where.isEmpty()) state else "$state · $where"
+            // The brief BLOCK before it stays visible with its own time (leak test: compare
+            // packet times with the log, docs/SECURITY.md)
+            // with its date if it happened the day before (the line sits under the later day)
+            val blockedAt = line.from?.let {
+                val format = if (dayStart(it.atMillis) == dayStart(e.atMillis)) timeFormat else dateTimeFormat
+                "${stringResource(R.string.status_title_block)} ${format.format(Date(it.atMillis))}"
+            }
+            why = listOfNotNull(stringResource(causeText(e.cause)), blockedAt).joinToString(" · ")
             val colour = when (e.target) {
                 Target.OFF -> sc.offDot
                 Target.BLOCK -> sc.block
                 Target.ON -> sc.on
             }
-            // A network change in one line: "Blocked → Protected – wg-fiji"
-            val state = listOfNotNull(line.from?.let { logStateText(it) }, logStateText(e)).joinToString(" → ")
-            val where = e.nets.map { netText(it) }.joinToString(", ")
-            Triple(colour, if (where.isEmpty()) state else "$state · $where", stringResource(causeText(e.cause)))
+            symbol = { StateShield(e.target, colour, bg, Modifier.size(LOG_SYMBOL), trusted = isTrustedOff(e.target, e.cause)) }
         }
-        // Errors in the error colour, never in the BLOCK colour: blocked is a safe state
-        is LogLine.Error -> Triple(MaterialTheme.colorScheme.error, stringResource(line.entry.code.label()), line.entry.detail)
+        // Errors in the error colour and with their own sign, never in the BLOCK colour:
+        // blocked is a safe state
+        is LogLine.Error -> {
+            head = stringResource(line.entry.code.label())
+            why = line.entry.detail
+            symbol = { Icon(ERROR_ICON, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(LOG_SYMBOL)) }
+        }
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -545,7 +551,7 @@ private fun LogRow(line: LogLine) {
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.widthIn(min = 44.dp),
         )
-        Box(Modifier.padding(top = 6.dp).size(9.dp).background(dot, CircleShape))
+        Box(Modifier.padding(top = 1.dp)) { symbol() }
         Column {
             Text(
                 head,
@@ -559,9 +565,14 @@ private fun LogRow(line: LogLine) {
     }
 }
 
+private val LOG_SYMBOL = 18.dp
+
+/** Circle with an exclamation mark: an error, distinct from every state shield. */
+private val ERROR_ICON = outlineIcon("M12,3.5 a8.5,8.5 0 1 0 0.001,0 Z M12,7.5 v5.5 M12,16.4 v0.1")
+
 @Composable
 private fun logStateText(e: EventLog.Entry.State): String = when (e.target) {
-    Target.OFF -> stringResource(R.string.status_title_off)
+    Target.OFF -> stringResource(if (isTrustedOff(e.target, e.cause)) R.string.status_title_trusted else R.string.status_title_off)
     Target.BLOCK -> stringResource(R.string.status_title_block)
     Target.ON -> stringResource(R.string.status_title_on, e.tunnel.orEmpty())
 }
@@ -751,7 +762,7 @@ internal fun SectionTitle(text: String) {
 private fun cardTitleText(s: Engine.Snapshot?): String = stringResource(
     when (s?.current) {
         null -> R.string.status_title_not_running
-        Target.OFF -> R.string.status_title_off
+        Target.OFF -> if (s.isTrustedOff()) R.string.status_title_trusted else R.string.status_title_off
         Target.BLOCK -> R.string.status_title_block
         Target.ON -> R.string.status_title_protected
     },
