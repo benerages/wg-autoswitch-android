@@ -155,3 +155,37 @@ jobs:
             out/*.apk
             out/*.aab
             out/SHA256SUMS.txt
+
+  # TEMPORARY (removed before merge): records checksums and lock state for the new
+  # screenshot-test dependencies and renders the first reference images, all uploaded as one
+  # artifact so they can be reviewed and committed by hand.
+  screenshot-bootstrap:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: true
+          validate-wrappers: true
+      - name: Lock state for all configurations
+        run: ./gradlew --write-locks :app:dependencies :decide:dependencies > /dev/null
+        continue-on-error: true
+      - name: Checksums and reference images
+        run: ./gradlew --write-verification-metadata sha256 :app:updateDebugScreenshotTest --stacktrace
+        continue-on-error: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshot-bootstrap
+          path: |
+            gradle/verification-metadata.xml
+            app/gradle.lockfile
+            app/src/screenshotTestDebug/
+            app/build/reports/
+          retention-days: 7
