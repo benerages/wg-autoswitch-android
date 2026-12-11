@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
@@ -173,87 +174,110 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
             dismissButton = { TextButton(onClick = actions::dismissImportRules) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
-    val editor = state.editor
-    if (editor != null) {
-        PredictiveBackContainer(onBack = actions::closeEditor) {
-            Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-                Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    TunnelEditor(
-                        editor,
-                        actions::updateEditor,
-                        actions::saveTunnel,
-                        actions::closeEditor,
-                        Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH),
-                    )
-                }
-            }
+    // An open editor is a full screen on phones and the right pane beside the list on wide
+    // screens (list-detail); settings are always a page of their own
+    val pane: EditorPane? = state.editor?.let { e ->
+        EditorPane(actions::closeEditor) { m ->
+            TunnelEditor(e, actions::updateEditor, actions::saveTunnel, actions::closeEditor, m)
         }
-        return
-    }
-    val ruleEditor = state.ruleEditor
-    if (ruleEditor != null) {
-        PredictiveBackContainer(onBack = actions::closeRuleEditor) {
-            Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
-                Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    RuleEditor(
-                        ruleEditor,
-                        actions::updateRuleForm,
-                        actions::scanApsForRuleEditor,
-                        actions::updateTlsHost,
-                        actions::probeTlsPin,
-                        actions::saveRule,
-                        actions::closeRuleEditor,
-                        Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH),
-                    )
-                }
-            }
+    } ?: state.ruleEditor?.let { r ->
+        EditorPane(actions::closeRuleEditor) { m ->
+            RuleEditor(
+                r,
+                actions::updateRuleForm,
+                actions::scanApsForRuleEditor,
+                actions::updateTlsHost,
+                actions::probeTlsPin,
+                actions::saveRule,
+                actions::closeRuleEditor,
+                m,
+            )
         }
-        return
     }
-    if (state.settings) {
-        val settingsList = rememberLazyListState()
-        PredictiveBackContainer(onBack = actions::closeSettings) {
-            Scaffold(
-                contentWindowInsets = WindowInsets.safeDrawing,
-                topBar = { SettingsTopBar(scrolled = settingsList.canScrollBackward, onBack = actions::closeSettings) },
-            ) { inner ->
-                Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    LazyColumn(
-                        state = settingsList,
-                        modifier = Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH).fillMaxWidth(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        settingsScreen(
-                            themeMode = state.themeMode,
-                            autoPortalLogin = state.autoPortalLogin,
-                            strict = state.snapshot?.strict == true,
-                            alwaysOn = state.alwaysOn,
-                            lockdown = state.lockdown,
-                            battery = state.battery,
-                            rulesDamaged = state.network.rulesError != null,
-                            message = state.message,
-                            version = state.appVersion,
-                            actions = actions,
-                        )
-                    }
-                }
-            }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val expanded = maxWidth >= EXPANDED_BREAKPOINT
+        when {
+            pane != null && !expanded -> FullScreenEditor(pane)
+            pane == null && state.settings -> SettingsPage(state, actions)
+            else -> TabsLayout(state, statsProvider, actions, rail = maxWidth >= MEDIUM_BREAKPOINT, expanded = expanded, pane = pane)
         }
-        return
     }
+}
 
-    val reversedLogLines = remember(state.log) { logLines(state.log).asReversed() }
-    val content: LazyListScope.() -> Unit = {
-        state.message?.let { m -> item(key = "message") { MessageHint(m, actions::removeKeepalive) } }
-        // AP learning sits right below the tab's title, on the two tabs where it matters
-        val learning: LazyListScope.() -> Unit = {
-            state.learning?.let { learn ->
-                item(key = "learning") {
-                    LearningBanner(learn, state.visible, actions::scanLearningNow, actions::applyLearning, actions::cancelLearning)
+/** The tunnel or rule editor, with what closes it (back arrow, Cancel, back gesture). */
+private class EditorPane(val onClose: () -> Unit, val content: @Composable (Modifier) -> Unit)
+
+@Composable
+private fun FullScreenEditor(pane: EditorPane) {
+    PredictiveBackContainer(onBack = pane.onClose) {
+        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
+            Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                pane.content(Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsPage(state: UiState, actions: MainActions) {
+    val settingsList = rememberLazyListState()
+    PredictiveBackContainer(onBack = actions::closeSettings) {
+        Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing,
+            topBar = { SettingsTopBar(scrolled = settingsList.canScrollBackward, onBack = actions::closeSettings) },
+        ) { inner ->
+            Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                LazyColumn(
+                    state = settingsList,
+                    modifier = Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH).fillMaxWidth(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    settingsScreen(
+                        themeMode = state.themeMode,
+                        autoPortalLogin = state.autoPortalLogin,
+                        strict = state.snapshot?.strict == true,
+                        alwaysOn = state.alwaysOn,
+                        lockdown = state.lockdown,
+                        battery = state.battery,
+                        rulesDamaged = state.network.rulesError != null,
+                        message = state.message,
+                        version = state.appVersion,
+                        actions = actions,
+                    )
                 }
             }
         }
+    }
+}
+
+/**
+ * The four tabs with a bottom bar (compact) or a navigation rail (from [MEDIUM_BREAKPOINT]).
+ * From [EXPANDED_BREAKPOINT] the page gets a second column: an open editor, or on the
+ * status tab the current network beside the status card.
+ */
+@Composable
+private fun TabsLayout(
+    state: UiState,
+    statsProvider: () -> TunnelStats?,
+    actions: MainActions,
+    rail: Boolean,
+    expanded: Boolean,
+    pane: EditorPane?,
+) {
+    val reversedLogLines = remember(state.log) { logLines(state.log).asReversed() }
+    // AP learning sits right below the tab's title, on the two tabs where it matters
+    val learning: LazyListScope.() -> Unit = {
+        state.learning?.let { learn ->
+            item(key = "learning") {
+                LearningBanner(learn, state.visible, actions::scanLearningNow, actions::applyLearning, actions::cancelLearning)
+            }
+        }
+    }
+    val network: LazyListScope.() -> Unit = { networkSection(state.network, actions::saveTrusted, actions::grantLocation) }
+    /** [withNetwork] false when the current network has a column of its own. */
+    fun content(withNetwork: Boolean): LazyListScope.() -> Unit = {
+        state.message?.let { m -> item(key = "message") { MessageHint(m, actions::removeKeepalive) } }
         when (state.tab) {
             Tab.STATUS -> {
                 statusSection(
@@ -261,81 +285,84 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
                     state.alwaysOn == false && !state.alwaysOnHintDismissed, state.battery, statsProvider, state.visible, actions,
                     afterTitle = learning,
                 )
-                networkSection(state.network, actions::saveTrusted, actions::grantLocation)
+                if (withNetwork) network()
             }
             Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, statsProvider, actions)
             Tab.RULES -> rulesTab(state.rules, state.defaultTunnel, state.network.rulesError, actions, afterTitle = learning)
             Tab.LOG -> logSection(reversedLogLines, actions::clearLog)
         }
     }
-
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth >= MEDIUM_BREAKPOINT) {
-            Row(Modifier.fillMaxSize()) {
-                NavigationRail(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    windowInsets = WindowInsets.systemBars
-                        .union(WindowInsets.displayCutout)
-                        .only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
-                ) {
-                    for ((tab, label, icon) in TABS) {
-                        NavigationRailItem(
-                            selected = state.tab == tab,
-                            onClick = { actions.selectTab(tab) },
-                            icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        )
-                    }
+    val second: (@Composable (Modifier) -> Unit)? = when {
+        !expanded -> null
+        pane != null -> { m ->
+            Box(m) { PredictiveBackContainer(onBack = pane.onClose) { pane.content(Modifier) } }
+        }
+        state.tab == Tab.STATUS -> { m -> ContentList(m, network) }
+        else -> null
+    }
+    val body: @Composable (Modifier) -> Unit = { m ->
+        Box(m.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            if (second == null) {
+                ContentList(Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH).fillMaxWidth(), content(withNetwork = true))
+            } else {
+                Row(Modifier.widthIn(max = EXPANDED_MAX_WIDTH).fillMaxSize()) {
+                    ContentList(Modifier.weight(1f).fillMaxHeight(), content(withNetwork = pane != null))
+                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    second(Modifier.weight(1f).fillMaxHeight())
                 }
-                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Scaffold(
-                    contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical),
-                    modifier = Modifier.weight(1f),
-                ) { inner ->
-                    Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        LazyColumn(
-                            modifier = Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH).fillMaxWidth(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            content = content,
-                        )
-                    }
-                }
-            }
-        } else {
-            Scaffold(
-                contentWindowInsets = WindowInsets.safeDrawing,
-                bottomBar = {
-                    // Hairline above the bar: in the dark look the bar would otherwise merge with the content
-                    Column {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            windowInsets = WindowInsets.systemBars
-                                .union(WindowInsets.displayCutout)
-                                .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                        ) {
-                            for ((tab, label, icon) in TABS) {
-                                NavigationBarItem(
-                                    selected = state.tab == tab,
-                                    onClick = { actions.selectTab(tab) },
-                                    icon = { Icon(icon, contentDescription = null) },
-                                    // One line: the bar has a fixed height, a second line would be cut off
-                                    label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                )
-                            }
-                        }
-                    }
-                },
-            ) { inner ->
-                LazyColumn(
-                    modifier = Modifier.padding(inner).fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    content = content,
-                )
             }
         }
+    }
+
+    if (rail) {
+        Row(Modifier.fillMaxSize()) {
+            NavigationRail(
+                containerColor = MaterialTheme.colorScheme.surface,
+                windowInsets = WindowInsets.systemBars
+                    .union(WindowInsets.displayCutout)
+                    .only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
+            ) {
+                for ((tab, label, icon) in TABS) {
+                    NavigationRailItem(
+                        selected = state.tab == tab,
+                        onClick = { actions.selectTab(tab) },
+                        icon = { Icon(icon, contentDescription = null) },
+                        label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    )
+                }
+            }
+            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical),
+                modifier = Modifier.weight(1f),
+            ) { inner -> body(Modifier.padding(inner)) }
+        }
+    } else {
+        Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing,
+            bottomBar = {
+                // Hairline above the bar: in the dark look the bar would otherwise merge with the content
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        windowInsets = WindowInsets.systemBars
+                            .union(WindowInsets.displayCutout)
+                            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                    ) {
+                        for ((tab, label, icon) in TABS) {
+                            NavigationBarItem(
+                                selected = state.tab == tab,
+                                onClick = { actions.selectTab(tab) },
+                                icon = { Icon(icon, contentDescription = null) },
+                                // One line: the bar has a fixed height, a second line would be cut off
+                                label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { inner -> body(Modifier.padding(inner)) }
     }
 
     // Counters of the running tunnel: once per second, ONLY while the status or tunnel tab is visible
@@ -347,6 +374,16 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
             delay(1_000)
         }
     }
+}
+
+@Composable
+private fun ContentList(modifier: Modifier, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
 }
 
 internal val SHIELD_ICON = outlineIcon("M12,3 L19,6 L19,11 C19,15.5 16,19.5 12,21 C8,19.5 5,15.5 5,11 L5,6 Z")

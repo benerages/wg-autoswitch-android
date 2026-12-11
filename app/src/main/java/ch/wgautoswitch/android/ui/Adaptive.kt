@@ -54,6 +54,12 @@ internal val MEDIUM_BREAKPOINT = 600.dp
 /** Readable maximum column width on tablets, foldables and desktop windows. */
 internal val ADAPTIVE_MAX_WIDTH = 640.dp
 
+/** Window width from which a page gets two columns (Material Expanded class). */
+internal val EXPANDED_BREAKPOINT = 840.dp
+
+/** Both columns together; beyond this the page stays centred. */
+internal val EXPANDED_MAX_WIDTH = 1200.dp
+
 /**
  * Buttons side by side while they fit, otherwise on the next line. Children use
  * `Modifier.weight(1f)`, so one line is filled evenly; a line breaks only between words.
