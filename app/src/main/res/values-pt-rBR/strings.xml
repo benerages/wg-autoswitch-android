@@ -352,7 +352,7 @@
     <string name="settings_always_on_desc">Recomendado: ative apenas “VPN sempre ativa” para o WG-AutoSwitch nas configurações de VPN do Android para iniciar a proteção após reiniciar. Deixe “Bloquear conexões sem VPN” desativado – caso contrário, o Android bloqueia conexões em redes confiáveis sem VPN (o WG-AutoSwitch já possui kill switch próprio).</string>
     <string name="hint_strict_mode">A opção “Bloquear conexões sem VPN” do Android está ativada. Isso bloqueia conexões em redes confiáveis sem VPN e portais cativos. Recomendado: mantenha “VPN sempre ativa” ligada, mas desative “Bloquear conexões sem VPN”.</string>
     <string name="action_open_vpn_settings">Abrir configurações de VPN do Android</string>
-    <string name="hint_always_on_off">“VPN sempre ativa” está desativada para o WG-AutoSwitch. Depois de reiniciar ou atualizar o app, a proteção só volta a iniciar quando você abrir o app.</string>
+    <string name="hint_always_on_off">“VPN sempre ativa” está desativada para o WG-AutoSwitch. Depois de reiniciar ou atualizar o app, a proteção fica desligada até você abrir o app e tocar em “Iniciar proteção”.</string>
     <string name="hint_battery_restricted">O uso da bateria do WG-AutoSwitch está como “Restrito”. O Android pode parar a proteção em segundo plano. Mude para “Sem restrições”.</string>
     <string name="settings_battery_desc">Alguns fabricantes (ex.: Samsung, Xiaomi) param serviços em segundo plano mesmo com uma VPN ativa. Se a proteção parar inesperadamente, defina o uso da bateria do app como “Sem restrições”.</string>
     <string name="settings_battery_unrestricted">Uso da bateria: Sem restrições</string>
