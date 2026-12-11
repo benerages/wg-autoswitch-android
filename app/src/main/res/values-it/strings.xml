@@ -59,7 +59,7 @@
     <string name="status_title_off">Disattivato</string>
     <string name="status_title_trusted">Rete attendibile</string>
     <string name="status_trusted_sub">Protezione attiva · tunnel disattivato</string>
-    <string name="status_trusted_text">Qui il tunnel non serve. Su una rete non attendibile, WG-AutoSwitch attiva il tunnel, oppure blocca il traffico se non è configurato alcun tunnel.</string>
+    <string name="status_trusted_text">Qui il tunnel non serve. WG-AutoSwitch ricontrolla a ogni cambio di rete.</string>
     <string name="status_title_block">Bloccato</string>
     <string name="status_title_on">Protetto – %1$s</string>
     <string name="status_not_running_hint">L’app non sta monitorando le reti. Avvia la protezione per attivare il cambio automatico.</string>

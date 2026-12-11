@@ -502,6 +502,7 @@ private fun LogRow(line: LogLine) {
     val sc = WgasTheme.state
     val locale = LocalResources.current.configuration.locales[0]
     val timeFormat = remember(locale) { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
+    val dateTimeFormat = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
     val time = timeFormat.format(Date(line.atMillis))
     val bg = MaterialTheme.colorScheme.background
     // First line: the state reached and where; second line, quieter: why, and the brief BLOCK
@@ -518,7 +519,11 @@ private fun LogRow(line: LogLine) {
             head = if (where.isEmpty()) state else "$state · $where"
             // The brief BLOCK before it stays visible with its own time (leak test: compare
             // packet times with the log, docs/SECURITY.md)
-            val blockedAt = line.from?.let { "${stringResource(R.string.status_title_block)} ${timeFormat.format(Date(it.atMillis))}" }
+            // with its date if it happened the day before (the line sits under the later day)
+            val blockedAt = line.from?.let {
+                val format = if (dayStart(it.atMillis) == dayStart(e.atMillis)) timeFormat else dateTimeFormat
+                "${stringResource(R.string.status_title_block)} ${format.format(Date(it.atMillis))}"
+            }
             why = listOfNotNull(stringResource(causeText(e.cause)), blockedAt).joinToString(" · ")
             val colour = when (e.target) {
                 Target.OFF -> sc.offDot

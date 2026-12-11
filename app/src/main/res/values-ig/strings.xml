@@ -58,7 +58,7 @@
     <string name="status_title_off">Agbanyụrụ</string>
     <string name="status_title_trusted">Netwọk a tụkwasịrị obi</string>
     <string name="status_trusted_sub">Nchedo na-arụ ọrụ · ọwa agbanyụrụ</string>
-    <string name="status_trusted_text">Achọghị ọwa ebe a. Na netwọk a tụkwasịghị obi, WG-AutoSwitch ga-agbanye ọwa – ma ọ bụ gbochie okporo data ma ọ bụrụ na e debeghị ọwa ọ bụla.</string>
+    <string name="status_trusted_text">Achọghị ọwa ebe a. WG-AutoSwitch na-enyocha ọzọ oge ọ bụla netwọk gbanwere.</string>
     <string name="status_title_block">Egbochiri</string>
     <string name="status_title_on">E chedoro – %1$s</string>
     <string name="status_not_running_hint">Ngwa a anaghị eleba netwọk anya ugbu a. Malite nchedo ka ọ na-agbanwe n’akpaaka.</string>

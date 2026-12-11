@@ -59,7 +59,7 @@
     <string name="status_title_off">A kashe</string>
     <string name="status_title_trusted">Amintacciyar cibiyar sadarwa</string>
     <string name="status_trusted_sub">Kariya na aiki · hanyar VPN a kashe</string>
-    <string name="status_trusted_text">Ba a buƙatar hanyar VPN a nan. A cibiyar sadarwa marar aminta, WG-AutoSwitch za ta kunna hanyar VPN – ko ta toshe zirga-zirga idan ba a saita hanyar VPN ba.</string>
+    <string name="status_trusted_text">Ba a buƙatar hanyar VPN a nan. WG-AutoSwitch tana sake dubawa duk lokacin da cibiyar sadarwa ta canza.</string>
     <string name="status_title_block">An toshe</string>
     <string name="status_title_on">Cikin kariya – %1$s</string>
     <string name="status_not_running_hint">Manhajar ba ta lura da cibiyoyin sadarwa ba. Fara kariya don canzawa ta atomatik.</string>

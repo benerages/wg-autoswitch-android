@@ -59,7 +59,7 @@
     <string name="status_title_off">Aus</string>
     <string name="status_title_trusted">Vertrautes Netz</string>
     <string name="status_trusted_sub">Schutz aktiv · Tunnel aus</string>
-    <string name="status_trusted_text">Hier ist kein Tunnel nötig. In einem nicht vertrauten Netz schaltet WG-AutoSwitch den Tunnel ein – oder blockiert den Verkehr, wenn kein Tunnel eingerichtet ist.</string>
+    <string name="status_trusted_text">Hier ist kein Tunnel nötig. WG-AutoSwitch prüft bei jedem Netzwechsel neu.</string>
     <string name="status_title_block">Gesperrt</string>
     <string name="status_title_on">Geschützt – %1$s</string>
     <string name="status_not_running_hint">Die App überwacht keine Netze. Starte den Schutz, damit automatisch geschaltet wird.</string>
