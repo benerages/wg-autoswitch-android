@@ -98,7 +98,7 @@ class SuggestTest {
     @Test fun differentGatewayOrSecurityIsANewRule() {
         assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", gw = "192.168.1.1"), listOf(home)))
         assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", sec = Security.WPA2), listOf(home)))
-        assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", ssid = "Nordlicht-Gast"), listOf(home)))
+        assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", ssid = "Nordlicht-Guest"), listOf(home)))
     }
 
     @Test fun openWifiWithTheSameNameIsNeverAdded() {
