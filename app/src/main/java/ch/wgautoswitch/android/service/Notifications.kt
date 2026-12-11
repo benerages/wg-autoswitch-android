@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import ch.wgautoswitch.android.MainActivity
 import ch.wgautoswitch.android.R
 import ch.wgautoswitch.android.ui.causeText
+import ch.wgautoswitch.android.ui.isTrustedOff
 import ch.wgautoswitch.android.ui.stateIcon
 import ch.wgautoswitch.android.ui.stateTitle
 import ch.wgautoswitch.decide.Target
@@ -159,11 +160,16 @@ internal object Notifications {
         context.getSystemService(NotificationManager::class.java).cancel(STALL_ID)
     }
 
-    /** Only these fields are visible in the notification; anything else is no reason to repost. */
+    /**
+     * Only these fields are visible in the notification; anything else is no reason to repost.
+     * "Trusted network" also depends on the current decision: a failed BLOCK after leaving a
+     * trusted network changes only the decision, and the title must drop back to "Off".
+     */
     fun differs(a: Engine.Snapshot?, b: Engine.Snapshot): Boolean =
         a == null || a.current != b.current || a.tunnel != b.tunnel || a.cause != b.cause ||
             a.captive != b.captive || a.portalLoginActive != b.portalLoginActive ||
-            (a.pausedUntilElapsedMs == null) != (b.pausedUntilElapsedMs == null) || a.strict != b.strict
+            (a.pausedUntilElapsedMs == null) != (b.pausedUntilElapsedMs == null) || a.strict != b.strict ||
+            a.isTrustedOff() != b.isTrustedOff()
 
     /** Lock-screen representation without action buttons for Android 10–11. */
     private fun publicStub(

@@ -13,9 +13,12 @@ import ch.wgautoswitch.decide.Target
 internal sealed interface LogLine {
     val atMillis: Long
 
-    /** [from] is the BLOCK that preceded [to] on the same network change, if merged. */
+    /**
+     * [from] is the BLOCK that preceded [to] on the same network change, if merged. Only [to]
+     * is shown, so the line carries its time: "Protected" is not dated before the tunnel was up.
+     */
     data class State(val to: Entry.State, val from: Entry.State? = null) : LogLine {
-        override val atMillis get() = (from ?: to).atMillis
+        override val atMillis get() = to.atMillis
     }
 
     data class Error(val entry: Entry.Error) : LogLine {
