@@ -59,7 +59,7 @@
     <string name="status_title_off">Désactivé</string>
     <string name="status_title_trusted">Réseau fiable</string>
     <string name="status_trusted_sub">Protection active · tunnel désactivé</string>
-    <string name="status_trusted_text">Aucun tunnel n’est nécessaire ici. Sur tout autre réseau, le tunnel s’active automatiquement.</string>
+    <string name="status_trusted_text">Aucun tunnel n’est nécessaire ici. Sur un réseau non fiable, WG-AutoSwitch active le tunnel – ou bloque le trafic si aucun tunnel n’est configuré.</string>
     <string name="status_title_block">Bloqué</string>
     <string name="status_title_on">Protégé – %1$s</string>
     <string name="status_not_running_hint">L’application ne surveille pas les réseaux. Démarrez la protection pour basculer automatiquement.</string>

@@ -59,7 +59,7 @@
     <string name="status_title_off">オフ</string>
     <string name="status_title_trusted">信頼済みネットワーク</string>
     <string name="status_trusted_sub">保護は有効・トンネルはオフ</string>
-    <string name="status_trusted_text">ここではトンネルは不要です。ほかのネットワークでは自動的にトンネルがオンになります。</string>
+    <string name="status_trusted_text">ここではトンネルは不要です。信頼されていないネットワークでは、WG-AutoSwitchがトンネルをオンにします。トンネルが設定されていない場合は通信をブロックします。</string>
     <string name="status_title_block">ブロック中</string>
     <string name="status_title_on">保護中 – %1$s</string>
     <string name="status_not_running_hint">アプリはネットワークを監視していません。自動で切り替えるには保護を開始してください。</string>

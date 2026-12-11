@@ -58,7 +58,7 @@
     <string name="status_title_off">Wyłączono</string>
     <string name="status_title_trusted">Zaufana sieć</string>
     <string name="status_trusted_sub">Ochrona aktywna · tunel wyłączony</string>
-    <string name="status_trusted_text">Tutaj tunel nie jest potrzebny. W każdej innej sieci tunel włączy się automatycznie.</string>
+    <string name="status_trusted_text">Tutaj tunel nie jest potrzebny. W niezaufanej sieci WG-AutoSwitch włącza tunel – albo blokuje ruch, jeśli żaden tunel nie jest skonfigurowany.</string>
     <string name="status_title_block">Zablokowano</string>
     <string name="status_title_on">Chronione – %1$s</string>
     <string name="status_not_running_hint">Aplikacja nie monitoruje sieci. Uruchom ochronę, aby przełączać automatycznie.</string>

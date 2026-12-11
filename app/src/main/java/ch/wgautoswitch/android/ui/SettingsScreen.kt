@@ -74,6 +74,7 @@ fun LazyListScope.settingsScreen(
     autoPortalLogin: Boolean,
     strict: Boolean,
     alwaysOn: Boolean?,
+    lockdown: Boolean?,
     battery: BatteryMode,
     rulesDamaged: Boolean,
     message: Message?,
@@ -135,7 +136,7 @@ fun LazyListScope.settingsScreen(
         }
     }
     item(key = "always-on-title") { SettingsGroupTitle(stringResource(R.string.settings_always_on_title)) }
-    item(key = "always-on") { BackgroundCard(strict, alwaysOn, battery, actions) }
+    item(key = "always-on") { BackgroundCard(alwaysOn, lockdown, battery, actions) }
     item(key = "data-title") { SettingsGroupTitle(stringResource(R.string.settings_data_title)) }
     item(key = "data") { DataCard(rulesDamaged, actions) }
     item(key = "appearance-title") { SettingsGroupTitle(stringResource(R.string.appearance_title)) }
@@ -224,7 +225,7 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
  * it is changed; the longer explanation folds open on request.
  */
 @Composable
-private fun BackgroundCard(strict: Boolean, alwaysOn: Boolean?, battery: BatteryMode, actions: MainActions) {
+private fun BackgroundCard(alwaysOn: Boolean?, lockdown: Boolean?, battery: BatteryMode, actions: MainActions) {
     var whyOpen by rememberSaveable { mutableStateOf(false) }
     val chevronTurn by animateFloatAsState(
         targetValue = if (whyOpen) 180f else 0f,
@@ -235,11 +236,11 @@ private fun BackgroundCard(strict: Boolean, alwaysOn: Boolean?, battery: Battery
         StatusLinkRow(
             title = stringResource(R.string.settings_always_on_row),
             value = stringResource(
-                when {
-                    alwaysOn == null -> R.string.settings_always_on_unknown
-                    strict -> R.string.settings_always_on_lockdown
-                    alwaysOn -> R.string.settings_always_on_on
-                    else -> R.string.settings_always_on_off
+                // Android's own state only: the app's strict mode (rules) says nothing about it
+                when (alwaysOn) {
+                    null -> R.string.settings_always_on_unknown
+                    false -> R.string.settings_always_on_off
+                    true -> if (lockdown == true) R.string.settings_always_on_lockdown else R.string.settings_always_on_on
                 },
             ),
             warn = false,

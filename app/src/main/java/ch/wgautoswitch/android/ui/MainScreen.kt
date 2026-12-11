@@ -90,6 +90,8 @@ data class UiState(
     val visible: Boolean = false,
     /** Always-on VPN for this app; null while the service is not running (then unknown). */
     val alwaysOn: Boolean? = null,
+    /** Android's "Block connections without VPN"; null while the service is not running. */
+    val lockdown: Boolean? = null,
     val battery: BatteryMode = BatteryMode.OPTIMIZED,
 )
 
@@ -225,6 +227,7 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
                             autoPortalLogin = state.autoPortalLogin,
                             strict = state.snapshot?.strict == true,
                             alwaysOn = state.alwaysOn,
+                            lockdown = state.lockdown,
                             battery = state.battery,
                             rulesDamaged = state.network.rulesError != null,
                             message = state.message,

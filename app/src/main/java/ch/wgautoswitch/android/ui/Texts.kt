@@ -61,7 +61,12 @@ internal fun Suggestion.Why.label(): Int = when (this) {
 internal fun isTrustedOff(target: Target?, cause: EventLog.Cause?): Boolean =
     target == Target.OFF && (cause as? EventLog.Cause.Decided)?.reason == Reason.TRUSTED
 
-internal fun Engine.Snapshot.isTrustedOff(): Boolean = isTrustedOff(current, cause)
+/**
+ * The live state also needs the current decision to agree: if blocking failed after a move
+ * to an untrusted network, [Engine.Snapshot.cause] still says TRUSTED from before.
+ */
+internal fun Engine.Snapshot.isTrustedOff(): Boolean =
+    isTrustedOff(current, cause) && decision?.let { it.target == Target.OFF && it.reason == Reason.TRUSTED } == true
 
 /** One-line state for notification, tile and status card, e.g. "Protected – wg-home". */
 internal fun Context.stateTitle(s: Engine.Snapshot?): String = when (s?.current) {

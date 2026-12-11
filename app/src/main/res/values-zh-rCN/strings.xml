@@ -58,7 +58,7 @@
     <string name="status_title_off">已关闭</string>
     <string name="status_title_trusted">受信任网络</string>
     <string name="status_trusted_sub">保护已启用 · 隧道关闭</string>
-    <string name="status_trusted_text">此处无需隧道。在其他任何网络上，隧道会自动开启。</string>
+    <string name="status_trusted_text">此处无需隧道。在不受信任的网络上，WG-AutoSwitch 会开启隧道；如果未设置隧道，则会阻止流量。</string>
     <string name="status_title_block">已阻止</string>
     <string name="status_title_on">已保护 – %1$s</string>
     <string name="status_not_running_hint">应用未在监听网络变化。启动保护以自动切换。</string>

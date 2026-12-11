@@ -59,7 +59,7 @@
     <string name="status_title_off">Uit</string>
     <string name="status_title_trusted">Vertrouwd netwerk</string>
     <string name="status_trusted_sub">Bescherming actief · tunnel uit</string>
-    <string name="status_trusted_text">Hier is geen tunnel nodig. Op elk ander netwerk gaat de tunnel automatisch aan.</string>
+    <string name="status_trusted_text">Hier is geen tunnel nodig. Op een onvertrouwd netwerk zet WG-AutoSwitch de tunnel aan – of blokkeert het verkeer als er geen tunnel is ingesteld.</string>
     <string name="status_title_block">Geblokkeerd</string>
     <string name="status_title_on">Beschermd – %1$s</string>
     <string name="status_not_running_hint">De app bewaakt geen netwerken. Start bescherming om automatisch te schakelen.</string>

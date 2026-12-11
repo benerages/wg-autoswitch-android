@@ -61,7 +61,7 @@
     <string name="status_title_off">Off</string>
     <string name="status_title_trusted">Trusted network</string>
     <string name="status_trusted_sub">Protection active · tunnel off</string>
-    <string name="status_trusted_text">No tunnel needed here. On any other network the tunnel switches on automatically.</string>
+    <string name="status_trusted_text">No tunnel needed here. On an untrusted network, WG-AutoSwitch switches the tunnel on – or blocks traffic if no tunnel is set up.</string>
     <string name="status_title_block">Blocked</string>
     <string name="status_title_on">Protected – %1$s</string>
     <string name="status_not_running_hint">The app is not watching networks. Start protection to switch automatically.</string>

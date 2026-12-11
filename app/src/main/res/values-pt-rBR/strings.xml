@@ -59,7 +59,7 @@
     <string name="status_title_off">Desligado</string>
     <string name="status_title_trusted">Rede confiável</string>
     <string name="status_trusted_sub">Proteção ativa · túnel desligado</string>
-    <string name="status_trusted_text">Aqui não é preciso túnel. Em qualquer outra rede, o túnel liga automaticamente.</string>
+    <string name="status_trusted_text">Aqui não é preciso túnel. Em uma rede não confiável, o WG-AutoSwitch liga o túnel – ou bloqueia o tráfego se nenhum túnel estiver configurado.</string>
     <string name="status_title_block">Bloqueado</string>
     <string name="status_title_on">Protegido – %1$s</string>
     <string name="status_not_running_hint">O app não está monitorando as redes. Inicie a proteção para alternar automaticamente.</string>

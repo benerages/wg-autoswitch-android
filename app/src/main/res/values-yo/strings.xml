@@ -59,7 +59,7 @@
     <string name="status_title_off">Pípa</string>
     <string name="status_title_trusted">Nẹ́tíwọ̀ọ̀kì tí a gbẹ́kẹ̀lé</string>
     <string name="status_trusted_sub">Ààbò ń ṣiṣẹ́ · tunnel wà ní pípa</string>
-    <string name="status_trusted_text">A kò nílò tunnel níbí. Lórí nẹ́tíwọ̀ọ̀kì mìíràn, tunnel yóò tàn fúnra rẹ̀.</string>
+    <string name="status_trusted_text">A kò nílò tunnel níbí. Lórí nẹ́tíwọ̀ọ̀kì tí a kò gbẹ́kẹ̀lé, WG-AutoSwitch yóò tan tunnel – tàbí dènà ìrìnàjò dátà bí a kò bá ṣètò tunnel kankan.</string>
     <string name="status_title_block">Dídènà</string>
     <string name="status_title_on">Ní ààbò – %1$s</string>
     <string name="status_not_running_hint">Ààpù náà kò ṣọ́ àwọn nẹ́tíwọ̀ọ̀kì lọ́wọ́lọ́wọ́. Bẹ̀rẹ̀ ààbò láti máa yí padà lọ́nà aládàáṣe.</string>
