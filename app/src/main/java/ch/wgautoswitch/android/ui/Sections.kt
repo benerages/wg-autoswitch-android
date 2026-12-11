@@ -504,8 +504,8 @@ private fun LogRow(line: LogLine) {
     val timeFormat = remember(locale) { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
     val time = timeFormat.format(Date(line.atMillis))
     val bg = MaterialTheme.colorScheme.background
-    // First line: the state reached and where (the brief BLOCK every network change passes
-    // through is left out); second line, quieter: why. The symbol repeats the status card's
+    // First line: the state reached and where; second line, quieter: why, and the brief BLOCK
+    // every network change passes through first. The symbol repeats the status card's
     // shield shapes, so the states differ in shape, not only in colour.
     val head: String
     val why: String?
@@ -516,7 +516,10 @@ private fun LogRow(line: LogLine) {
             val where = e.nets.map { netText(it) }.joinToString(", ")
             val state = logStateText(e)
             head = if (where.isEmpty()) state else "$state · $where"
-            why = stringResource(causeText(e.cause))
+            // The brief BLOCK before it stays visible with its own time (leak test: compare
+            // packet times with the log, docs/SECURITY.md)
+            val blockedAt = line.from?.let { "${stringResource(R.string.status_title_block)} ${timeFormat.format(Date(it.atMillis))}" }
+            why = listOfNotNull(stringResource(causeText(e.cause)), blockedAt).joinToString(" · ")
             val colour = when (e.target) {
                 Target.OFF -> sc.offDot
                 Target.BLOCK -> sc.block
