@@ -349,6 +349,13 @@
     <string name="settings_always_on_desc">Recomendado: activa solo “VPN siempre activa” para WG-AutoSwitch en los ajustes de VPN de Android para que la protección inicie tras reiniciar. Deja desactivado “Bloquear conexiones sin VPN”; de lo contrario, Android bloqueará el tráfico en redes de confianza sin VPN (WG-AutoSwitch ya incluye su propio kill switch).</string>
     <string name="hint_strict_mode">La opción “Bloquear conexiones sin VPN” de Android está activada. Esto bloquea conexiones en redes de confianza sin VPN y portales cautivos. Recomendado: mantén “VPN siempre activa” activada, pero desactiva “Bloquear conexiones sin VPN”.</string>
     <string name="action_open_vpn_settings">Abrir ajustes de VPN de Android</string>
+    <string name="hint_always_on_off">“VPN siempre activa” está desactivada para WG-AutoSwitch. Tras reiniciar o actualizar la app, la protección solo vuelve a iniciarse cuando abres la app.</string>
+    <string name="hint_battery_restricted">El uso de batería de WG-AutoSwitch está en “Restringido”. Android puede detener la protección en segundo plano. Cámbialo a “Sin restricciones”.</string>
+    <string name="settings_battery_desc">Algunos fabricantes (p. ej., Samsung, Xiaomi) detienen servicios en segundo plano aunque haya una VPN activa. Si la protección se desactiva inesperadamente, pon el uso de batería de la app en “Sin restricciones”.</string>
+    <string name="settings_battery_unrestricted">Uso de batería: Sin restricciones</string>
+    <string name="settings_battery_optimized">Uso de batería: Optimizado (predeterminado de Android)</string>
+    <string name="settings_battery_restricted">Uso de batería: Restringido – la protección puede detenerse en segundo plano</string>
+    <string name="action_open_battery_settings">Abrir ajustes de batería</string>
     <string name="settings_backup_title">Copia de seguridad de reglas</string>
     <string name="settings_backup_desc">Exporta o importa tus reglas de red y ajustes como archivo JSON. Nunca se incluyen túneles WireGuard ni claves privadas.</string>
     <string name="action_export_rules">Exportar reglas</string>

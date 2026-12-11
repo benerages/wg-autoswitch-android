@@ -162,6 +162,13 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         return START_STICKY
     }
 
+    /**
+     * Whether WG-AutoSwitch is the Always-on VPN. Only the running VpnService can ask
+     * Android; without it, the system neither restarts protection after a reboot nor after
+     * an app update.
+     */
+    fun alwaysOnEnabled(): Boolean = !stopping && isAlwaysOn
+
     /** Runs [c] on the service thread. */
     fun command(c: Command) {
         handler.post {

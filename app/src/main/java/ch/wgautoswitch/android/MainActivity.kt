@@ -1,6 +1,7 @@
 package ch.wgautoswitch.android
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
@@ -18,6 +19,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.WindowManager
@@ -54,6 +56,7 @@ import ch.wgautoswitch.android.store.TunnelStore
 import ch.wgautoswitch.android.ui.ApPickerState
 import ch.wgautoswitch.android.ui.BackupDialog
 import ch.wgautoswitch.android.ui.BackupFailure
+import ch.wgautoswitch.android.ui.BatteryMode
 import ch.wgautoswitch.android.ui.CurrentNetworkState
 import ch.wgautoswitch.android.ui.EditorState
 import ch.wgautoswitch.android.ui.KeepaliveImportState
@@ -130,8 +133,10 @@ class MainActivity : ComponentActivity(), MainActions {
 
     private val serviceListener: (Engine.Snapshot?) -> Unit = { s ->
         if (s == null) statsState.value = null
+        val presenceChanged = (s == null) != (ui.value.snapshot == null)
         update { it.copy(snapshot = s) }
         refresh()
+        if (presenceChanged) refreshPowerState()
     }
 
     private val learningListener: (ApLearner.Session?) -> Unit = { session ->
@@ -256,6 +261,22 @@ class MainActivity : ComponentActivity(), MainActions {
         ServiceState.observeStall(stallListener)
         update { it.copy(visible = true) }
         refresh()
+        refreshPowerState()
+    }
+
+    /**
+     * Always-on VPN and the app's battery setting. Both change only in Android's settings,
+     * so reading them when the app comes to the front (and when the service starts or stops)
+     * is enough: no listener, no polling.
+     */
+    private fun refreshPowerState() {
+        val battery = when {
+            getSystemService(ActivityManager::class.java).isBackgroundRestricted -> BatteryMode.RESTRICTED
+            getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName) -> BatteryMode.UNRESTRICTED
+            else -> BatteryMode.OPTIMIZED
+        }
+        val alwaysOn = WgasVpnService.instance?.alwaysOnEnabled()
+        update { it.copy(battery = battery, alwaysOn = alwaysOn) }
     }
 
     override fun onStop() {
@@ -482,6 +503,14 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun setAutoPortalLogin(enabled: Boolean) {
         updateRules(onDone = { ok -> if (!ok) show(Message.SaveFailed) }) { file ->
             if (file.autoPortalLogin == enabled) null else file.copy(autoPortalLogin = enabled)
+        }
+    }
+
+    override fun openBatterySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        } catch (_: ActivityNotFoundException) {
+            // no app info screen on this device
         }
     }
 

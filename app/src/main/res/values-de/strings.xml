@@ -340,6 +340,13 @@
     <string name="settings_always_on_desc">Empfohlen: Aktiviere in Androids VPN-Einstellungen nur „Immer aktives VPN“ für WG-AutoSwitch, damit der Schutz nach einem Neustart automatisch startet. Lasse „Verbindungen ohne VPN blockieren“ ausgeschaltet – sonst blockiert Android Verbindungen in vertrauten Netzen ohne VPN (WG-AutoSwitch bringt seinen eigenen Kill-Switch mit).</string>
     <string name="hint_strict_mode">Androids Option „Verbindungen ohne VPN blockieren“ ist aktiv. Dadurch werden Verbindungen in vertrauten Netzen ohne VPN sowie Anmeldeseiten blockiert. Empfohlen: „Immer aktives VPN“ anlassen, aber „Verbindungen ohne VPN blockieren“ ausschalten.</string>
     <string name="action_open_vpn_settings">Android VPN-Einstellungen öffnen</string>
+    <string name="hint_always_on_off">„Immer aktives VPN“ ist für WG-AutoSwitch aus. Nach einem Neustart oder App-Update startet der Schutz erst wieder, wenn du die App öffnest.</string>
+    <string name="hint_battery_restricted">Die Akkunutzung von WG-AutoSwitch ist auf „Eingeschränkt“ gestellt. Android kann den Schutz dann im Hintergrund beenden. Stelle sie auf „Nicht eingeschränkt“.</string>
+    <string name="settings_battery_desc">Manche Hersteller (z. B. Samsung, Xiaomi) beenden Hintergrunddienste auch bei laufendem VPN. Ist der Schutz unerwartet aus, stelle die Akkunutzung der App auf „Nicht eingeschränkt“.</string>
+    <string name="settings_battery_unrestricted">Akkunutzung: Nicht eingeschränkt</string>
+    <string name="settings_battery_optimized">Akkunutzung: Optimiert (Android-Standard)</string>
+    <string name="settings_battery_restricted">Akkunutzung: Eingeschränkt – der Schutz kann im Hintergrund enden</string>
+    <string name="action_open_battery_settings">Akku-Einstellungen öffnen</string>
     <string name="settings_backup_title">Regeln sichern</string>
     <string name="settings_backup_desc">Exportiere oder importiere deine Netzregeln und Einstellungen als JSON-Datei. WireGuard-Tunnel und private Schlüssel werden niemals exportiert.</string>
     <string name="action_export_rules">Regeln exportieren</string>

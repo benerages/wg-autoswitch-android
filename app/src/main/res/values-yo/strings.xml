@@ -331,6 +331,13 @@
     <string name="settings_always_on_desc">Tí a dámọ̀ràn: tan “Always-on VPN” nìkan fún WG-AutoSwitch nínú ètò VPN ti Android kí ààbò lè bẹ̀rẹ̀ lẹ́yìn títún-tan fóònù. Fi “Block connections without VPN” sílẹ̀ ní pípa – bí bẹ́ẹ̀ kọ́ Android yóò dènà ìsopọ̀ lórí àwọn nẹ́tíwọ̀ọ̀kì tí o fọkàn tán láìsí VPN (WG-AutoSwitch ní kill switch tirẹ̀).</string>
     <string name="hint_strict_mode">A ti tan “Block connections without VPN” ti Android. Èyí ń dènà ìsopọ̀ lórí àwọn nẹ́tíwọ̀ọ̀kì tí o fọkàn tán láìsí VPN àti ìwọlé portal Wi-Fi. Tí a dámọ̀ràn: jẹ́ kí “Always-on VPN” wà ní títan, ṣùgbọ́n pa “Block connections without VPN”.</string>
     <string name="action_open_vpn_settings">Ṣí ètò VPN ti Android</string>
+    <string name="hint_always_on_off">“Always-on VPN” ti wà ní pípa fún WG-AutoSwitch. Lẹ́yìn títún-tan fóònù tàbí ìmúdójúìwọ̀n áàpù, ààbò yóò tún bẹ̀rẹ̀ nígbà tí o bá ṣí áàpù náà nìkan.</string>
+    <string name="hint_battery_restricted">Lílo bátìrì WG-AutoSwitch ti wà ní “Restricted”. Android lè dá ààbò dúró lẹ́yìn. Ṣètò rẹ̀ sí “Unrestricted”.</string>
+    <string name="settings_battery_desc">Àwọn olùṣe kan (bíi Samsung, Xiaomi) máa ń dá àwọn iṣẹ́ ẹ̀yìn dúró kódà nígbà tí VPN ń ṣiṣẹ́. Bí ààbò bá pa láìròtẹ́lẹ̀, ṣètò lílo bátìrì áàpù náà sí “Unrestricted”.</string>
+    <string name="settings_battery_unrestricted">Lílo bátìrì: Unrestricted</string>
+    <string name="settings_battery_optimized">Lílo bátìrì: Optimized (àyípadà àkọ́kọ́ Android)</string>
+    <string name="settings_battery_restricted">Lílo bátìrì: Restricted – ààbò lè dúró lẹ́yìn</string>
+    <string name="action_open_battery_settings">Ṣí ètò bátìrì</string>
     <string name="settings_backup_title">Àfipamọ́ àwọn òfin</string>
     <string name="settings_backup_desc">Gbé àwọn òfin nẹ́tíwọ̀ọ̀kì àti ètò rẹ jáde tàbí wọlé gẹ́gẹ́ bí fáìlì JSON. A kò ní fi àwọn tunnel WireGuard tàbí kọ́kọ́rọ́ ìkọ̀kọ̀ kún un láé.</string>
     <string name="action_export_rules">Gbé àwọn òfin jáde</string>

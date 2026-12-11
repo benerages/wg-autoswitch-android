@@ -87,7 +87,13 @@ data class UiState(
     val appVersion: String = "",
     /** true between onStart and onStop – nothing polls while the app is not visible. */
     val visible: Boolean = false,
+    /** Always-on VPN for this app; null while the service is not running (then unknown). */
+    val alwaysOn: Boolean? = null,
+    val battery: BatteryMode = BatteryMode.OPTIMIZED,
 )
+
+/** The app's battery setting as Android reports it ("App battery usage" on Android 12+). */
+enum class BatteryMode { UNRESTRICTED, OPTIMIZED, RESTRICTED }
 
 interface MainActions : StatusActions, TunnelActions, RuleActions {
     fun selectTab(tab: Tab)
@@ -212,6 +218,7 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
                             themeMode = state.themeMode,
                             autoPortalLogin = state.autoPortalLogin,
                             strict = state.snapshot?.strict == true,
+                            battery = state.battery,
                             rulesDamaged = state.network.rulesError != null,
                             message = state.message,
                             version = state.appVersion,
@@ -235,7 +242,10 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
         }
         when (state.tab) {
             Tab.STATUS -> {
-                statusSection(state.snapshot, state.network.tunnels, state.tunnelStall, state.locationHint, statsProvider, state.visible, actions)
+                statusSection(
+                    state.snapshot, state.network.tunnels, state.tunnelStall, state.locationHint,
+                    state.alwaysOn, state.battery, statsProvider, state.visible, actions,
+                )
                 networkSection(state.network, actions::saveTrusted, actions::grantLocation)
             }
             Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, statsProvider, actions)

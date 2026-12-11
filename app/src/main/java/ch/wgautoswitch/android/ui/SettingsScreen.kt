@@ -50,6 +50,7 @@ fun LazyListScope.settingsScreen(
     themeMode: ThemeMode,
     autoPortalLogin: Boolean,
     strict: Boolean,
+    battery: BatteryMode,
     rulesDamaged: Boolean,
     message: Message?,
     version: String,
@@ -143,6 +144,27 @@ fun LazyListScope.settingsScreen(
                 )
                 OutlinedButton(onClick = actions::openVpnSettings) {
                     Text(stringResource(R.string.action_open_vpn_settings))
+                }
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                Text(
+                    stringResource(R.string.settings_battery_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(
+                        when (battery) {
+                            BatteryMode.UNRESTRICTED -> R.string.settings_battery_unrestricted
+                            BatteryMode.OPTIMIZED -> R.string.settings_battery_optimized
+                            BatteryMode.RESTRICTED -> R.string.settings_battery_restricted
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (battery == BatteryMode.RESTRICTED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                )
+                OutlinedButton(onClick = actions::openBatterySettings) {
+                    Text(stringResource(R.string.action_open_battery_settings))
                 }
             }
         }
