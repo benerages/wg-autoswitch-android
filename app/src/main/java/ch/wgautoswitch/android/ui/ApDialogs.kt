@@ -20,7 +20,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -179,7 +178,11 @@ internal fun KeepaliveImportDialog(
     )
 }
 
-/** Active 10-minute AP learning banner shown on the Status and Rules tabs. */
+/**
+ * Active 10-minute AP learning banner, below the title of the Status and Rules tabs. Plain
+ * text colours on the card surface (blue text on blue was hard to read); the time left is
+ * said in words, and a spinner in "Scan now" is the only progress shown.
+ */
 @Composable
 internal fun LearningBanner(
     session: ApLearner.Session,
@@ -224,8 +227,8 @@ internal fun LearningBanner(
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
         modifier = Modifier.fillMaxWidth(),
@@ -236,16 +239,6 @@ internal fun LearningBanner(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
-            if (!expired) {
-                if (scanning && !reduceMotion) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                } else {
-                    LinearProgressIndicator(
-                        progress = { (remainingMs.toFloat() / ApLearner.DEFAULT_DURATION_MS).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
             Text(
                 if (expired) {
                     stringResource(R.string.learn_expired)
@@ -253,9 +246,14 @@ internal fun LearningBanner(
                     res.getQuantityString(R.plurals.learn_active_for, remMin, remMin)
                 },
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (session.found.isEmpty()) {
-                Text(stringResource(R.string.learn_none_yet), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.learn_none_yet),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
                 Text(
                     session.found.map { bssidText(it) }.joinToString("\n"),
@@ -276,6 +274,9 @@ internal fun LearningBanner(
                 )
             }
             ButtonFlow {
+                TextButton(onClick = onCancel, contentPadding = CompactButtonPadding) {
+                    Text(stringResource(R.string.action_cancel))
+                }
                 if (!expired) {
                     OutlinedButton(
                         onClick = { if (!scanning) scanNonce++ },
@@ -302,9 +303,6 @@ internal fun LearningBanner(
                 ) {
                     Text(stringResource(R.string.action_apply_learned, session.found.size))
                 }
-            }
-            TextButton(onClick = onCancel) {
-                Text(stringResource(R.string.action_cancel))
             }
         }
     }

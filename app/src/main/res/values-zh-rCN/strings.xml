@@ -249,6 +249,8 @@
     <string name="status_via_tunnel">通过 %1$s</string>
     <string name="stats_handshake_just_now">刚刚</string>
     <string name="tunnel_default_hint">默认 · 用于不受信任的网络</string>
+    <string name="tunnel_default_badge">默认</string>
+    <string name="action_add_tunnel">添加隧道</string>
     <string name="import_read_failed">无法读取该文件。</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="other">最多支持 %1$d 条隧道。</item>
@@ -333,7 +335,9 @@
     <string name="settings_always_on_desc">推荐：在 Android 的 VPN 设置中仅对 WG-AutoSwitch 开启“始终开启的 VPN”，以便重启后自动启动保护。请保持“阻止未使用 VPN 的连接”关闭——否则在受信任网络中关闭隧道时 Android 会阻止联网（WG-AutoSwitch 已内置自己的断网保护）。</string>
     <string name="hint_strict_mode">Android 的“阻止未使用 VPN 的连接”已开启。这会阻止在受信任网络中不使用 VPN 联网以及登录认证门户。推荐：保留“始终开启的 VPN”开启，但关闭“阻止未使用 VPN 的连接”。</string>
     <string name="action_open_vpn_settings">打开 Android VPN 设置</string>
-    <string name="hint_always_on_off">WG-AutoSwitch 的“始终开启的 VPN”已关闭。重启或更新应用后，保护会保持关闭，直到你打开应用并点按“启动保护”。</string>
+    <string name="hint_always_on_short">“始终开启的 VPN”已关闭：重启后，保护会保持关闭，直到你启动它。</string>
+    <string name="action_turn_on">开启</string>
+    <string name="action_dismiss_hint">关闭提示</string>
     <string name="hint_battery_restricted">WG-AutoSwitch 的电池用量设置为“受限”。Android 可能会在后台停止保护。请改为“无限制”。</string>
     <string name="settings_battery_desc">部分厂商（如三星、小米）即使在 VPN 运行时也会停止后台服务。如果保护意外关闭，请将应用的电池用量设为“无限制”。</string>
     <string name="settings_battery_unrestricted">无限制</string>

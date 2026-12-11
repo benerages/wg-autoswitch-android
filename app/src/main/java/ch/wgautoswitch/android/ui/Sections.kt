@@ -93,6 +93,8 @@ interface StatusActions {
     fun openVpnSettings()
     /** App info, where Android keeps the app's battery setting. */
     fun openBatterySettings()
+    /** Close the "Always-on VPN is off" hint for good (Settings keeps showing the state). */
+    fun dismissAlwaysOnHint()
 }
 
 /**
@@ -105,11 +107,13 @@ fun LazyListScope.statusSection(
     tunnels: Set<String>,
     stall: TunnelStall?,
     locationHint: LocationHint?,
-    alwaysOn: Boolean?,
+    /** Always-on VPN is known to be off and the user has not closed the hint. */
+    alwaysOnOff: Boolean,
     battery: BatteryMode,
     statsProvider: () -> TunnelStats?,
     visible: Boolean,
     actions: StatusActions,
+    afterTitle: LazyListScope.() -> Unit = {},
 ) {
     item(key = "status-header") {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -124,6 +128,7 @@ fun LazyListScope.statusSection(
             }
         }
     }
+    afterTitle()
     item(key = "status") { StatusCard(s, statsProvider, visible, actions) }
     if (s?.strict == true) {
         item(key = "status-strict-hint") {
@@ -134,14 +139,15 @@ fun LazyListScope.statusSection(
             }
         }
     }
-    // Lockdown implies Always-on, and the strict hint above already covers that case
-    if (s != null && !s.strict && alwaysOn == false) {
+    // Known off from Android itself (so no lockdown either); the app's strict mode does not matter
+    if (s != null && alwaysOnOff) {
         item(key = "status-always-on-hint") {
-            Hint(stringResource(R.string.hint_always_on_off), warn = false) {
-                OutlinedButton(onClick = actions::openVpnSettings) {
-                    Text(stringResource(R.string.action_open_vpn_settings))
-                }
-            }
+            CompactHint(
+                text = stringResource(R.string.hint_always_on_short),
+                actionLabel = stringResource(R.string.action_turn_on),
+                onAction = actions::openVpnSettings,
+                onDismiss = actions::dismissAlwaysOnHint,
+            )
         }
     }
     if (battery == BatteryMode.RESTRICTED) {
@@ -746,6 +752,38 @@ private fun TunnelStallCard(
         )
     }
 }
+
+/**
+ * A recommendation, not a problem: one short line, a text button and a close button, so it
+ * does not compete with the status card above.
+ */
+@Composable
+private fun CompactHint(text: String, actionLabel: String, onAction: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+            )
+            TextButton(onClick = onAction) { Text(actionLabel) }
+            IconButton(onClick = onDismiss) {
+                Icon(CLOSE_ICON, contentDescription = stringResource(R.string.action_dismiss_hint))
+            }
+        }
+    }
+}
+
+private val CLOSE_ICON = outlineIcon("M7,7 L17,17 M17,7 L7,17")
 
 @Composable
 internal fun SectionTitle(text: String) {

@@ -2,6 +2,8 @@ package ch.wgautoswitch.android.ui
 
 import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -97,20 +100,60 @@ fun LazyListScope.tunnelsTab(
             actions = actions,
         )
     }
-    item(key = "tunnels-qr") {
-        Button(onClick = actions::importQr, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_import_qr))
+    if (names.isEmpty()) {
+        // First tunnel: the three ways in, QR code (the usual one) first
+        item(key = "tunnels-qr") {
+            Button(onClick = actions::importQr, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_import_qr))
+            }
         }
+        item(key = "tunnels-actions") {
+            ButtonFlow {
+                OutlinedButton(onClick = actions::importFile, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.action_import_file))
+                }
+                OutlinedButton(onClick = actions::importClipboard, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.action_import_clipboard))
+                }
+            }
+        }
+    } else {
+        // Later tunnels are rarer: one quiet button, the way in is chosen in a dialog
+        item(key = "tunnels-add") { AddTunnelButton(actions) }
     }
-    item(key = "tunnels-actions") {
-        ButtonFlow {
-            OutlinedButton(onClick = actions::importFile, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.action_import_file))
-            }
-            OutlinedButton(onClick = actions::importClipboard, contentPadding = CompactButtonPadding, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.action_import_clipboard))
-            }
+}
+
+@Composable
+private fun AddTunnelButton(actions: TunnelActions) {
+    var choose by remember { mutableStateOf(false) }
+    OutlinedButton(onClick = { choose = true }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.action_add_tunnel))
+    }
+    if (choose) {
+        val pick = { action: () -> Unit ->
+            choose = false
+            action()
         }
+        AlertDialog(
+            onDismissRequest = { choose = false },
+            title = { Text(stringResource(R.string.action_add_tunnel)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((label, action) in listOf(
+                        R.string.action_import_qr to actions::importQr,
+                        R.string.action_import_file to actions::importFile,
+                        R.string.action_import_clipboard to actions::importClipboard,
+                    )) {
+                        OutlinedButton(onClick = { pick(action) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(label))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { choose = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
     }
 }
 
@@ -131,16 +174,28 @@ private fun TunnelCard(
     val sc = WgasTheme.state
     val switchDesc = stringResource(R.string.tunnel_switch_desc, name)
 
+    // The whole card opens the editor; the switch and the ⋮ menu keep their own actions
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClickLabel = stringResource(R.string.action_edit)) { actions.edit(name) },
     ) {
         Column(Modifier.padding(start = 18.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (isDefault) DefaultBadge()
+                    }
                     // Subline only when it says something: running / starting, and what "default"
                     // means. "Off" under every idle tunnel was noise.
                     val status = when {
@@ -155,13 +210,6 @@ private fun TunnelCard(
                             stringResource(status),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (startFailed) sc.warnOnSurface else MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    if (isDefault) {
-                        Text(
-                            stringResource(R.string.tunnel_default_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -224,6 +272,21 @@ private fun TunnelCard(
             },
         )
     }
+}
+
+/** Small "Default" label beside the name; TalkBack reads what it means. */
+@Composable
+private fun DefaultBadge() {
+    val meaning = stringResource(R.string.tunnel_default_hint)
+    Text(
+        stringResource(R.string.tunnel_default_badge),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .semantics { contentDescription = meaning },
+    )
 }
 
 /** Leaf composable so 1 Hz counter ticks only recompose this block, not the whole tunnel list. */

@@ -254,6 +254,8 @@
     <string name="status_via_tunnel">ta %1$s</string>
     <string name="stats_handshake_just_now">yanzu-yanzu</string>
     <string name="tunnel_default_hint">Ta asali · ana amfani da ita a cibiyoyin sadarwa marasa aminta</string>
+    <string name="tunnel_default_badge">Ta asali</string>
+    <string name="action_add_tunnel">Ƙara hanyar VPN</string>
     <string name="import_read_failed">An kasa karanta fayil ɗin.</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="one">Ana goyon bayan hanyar VPN %1$d kawai a mafi yawa.</item>
@@ -343,7 +345,9 @@
     <string name="settings_always_on_desc">An fi ba da shawara: kunna “Always-on VPN” kawai don WG-AutoSwitch a saitunan VPN na Android don kariya ta fara bayan sake kunna waya. Bar “Block connections without VPN” a kashe – in ba haka ba Android za ta toshe haɗin intanet a cibiyoyin sadarwa da aka amince da su ba tare da VPN ba (WG-AutoSwitch tana da nata kill switch).</string>
     <string name="hint_strict_mode">An kunna zaɓin “Block connections without VPN” na Android. Wannan yana toshe haɗi a cibiyoyin sadarwa da aka amince da su ba tare da VPN ba da kuma shafukan shiga na Wi-Fi. An fi ba da shawara: bar “Always-on VPN” a kunne, amma kashe “Block connections without VPN”.</string>
     <string name="action_open_vpn_settings">Buɗe saitunan VPN na Android</string>
-    <string name="hint_always_on_off">“Always-on VPN” a kashe yake don WG-AutoSwitch. Bayan sake kunna waya ko sabunta manhaja, kariya za ta kasance a kashe har sai ka buɗe manhajar ka danna “Fara kariya”.</string>
+    <string name="hint_always_on_short">“Always-on VPN” a kashe yake – bayan sake kunna waya, kariya za ta kasance a kashe har sai ka fara ta.</string>
+    <string name="action_turn_on">Kunna</string>
+    <string name="action_dismiss_hint">Rufe shawara</string>
     <string name="hint_battery_restricted">An saita amfani da baturi na WG-AutoSwitch zuwa “Restricted”. Android na iya dakatar da kariya a bango. Saita shi zuwa “Unrestricted”.</string>
     <string name="settings_battery_desc">Wasu masana’anta (misali Samsung, Xiaomi) suna dakatar da ayyukan bango ko da VPN yana aiki. Idan kariya ta kashe ba zato ba tsammani, saita amfani da baturi na manhajar zuwa “Unrestricted”.</string>
     <string name="settings_battery_unrestricted">Unrestricted</string>
