@@ -331,6 +331,13 @@
     <string name="settings_always_on_desc">推奨：再起動後に自動で保護を開始するには、AndroidのVPN設定でWG-AutoSwitchの「常時接続VPN」のみを有効にしてください。「VPNなしの接続をブロック」はオフのままにしてください。オンにすると信頼済みネットワークでVPNをオフにした際に接続がブロックされます（WG-AutoSwitchには独自のキルスイッチがあります）。</string>
     <string name="hint_strict_mode">Androidの「VPNなしの接続をブロック」がオンになっています。これにより、信頼済みネットワークでのVPNなし接続やキャプティブポータルへのログインがブロックされます。推奨：「常時接続VPN」はオンのまま、「VPNなしの接続をブロック」はオフにしてください。</string>
     <string name="action_open_vpn_settings">AndroidのVPN設定を開く</string>
+    <string name="hint_always_on_off">WG-AutoSwitchの「常時接続VPN」がオフです。再起動やアプリの更新後は、アプリを開くまで保護が開始されません。</string>
+    <string name="hint_battery_restricted">WG-AutoSwitchのバッテリー使用量が「制限」に設定されています。Androidがバックグラウンドで保護を停止する場合があります。「制限なし」に設定してください。</string>
+    <string name="settings_battery_desc">一部のメーカー（Samsung、Xiaomiなど）は、VPNの実行中でもバックグラウンドサービスを停止します。保護が予期せずオフになる場合は、アプリのバッテリー使用量を「制限なし」に設定してください。</string>
+    <string name="settings_battery_unrestricted">バッテリー使用量：制限なし</string>
+    <string name="settings_battery_optimized">バッテリー使用量：最適化（Androidの標準）</string>
+    <string name="settings_battery_restricted">バッテリー使用量：制限 – バックグラウンドで保護が停止する場合があります</string>
+    <string name="action_open_battery_settings">バッテリー設定を開く</string>
     <string name="settings_backup_title">ルールのバックアップ</string>
     <string name="settings_backup_desc">ネットワークルールと設定をJSONファイルとしてエクスポートまたはインポートします。WireGuardトンネルと秘密鍵は一切含まれません。</string>
     <string name="action_export_rules">ルールをエクスポート</string>

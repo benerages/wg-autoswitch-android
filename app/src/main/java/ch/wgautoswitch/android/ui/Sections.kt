@@ -96,6 +96,8 @@ interface StatusActions {
     /** Restart the active tunnel cleanly through BLOCK (e.g. fresh DNS for DynDNS). */
     fun reconnect()
     fun openVpnSettings()
+    /** App info, where Android keeps the app's battery setting. */
+    fun openBatterySettings()
 }
 
 /**
@@ -108,6 +110,8 @@ fun LazyListScope.statusSection(
     tunnels: Set<String>,
     stall: TunnelStall?,
     locationHint: LocationHint?,
+    alwaysOn: Boolean?,
+    battery: BatteryMode,
     statsProvider: () -> TunnelStats?,
     visible: Boolean,
     actions: StatusActions,
@@ -131,6 +135,25 @@ fun LazyListScope.statusSection(
             Hint(stringResource(R.string.hint_strict_mode), warn = true) {
                 OutlinedButton(onClick = actions::openVpnSettings) {
                     Text(stringResource(R.string.action_open_vpn_settings))
+                }
+            }
+        }
+    }
+    // Lockdown implies Always-on, and the strict hint above already covers that case
+    if (s != null && !s.strict && alwaysOn == false) {
+        item(key = "status-always-on-hint") {
+            Hint(stringResource(R.string.hint_always_on_off), warn = false) {
+                OutlinedButton(onClick = actions::openVpnSettings) {
+                    Text(stringResource(R.string.action_open_vpn_settings))
+                }
+            }
+        }
+    }
+    if (battery == BatteryMode.RESTRICTED) {
+        item(key = "status-battery-hint") {
+            Hint(stringResource(R.string.hint_battery_restricted), warn = true) {
+                OutlinedButton(onClick = actions::openBatterySettings) {
+                    Text(stringResource(R.string.action_open_battery_settings))
                 }
             }
         }
