@@ -39,8 +39,13 @@ jobs:
           distribution: temurin
           java-version: "25"
 
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
+          # Open-source (MIT) caching on top of actions/cache. The default "enhanced" provider
+          # is a closed-source component under separate terms of use, so it is not used. A
+          # poisoned cache could not slip in a dependency: gradle/verification-metadata.xml
+          # checks the checksum and signature of every artifact.
+          cache-provider: basic
           # Validate the wrapper checksum against the official Gradle releases
           validate-wrappers: true
 
