@@ -254,6 +254,8 @@
     <string name="status_via_tunnel">über %1$s</string>
     <string name="stats_handshake_just_now">gerade eben</string>
     <string name="tunnel_default_hint">Standard · für nicht vertraute Netze</string>
+    <string name="tunnel_default_badge">Standard</string>
+    <string name="action_add_tunnel">Tunnel hinzufügen</string>
     <string name="import_read_failed">Die Datei konnte nicht gelesen werden.</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="one">Es wird höchstens %1$d Tunnel unterstützt.</item>
@@ -343,7 +345,9 @@
     <string name="settings_always_on_desc">Empfohlen: Aktiviere in Androids VPN-Einstellungen nur „Immer aktives VPN“ für WG-AutoSwitch, damit der Schutz nach einem Neustart automatisch startet. Lasse „Verbindungen ohne VPN blockieren“ ausgeschaltet – sonst blockiert Android Verbindungen in vertrauten Netzen ohne VPN (WG-AutoSwitch bringt seinen eigenen Kill-Switch mit).</string>
     <string name="hint_strict_mode">Androids Option „Verbindungen ohne VPN blockieren“ ist aktiv. Dadurch werden Verbindungen in vertrauten Netzen ohne VPN sowie Anmeldeseiten blockiert. Empfohlen: „Immer aktives VPN“ anlassen, aber „Verbindungen ohne VPN blockieren“ ausschalten.</string>
     <string name="action_open_vpn_settings">Android VPN-Einstellungen öffnen</string>
-    <string name="hint_always_on_off">„Immer aktives VPN“ ist für WG-AutoSwitch aus. Nach einem Neustart oder App-Update bleibt der Schutz aus, bis du die App öffnest und auf „Schutz starten“ tippst.</string>
+    <string name="hint_always_on_short">„Immer aktives VPN“ ist aus – nach einem Neustart bleibt der Schutz aus, bis du ihn startest.</string>
+    <string name="action_turn_on">Einschalten</string>
+    <string name="action_dismiss_hint">Hinweis schließen</string>
     <string name="hint_battery_restricted">Die Akkunutzung von WG-AutoSwitch ist auf „Eingeschränkt“ gestellt. Android kann den Schutz dann im Hintergrund beenden. Stelle sie auf „Nicht eingeschränkt“.</string>
     <string name="settings_battery_desc">Manche Hersteller (z. B. Samsung, Xiaomi) beenden Hintergrunddienste auch bei laufendem VPN. Ist der Schutz unerwartet aus, stelle die Akkunutzung der App auf „Nicht eingeschränkt“.</string>
     <string name="settings_battery_unrestricted">Nicht eingeschränkt</string>

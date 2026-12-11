@@ -59,6 +59,7 @@ import ch.wgautoswitch.android.ui.BackupFailure
 import ch.wgautoswitch.android.ui.BatteryMode
 import ch.wgautoswitch.android.ui.CurrentNetworkState
 import ch.wgautoswitch.android.ui.EditorState
+import ch.wgautoswitch.android.ui.HintPreference
 import ch.wgautoswitch.android.ui.KeepaliveImportState
 import ch.wgautoswitch.android.ui.LocationHint
 import ch.wgautoswitch.android.ui.LocationRequest
@@ -111,6 +112,7 @@ class MainActivity : ComponentActivity(), MainActions {
     private lateinit var tunnelStore: TunnelStore
     private lateinit var watcher: NetworkWatcher
     private lateinit var themePreference: ThemePreference
+    private lateinit var hintPreference: HintPreference
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
@@ -206,6 +208,7 @@ class MainActivity : ComponentActivity(), MainActions {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         themePreference = ThemePreference(this)
+        hintPreference = HintPreference(this)
         val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         applySystemBars(resolveDark(themePreference.mode, systemDark))   // before the first frame
@@ -280,7 +283,15 @@ class MainActivity : ComponentActivity(), MainActions {
         val service = WgasVpnService.instance?.takeIf { ui.value.snapshot != null }
         val alwaysOn = service?.alwaysOnEnabled()
         val lockdown = service?.lockdownEnabled()
-        update { it.copy(battery = battery, alwaysOn = alwaysOn, lockdown = lockdown) }
+        // Switched on since the hint was closed: should it go off again, say so again
+        if (alwaysOn == true) hintPreference.alwaysOnDismissed = false
+        val dismissed = hintPreference.alwaysOnDismissed
+        update { it.copy(battery = battery, alwaysOn = alwaysOn, lockdown = lockdown, alwaysOnHintDismissed = dismissed) }
+    }
+
+    override fun dismissAlwaysOnHint() {
+        hintPreference.alwaysOnDismissed = true
+        update { it.copy(alwaysOnHintDismissed = true) }
     }
 
     override fun onStop() {

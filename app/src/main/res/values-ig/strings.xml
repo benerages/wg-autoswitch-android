@@ -249,6 +249,8 @@
     <string name="status_via_tunnel">site na %1$s</string>
     <string name="stats_handshake_just_now">ugbu a</string>
     <string name="tunnel_default_hint">Ndabara · a na-eji ya na netwọk a tụkwasịghị obi</string>
+    <string name="tunnel_default_badge">Ndabara</string>
+    <string name="action_add_tunnel">Tinye ọwa</string>
     <string name="import_read_failed">Enweghị ike ịgụ faịlụ a.</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="other">Ọ kachasị ọwa %1$d ka a na-akwado.</item>
@@ -333,7 +335,9 @@
     <string name="settings_always_on_desc">A tụrụ aro ya: gbanye naanị “Always-on VPN” maka WG-AutoSwitch na ntọala VPN nke Android ka nchedo malite mgbe ekwentị maliteghachiri. Hapụ “Block connections without VPN” ka ọ gbanyụọ – ma ọ bụghị ya Android ga-egbochi njikọ na netwọk ndị a tụkwasịrị obi n’enweghị VPN (WG-AutoSwitch nwere kill switch nke ya).</string>
     <string name="hint_strict_mode">A gbanyere “Block connections without VPN” nke Android. Nke a na-egbochi njikọ na netwọk ndị a tụkwasịrị obi n’enweghị VPN na nbanye captive portal. A tụrụ aro ya: hapụ “Always-on VPN” ka ọ gbanye, mana gbanyụọ “Block connections without VPN”.</string>
     <string name="action_open_vpn_settings">Mepee ntọala VPN nke Android</string>
-    <string name="hint_always_on_off">“Always-on VPN” gbanyụrụ maka WG-AutoSwitch. Mgbe ekwentị maliteghachiri ma ọ bụ e melitere ngwa ahụ, nchedo ga-anọ na-agbanyụ ruo mgbe i mepere ngwa ahụ ma pịa “Malite nchedo”.</string>
+    <string name="hint_always_on_short">“Always-on VPN” gbanyụrụ – mgbe ekwentị maliteghachiri, nchedo ga-anọ na-agbanyụ ruo mgbe i malitere ya.</string>
+    <string name="action_turn_on">Gbanye</string>
+    <string name="action_dismiss_hint">Mechie ndụmọdụ</string>
     <string name="hint_battery_restricted">Edobere ojiji batrị nke WG-AutoSwitch na “Restricted”. Android nwere ike ịkwụsị nchedo n’azụ. Tọọ ya na “Unrestricted”.</string>
     <string name="settings_battery_desc">Ụfọdụ ndị nrụpụta (dịka Samsung, Xiaomi) na-akwụsị ọrụ ndị na-arụ n’azụ ọbụna mgbe VPN na-arụ ọrụ. Ọ bụrụ na nchedo gbanyụrụ na-atụghị anya, tọọ ojiji batrị nke ngwa ahụ na “Unrestricted”.</string>
     <string name="settings_battery_unrestricted">Unrestricted</string>

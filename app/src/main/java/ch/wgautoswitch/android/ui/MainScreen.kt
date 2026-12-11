@@ -92,6 +92,8 @@ data class UiState(
     val alwaysOn: Boolean? = null,
     /** Android's "Block connections without VPN"; null while the service is not running. */
     val lockdown: Boolean? = null,
+    /** The user closed the "Always-on VPN is off" hint on the status tab. */
+    val alwaysOnHintDismissed: Boolean = false,
     val battery: BatteryMode = BatteryMode.OPTIMIZED,
 )
 
@@ -244,22 +246,25 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
     val reversedLogLines = remember(state.log) { logLines(state.log).asReversed() }
     val content: LazyListScope.() -> Unit = {
         state.message?.let { m -> item(key = "message") { MessageHint(m, actions::removeKeepalive) } }
-        val learn = state.learning
-        if (learn != null && (state.tab == Tab.STATUS || state.tab == Tab.RULES)) {
-            item(key = "learning") {
-                LearningBanner(learn, state.visible, actions::scanLearningNow, actions::applyLearning, actions::cancelLearning)
+        // AP learning sits right below the tab's title, on the two tabs where it matters
+        val learning: LazyListScope.() -> Unit = {
+            state.learning?.let { learn ->
+                item(key = "learning") {
+                    LearningBanner(learn, state.visible, actions::scanLearningNow, actions::applyLearning, actions::cancelLearning)
+                }
             }
         }
         when (state.tab) {
             Tab.STATUS -> {
                 statusSection(
                     state.snapshot, state.network.tunnels, state.tunnelStall, state.locationHint,
-                    state.alwaysOn, state.battery, statsProvider, state.visible, actions,
+                    state.alwaysOn == false && !state.alwaysOnHintDismissed, state.battery, statsProvider, state.visible, actions,
+                    afterTitle = learning,
                 )
                 networkSection(state.network, actions::saveTrusted, actions::grantLocation)
             }
             Tab.TUNNELS -> tunnelsTab(state.network.tunnels, state.defaultTunnel, state.snapshot, statsProvider, actions)
-            Tab.RULES -> rulesTab(state.rules, state.defaultTunnel, state.network.rulesError, actions)
+            Tab.RULES -> rulesTab(state.rules, state.defaultTunnel, state.network.rulesError, actions, afterTitle = learning)
             Tab.LOG -> logSection(reversedLogLines, actions::clearLog)
         }
     }

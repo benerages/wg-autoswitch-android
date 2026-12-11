@@ -254,6 +254,8 @@
     <string name="status_via_tunnel">via %1$s</string>
     <string name="stats_handshake_just_now">zojuist</string>
     <string name="tunnel_default_hint">Standaard · gebruikt op onvertrouwde netwerken</string>
+    <string name="tunnel_default_badge">Standaard</string>
+    <string name="action_add_tunnel">Tunnel toevoegen</string>
     <string name="import_read_failed">Het bestand kon niet worden gelezen.</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="one">Maximaal %1$d tunnel wordt ondersteund.</item>
@@ -343,7 +345,9 @@
     <string name="settings_always_on_desc">Aanbevolen: schakel alleen “Altijd actieve VPN” voor WG-AutoSwitch in via Androids VPN-instellingen zodat bescherming start na opnieuw opstarten. Laat “Verbindingen zonder VPN blokkeren” uitstaan – anders blokkeert Android verbindingen op vertrouwde netwerken zonder VPN (WG-AutoSwitch heeft een eigen kill switch).</string>
     <string name="hint_strict_mode">Androids optie “Verbindingen zonder VPN blokkeren” is actief. Hierdoor worden verbindingen op vertrouwde netwerken zonder VPN en aanmeldpagina’s geblokkeerd. Aanbevolen: laat “Altijd actieve VPN” aan, maar zet “Verbindingen zonder VPN blokkeren” uit.</string>
     <string name="action_open_vpn_settings">Android VPN-instellingen openen</string>
-    <string name="hint_always_on_off">“Altijd actieve VPN” staat uit voor WG-AutoSwitch. Na opnieuw opstarten of een app-update blijft de bescherming uit tot je de app opent en op ‘Bescherming starten’ tikt.</string>
+    <string name="hint_always_on_short">“Altijd actieve VPN” staat uit – na opnieuw opstarten blijft de bescherming uit tot je die start.</string>
+    <string name="action_turn_on">Inschakelen</string>
+    <string name="action_dismiss_hint">Hint sluiten</string>
     <string name="hint_battery_restricted">Het batterijgebruik van WG-AutoSwitch staat op ‘Beperkt’. Android kan de bescherming dan op de achtergrond stoppen. Zet het op ‘Onbeperkt’.</string>
     <string name="settings_battery_desc">Sommige fabrikanten (bijv. Samsung, Xiaomi) stoppen achtergronddiensten ook als er een VPN actief is. Staat de bescherming onverwacht uit, zet het batterijgebruik van de app dan op ‘Onbeperkt’.</string>
     <string name="settings_battery_unrestricted">Onbeperkt</string>

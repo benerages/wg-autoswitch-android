@@ -250,6 +250,8 @@
     <string name="status_via_tunnel">%1$s 経由</string>
     <string name="stats_handshake_just_now">たった今</string>
     <string name="tunnel_default_hint">デフォルト · 未信頼ネットワークで使用</string>
+    <string name="tunnel_default_badge">デフォルト</string>
+    <string name="action_add_tunnel">トンネルを追加</string>
     <string name="import_read_failed">ファイルを読み取れませんでした。</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="other">サポートされるトンネルは最大%1$d件です。</item>
@@ -334,7 +336,9 @@
     <string name="settings_always_on_desc">推奨：再起動後に自動で保護を開始するには、AndroidのVPN設定でWG-AutoSwitchの「常時接続VPN」のみを有効にしてください。「VPNなしの接続をブロック」はオフのままにしてください。オンにすると信頼済みネットワークでVPNをオフにした際に接続がブロックされます（WG-AutoSwitchには独自のキルスイッチがあります）。</string>
     <string name="hint_strict_mode">Androidの「VPNなしの接続をブロック」がオンになっています。これにより、信頼済みネットワークでのVPNなし接続やキャプティブポータルへのログインがブロックされます。推奨：「常時接続VPN」はオンのまま、「VPNなしの接続をブロック」はオフにしてください。</string>
     <string name="action_open_vpn_settings">AndroidのVPN設定を開く</string>
-    <string name="hint_always_on_off">WG-AutoSwitchの「常時接続VPN」がオフです。再起動やアプリの更新後は、アプリを開いて「保護を開始」をタップするまで保護はオフのままです。</string>
+    <string name="hint_always_on_short">「常時接続VPN」がオフです。再起動後は、開始するまで保護はオフのままです。</string>
+    <string name="action_turn_on">オンにする</string>
+    <string name="action_dismiss_hint">ヒントを閉じる</string>
     <string name="hint_battery_restricted">WG-AutoSwitchのバッテリー使用量が「制限」に設定されています。Androidがバックグラウンドで保護を停止する場合があります。「制限なし」に設定してください。</string>
     <string name="settings_battery_desc">一部のメーカー（Samsung、Xiaomiなど）は、VPNの実行中でもバックグラウンドサービスを停止します。保護が予期せずオフになる場合は、アプリのバッテリー使用量を「制限なし」に設定してください。</string>
     <string name="settings_battery_unrestricted">制限なし</string>

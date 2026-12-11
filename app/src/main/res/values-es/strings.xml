@@ -258,6 +258,8 @@
     <string name="status_via_tunnel">vía %1$s</string>
     <string name="stats_handshake_just_now">ahora mismo</string>
     <string name="tunnel_default_hint">Predeterminado · usado en redes no confiables</string>
+    <string name="tunnel_default_badge">Predeterminado</string>
+    <string name="action_add_tunnel">Añadir túnel</string>
     <string name="import_read_failed">No se pudo leer el archivo.</string>
     <plurals name="error_too_many_tunnels">
         <item quantity="one">Se admite como máximo %1$d túnel.</item>
@@ -352,7 +354,9 @@
     <string name="settings_always_on_desc">Recomendado: activa solo “VPN siempre activa” para WG-AutoSwitch en los ajustes de VPN de Android para que la protección inicie tras reiniciar. Deja desactivado “Bloquear conexiones sin VPN”; de lo contrario, Android bloqueará el tráfico en redes de confianza sin VPN (WG-AutoSwitch ya incluye su propio kill switch).</string>
     <string name="hint_strict_mode">La opción “Bloquear conexiones sin VPN” de Android está activada. Esto bloquea conexiones en redes de confianza sin VPN y portales cautivos. Recomendado: mantén “VPN siempre activa” activada, pero desactiva “Bloquear conexiones sin VPN”.</string>
     <string name="action_open_vpn_settings">Abrir ajustes de VPN de Android</string>
-    <string name="hint_always_on_off">“VPN siempre activa” está desactivada para WG-AutoSwitch. Tras reiniciar o actualizar la app, la protección sigue desactivada hasta que abras la app y toques «Iniciar protección».</string>
+    <string name="hint_always_on_short">“VPN siempre activa” está desactivada: tras reiniciar, la protección sigue desactivada hasta que la inicies.</string>
+    <string name="action_turn_on">Activar</string>
+    <string name="action_dismiss_hint">Cerrar aviso</string>
     <string name="hint_battery_restricted">El uso de batería de WG-AutoSwitch está en “Restringido”. Android puede detener la protección en segundo plano. Cámbialo a “Sin restricciones”.</string>
     <string name="settings_battery_desc">Algunos fabricantes (p. ej., Samsung, Xiaomi) detienen servicios en segundo plano aunque haya una VPN activa. Si la protección se desactiva inesperadamente, pon el uso de batería de la app en “Sin restricciones”.</string>
     <string name="settings_battery_unrestricted">Sin restricciones</string>

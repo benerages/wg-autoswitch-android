@@ -67,8 +67,10 @@ fun LazyListScope.rulesTab(
     defaultTunnel: String?,
     damaged: Pair<String, String>?,
     actions: RuleActions,
+    afterTitle: LazyListScope.() -> Unit = {},
 ) {
     item(key = "rules-title") { SectionTitle(stringResource(R.string.rules_title)) }
+    afterTitle()
     item(key = "rules-hint") {
         Text(
             stringResource(R.string.rules_order_hint),
