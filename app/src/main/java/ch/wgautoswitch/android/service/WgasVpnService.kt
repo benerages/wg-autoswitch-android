@@ -215,13 +215,20 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             e.reload()
             return
         }
-        if (block() != null) return
+        val wasOff = engineOff
+        val failed = block() != null
+        engineOff = wasOff                      // the probe is not the engine's request
+        if (failed) return
         val probe = synchronized(fdLock) { blockFd }
         sampleVpnMode()
         e.reload()
-        // The engine did not touch the interface: it is still OFF
-        if (wgTunnel == null && synchronized(fdLock) { blockFd } === probe) settleOff()
+        // Only if the engine still wants OFF: had it asked for BLOCK or a tunnel and that
+        // failed, the probe's BLOCK is all the protection there is until its retry
+        if (engineOff && synchronized(fdLock) { blockFd } === probe) settleOff()
     }
+
+    /** The engine's last request was off(); false once it asks for BLOCK or a tunnel, even if that fails. */
+    private var engineOff = false
 
     /** Runs [c] on the service thread. */
     fun command(c: Command) {
@@ -496,6 +503,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     // ------------------------------------------------------------ Engine.Effects
 
     override fun block(allowPortalApp: Boolean): Failure? {
+        engineOff = false
         if (android.net.VpnService.prepare(this) != null) return Failure(ErrorCode.VPN_NOT_PREPARED, null)
         val pfd = try {
             val builder = getBuilder()
@@ -535,6 +543,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     }
 
     override fun on(tunnel: String): Failure? {
+        engineOff = false
         val config = when (val l = tunnelStore.load(tunnel)) {
             is TunnelStore.Loaded.Ok -> l.config
             else -> return Failure(ErrorCode.TUNNEL_UNREADABLE, tunnel)
@@ -559,12 +568,14 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         if (stopping) {
             stopWireGuard(keepService = false)
             replaceBlockFd(null)
+            engineOff = true
             return
         }
         // WireGuard is only ever stopped behind BLOCK (see stopWireGuard), then BLOCK goes too
         if (wgTunnel != null) {
             if (block() != null) stopWireGuard(keepService = true)
         }
+        engineOff = true                        // after block() above, which clears it
         settleOff()
     }
 
