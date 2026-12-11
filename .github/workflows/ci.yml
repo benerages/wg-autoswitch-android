@@ -174,11 +174,10 @@ jobs:
           cache-provider: basic
           cache-read-only: true
           validate-wrappers: true
-      - name: Lock state for all configurations
-        run: ./gradlew --write-locks :app:dependencies :decide:dependencies > /dev/null
-        continue-on-error: true
-      - name: Checksums and reference images
-        run: ./gradlew --write-verification-metadata sha256 :app:updateDebugScreenshotTest --stacktrace
+      - name: Checksums, lock state and reference images
+        run: >
+          ./gradlew --write-verification-metadata sha256 --write-locks
+          :app:dependencies :decide:dependencies :app:updateDebugScreenshotTest --stacktrace
         continue-on-error: true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
