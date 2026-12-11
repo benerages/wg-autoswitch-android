@@ -59,6 +59,22 @@ jobs:
       - name: Lint
         run: ./gradlew :app:lintRelease
 
+      # Main screens at 320/411/600/840 dp, landscape, 200 % font and dark, rendered with
+      # layoutlib and compared with src/screenshotTestDebug/reference
+      # (renew after an intended UI change: ./gradlew :app:updateDebugScreenshotTest)
+      - name: Screenshot tests
+        run: ./gradlew :app:validateDebugScreenshotTest
+
+      - name: Upload screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshot-diffs-${{ github.sha }}
+          path: |
+            app/build/reports/screenshotTest/
+            app/build/outputs/screenshotTest-results/
+          retention-days: 14
+
       # APK (GitHub, sideload) is signed with the app signing key. The App Bundle for Google
       # Play is signed with the separate upload key when its secrets exist, else also with
       # the app signing key.
@@ -155,3 +171,4 @@ jobs:
             out/*.apk
             out/*.aab
             out/SHA256SUMS.txt
+

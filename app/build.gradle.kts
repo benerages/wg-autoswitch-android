@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.screenshot)
 }
 
 val wgasVersion = providers.gradleProperty("wgas.version").get()
@@ -84,6 +85,9 @@ android {
         buildConfig = false
     }
 
+    // Screenshot tests of the main screens at several window sizes (src/screenshotTest)
+    experimentalProperties["android.experimental.enableScreenshotTest"] = true
+
     packaging {
         // Native libraries uncompressed and page-aligned (16 KB pages)
         jniLibs {
@@ -143,4 +147,9 @@ dependencies {
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
+
+    // Screenshot tests (layoutlib on the JVM) – never in the APK
+    screenshotTestImplementation(platform(libs.compose.bom))
+    screenshotTestImplementation(libs.screenshot.validation.api)
+    screenshotTestImplementation(libs.compose.ui.tooling)
 }
