@@ -10,32 +10,38 @@ else – with its own kill switch.** No account, no cloud, no ads, no tracking.
 <style>
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;margin:24px 0}
 .shots figure{margin:0}
-.shots img{width:100%;height:auto;border-radius:16px;border:1px solid #d0d7de}
+.shots img{width:100%;height:auto}
 .shots figcaption{font-size:14px;line-height:1.45;margin-top:8px}
 </style>
 
 <div class="shots">
 <figure>
-<img src="images/status-protected.png" alt="Status screen: protected by tunnel wg-fiji, with received and sent data and the last handshake">
+<img src="images/protected-light.png" alt="Status screen on mobile data: protected through the tunnel, with received and sent data and the last handshake">
 <figcaption><b>Protected on the move.</b> On mobile data, hotspots or unknown Wi-Fi the tunnel is on – with live traffic and handshake.</figcaption>
 </figure>
 <figure>
-<img src="images/status-off.png" alt="Status screen: tunnel off on the trusted Wi-Fi Nordlicht, button to switch it on anyway">
+<img src="images/trusted-light.png" alt="Status screen on a trusted Wi-Fi: protection active, tunnel off, with a button to switch it on anyway">
 <figcaption><b>No detour at home.</b> On your trusted Wi-Fi the tunnel stays off. One tap switches it on anyway, until the next network change.</figcaption>
 </figure>
 <figure>
-<img src="images/tunnels.png" alt="Tunnel list with switches and import from QR code, file or clipboard">
-<figcaption><b>Several tunnels, one tap.</b> Import from a QR code, a file or the clipboard; switch any tunnel by hand.</figcaption>
-</figure>
-<figure>
-<img src="images/rules.png" alt="Rule list: Wi-Fi rule with SSID, BSSID prefix for all bands, security WPA3 and gateway">
+<img src="images/rules-light.png" alt="Rule list: Wi-Fi rule with SSID, access point prefix for all bands, security WPA3 and gateway, and an Ethernet rule">
 <figcaption><b>Strict trust rules.</b> A Wi-Fi is trusted only by name, access point and protected security type – all bands of an access point in one rule.</figcaption>
 </figure>
 <figure>
-<img src="images/log.png" alt="Log grouped by day: blocked, protected and off with a coloured dot per state">
+<img src="images/tunnels-light.png" alt="Tunnel list with the default tunnel running and its traffic counters">
+<figcaption><b>Several tunnels, one tap.</b> Import from a QR code, a file or the clipboard; switch any tunnel by hand.</figcaption>
+</figure>
+<figure>
+<img src="images/log-light.png" alt="Log grouped by day with one shield per state: trusted network and protected">
 <figcaption><b>Kill switch on record.</b> Every network change blocks traffic first, then decides. The local log shows each step – nothing leaves the device.</figcaption>
 </figure>
+<figure>
+<img src="images/settings-light.png" alt="Settings with captive portals, Always-on VPN and battery status, and backup">
+<figcaption><b>Set up once.</b> Always-on VPN and battery status at a glance; move everything to a new phone as an encrypted file or by QR code.</figcaption>
+</figure>
 </div>
+
+The screenshots show made-up example data.
 
 ## Google Play Closed Beta
 
@@ -52,7 +58,10 @@ Feedback and bug reports are very welcome on [GitHub Issues](https://github.com/
 - Kill switch: more protection at once, less protection only after a short, positive check
 - Captive portals (hotel, train): allow sign-in for 5 minutes, then protected again
 - Official WireGuard implementation; private keys encrypted in the Android Keystore
-- Light and dark look, 13 languages (English, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Polish, Japanese, Simplified Chinese, Hausa, Yoruba, Igbo)
+- Works with Android's Always-on VPN, so protection starts again after a reboot
+- Encrypted backup, and moving to a new phone by QR code
+- Phones, tablets and foldables; light and dark look
+- 13 languages (English, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Polish, Japanese, Simplified Chinese, Hausa, Yoruba, Igbo)
 - Open source under the MIT licence
 
 ## About
