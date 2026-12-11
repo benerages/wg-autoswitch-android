@@ -156,7 +156,13 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             ACTION_PAUSE_1H -> Command.Pause(60 * 60_000L)
             ACTION_RESUME -> Command.Resume
             ACTION_PORTAL_LOGIN -> Command.PortalLogin
-            else -> Command.Start               // our own start, or Always-on after boot (null / VpnService action)
+            // Android starts the Always-on VPN app with this action: after boot, and whenever the
+            // Always-on setting changes while no VPN interface is up
+            android.net.VpnService.SERVICE_INTERFACE -> {
+                alwaysOnSeen = true
+                Command.AlwaysOnStart
+            }
+            else -> Command.Start               // our own start, or a restart by the system (null)
         }
         command(command)
         return START_STICKY
@@ -165,12 +171,64 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     /**
      * Whether WG-AutoSwitch is the Always-on VPN. Only the running VpnService can ask
      * Android; without it, the system neither restarts protection after a reboot nor after
-     * an app update.
+     * an app update. null: not known yet.
      */
-    fun alwaysOnEnabled(): Boolean = !stopping && isAlwaysOn
+    fun alwaysOnEnabled(): Boolean? {
+        if (stopping) return null
+        sampleVpnMode()
+        return alwaysOnSeen
+    }
 
     /** Android's "Block connections without VPN" for this app (not the app's own strict mode). */
-    fun lockdownEnabled(): Boolean = !stopping && isLockdownEnabled
+    fun lockdownEnabled(): Boolean? {
+        if (stopping) return null
+        sampleVpnMode()
+        return lockdownSeen
+    }
+
+    /*
+     * Android answers isAlwaysOn() and isLockdownEnabled() only while this app's VPN interface
+     * is up (VpnManagerService.getVpnIfOwner needs a running VPN). With the tunnel off on a
+     * trusted network both read false, whatever the setting. So both are read while BLOCK or
+     * the tunnel is up and kept for the time in between.
+     */
+    @Volatile private var alwaysOnSeen: Boolean? = null
+    @Volatile private var lockdownSeen: Boolean? = null
+
+    private fun interfaceUp(): Boolean = synchronized(fdLock) { blockFd != null } || wgTunnel != null
+
+    private fun sampleVpnMode() {
+        if (!interfaceUp()) return
+        alwaysOnSeen = isAlwaysOn
+        lockdownSeen = isLockdownEnabled
+    }
+
+    /**
+     * The Always-on setting changed while no VPN interface was up (tunnel off on a trusted
+     * network). Whether "Block connections without VPN" came with it can only be read with an
+     * interface up: raise BLOCK for a moment, read it, then let the engine decide again – under
+     * lockdown it must keep the tunnel on, or nothing gets through. If it stays off, BLOCK
+     * gives way to the pass-through interface (see [settleOff]).
+     */
+    private fun recheckVpnMode(e: Engine) {
+        if (interfaceUp()) {
+            e.reload()
+            return
+        }
+        val wasOff = engineOff
+        val failed = block() != null
+        engineOff = wasOff                      // the probe is not the engine's request
+        if (failed) return
+        val probe = synchronized(fdLock) { blockFd }
+        sampleVpnMode()
+        e.reload()
+        // Only if the engine still wants OFF: had it asked for BLOCK or a tunnel and that
+        // failed, the probe's BLOCK is all the protection there is until its retry
+        if (engineOff && synchronized(fdLock) { blockFd } === probe) settleOff()
+    }
+
+    /** The engine's last request was off(); false once it asks for BLOCK or a tunnel, even if that fails. */
+    private var engineOff = false
 
     /** Runs [c] on the service thread. */
     fun command(c: Command) {
@@ -180,6 +238,10 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 Command.Start -> {
                     stopping = false
                     ensureStarted()
+                }
+                Command.AlwaysOnStart -> {
+                    stopping = false
+                    if (e == null) ensureStarted() else recheckVpnMode(e)
                 }
                 Command.Stop -> {
                     stopping = true
@@ -387,12 +449,13 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         wifiHidden = hidden
     }
 
-    /** Cached in memory and invalidated on Reload / TunnelChanged; lockdown is always read fresh. */
+    /** Cached in memory and invalidated on Reload / TunnelChanged; lockdown is read fresh while an interface is up. */
     private fun inputs(): Engine.Inputs {
         val store = cachedStore ?: CachedStore(rulesStore.load(), tunnelStore.names()).also { cachedStore = it }
         val loaded = store.loaded
         val file = (loaded as? RulesCodec.Result.Ok)?.file ?: RulesCodec.RulesFile()
-        val settings = file.settings(store.tunnels, lockdown = isLockdownEnabled)
+        sampleVpnMode()
+        val settings = file.settings(store.tunnels, lockdown = lockdownSeen == true)
         val errors = validate(file.rules, settings)
         // A rule referencing a deleted tunnel blocks matching networks in decide() rather than
         // invalidating every other rule (as promised in the tunnel deletion dialog).
@@ -440,6 +503,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     // ------------------------------------------------------------ Engine.Effects
 
     override fun block(allowPortalApp: Boolean): Failure? {
+        engineOff = false
         if (android.net.VpnService.prepare(this) != null) return Failure(ErrorCode.VPN_NOT_PREPARED, null)
         val pfd = try {
             val builder = getBuilder()
@@ -479,6 +543,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     }
 
     override fun on(tunnel: String): Failure? {
+        engineOff = false
         val config = when (val l = tunnelStore.load(tunnel)) {
             is TunnelStore.Loaded.Ok -> l.config
             else -> return Failure(ErrorCode.TUNNEL_UNREADABLE, tunnel)
@@ -503,13 +568,45 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         if (stopping) {
             stopWireGuard(keepService = false)
             replaceBlockFd(null)
+            engineOff = true
             return
         }
         // WireGuard is only ever stopped behind BLOCK (see stopWireGuard), then BLOCK goes too
         if (wgTunnel != null) {
             if (block() != null) stopWireGuard(keepService = true)
         }
-        replaceBlockFd(null)
+        engineOff = true                        // after block() above, which clears it
+        settleOff()
+    }
+
+    /** OFF: the pass-through interface while WG-AutoSwitch is the Always-on VPN, else none. */
+    private fun settleOff() {
+        replaceBlockFd(if (alwaysOnSeen == true) passThrough() else null)
+    }
+
+    /**
+     * As the Always-on VPN, Android shows "Can't connect to always-on VPN" for as long as no VPN
+     * interface is up – on a trusted network, with the tunnel off, that would be all the time.
+     * So OFF keeps an interface that captures nothing:
+     *  - routes only to its own documentation addresses, so all traffic goes past it over the
+     *    network, as without VPN;
+     *  - no DNS server, so netd uses the network's own (NetworkController::getNetworkForDnsLocked);
+     *  - one address per family, or Android adds an unreachable default route for the other;
+     *  - metered as the network below it.
+     * It also keeps isAlwaysOn() readable. null if Android refused; OFF then has no interface.
+     */
+    private fun passThrough(): ParcelFileDescriptor? = try {
+        getBuilder()
+            .setSession(PASS_SESSION)
+            .addAddress("192.0.2.2", 32)
+            .addAddress("2001:db8::2", 128)
+            .addRoute("192.0.2.2", 32)
+            .addRoute("2001:db8::2", 128)
+            .setMtu(1280)
+            .setMetered(false)
+            .establish()
+    } catch (_: Exception) {
+        null
     }
 
     private fun replaceBlockFd(next: ParcelFileDescriptor?) {
@@ -706,6 +803,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     companion object {
         private const val BLOCK_SESSION = "WG-AutoSwitch (blocked)"
+        private const val PASS_SESSION = "WG-AutoSwitch (tunnel off)"
         private val CAPTIVE_PORTAL_PACKAGES = listOf(
             "com.google.android.captiveportallogin",
             "com.android.captiveportallogin",

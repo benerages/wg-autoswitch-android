@@ -116,6 +116,8 @@ data class TunnelStats(val tunnel: String, val rxBytes: Long, val txBytes: Long,
 /** Commands from the UI, the tile and notification actions. */
 sealed interface Command {
     data object Start : Command
+    /** Android started the service as the Always-on VPN (boot, or the setting changed). */
+    data object AlwaysOnStart : Command
     data object Stop : Command
     data class Pause(val durationMs: Long) : Command
     data object Resume : Command
