@@ -44,7 +44,8 @@ jobs:
           # Open-source (MIT) caching on top of actions/cache. The default "enhanced" provider
           # is a closed-source component under separate terms of use, so it is not used. A
           # poisoned cache could not slip in a dependency: gradle/verification-metadata.xml
-          # checks the checksum and signature of every artifact.
+          # pins the SHA-256 checksum of every artifact (signatures are checked by hand when
+          # a dependency is updated; verify-signatures is off).
           cache-provider: basic
           # Validate the wrapper checksum against the official Gradle releases
           validate-wrappers: true
