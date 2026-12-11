@@ -6,7 +6,7 @@ import ch.wgautoswitch.decide.Target
 /**
  * What the log screen shows. Every network change first blocks, then decides a few seconds
  * later; shown as two lines this doubled the log. A BLOCK followed within [MERGE_WINDOW_MS]
- * by the decided state becomes one line: "Blocked → Protected – wg-fiji · Hotel".
+ * by the decided state becomes one line showing the decided state: "Protected – wg-fiji · Hotel".
  *
  * Pure Kotlin without Android imports, unit-tested on the JVM. The stored log is unchanged.
  */

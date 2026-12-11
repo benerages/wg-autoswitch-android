@@ -57,6 +57,9 @@
     <!-- Ipò -->
     <string name="status_title_not_running">Ààbò wà ní pípa</string>
     <string name="status_title_off">Pípa</string>
+    <string name="status_title_trusted">Nẹ́tíwọ̀ọ̀kì tí a gbẹ́kẹ̀lé</string>
+    <string name="status_trusted_sub">Ààbò ń ṣiṣẹ́ · tunnel wà ní pípa</string>
+    <string name="status_trusted_text">A kò nílò tunnel níbí. Lórí nẹ́tíwọ̀ọ̀kì mìíràn, tunnel yóò tàn fúnra rẹ̀.</string>
     <string name="status_title_block">Dídènà</string>
     <string name="status_title_on">Ní ààbò – %1$s</string>
     <string name="status_not_running_hint">Ààpù náà kò ṣọ́ àwọn nẹ́tíwọ̀ọ̀kì lọ́wọ́lọ́wọ́. Bẹ̀rẹ̀ ààbò láti máa yí padà lọ́nà aládàáṣe.</string>
@@ -334,11 +337,20 @@
     <string name="hint_always_on_off">“Always-on VPN” ti wà ní pípa fún WG-AutoSwitch. Lẹ́yìn títún-tan fóònù tàbí ìmúdójúìwọ̀n áàpù, ààbò yóò wà ní pípa títí o fi ṣí áàpù náà tí o sì tẹ “Bẹ̀rẹ̀ ààbò”.</string>
     <string name="hint_battery_restricted">Lílo bátìrì WG-AutoSwitch ti wà ní “Restricted”. Android lè dá ààbò dúró lẹ́yìn. Ṣètò rẹ̀ sí “Unrestricted”.</string>
     <string name="settings_battery_desc">Àwọn olùṣe kan (bíi Samsung, Xiaomi) máa ń dá àwọn iṣẹ́ ẹ̀yìn dúró kódà nígbà tí VPN ń ṣiṣẹ́. Bí ààbò bá pa láìròtẹ́lẹ̀, ṣètò lílo bátìrì áàpù náà sí “Unrestricted”.</string>
-    <string name="settings_battery_unrestricted">Lílo bátìrì: Unrestricted</string>
-    <string name="settings_battery_optimized">Lílo bátìrì: Optimized (àyípadà àkọ́kọ́ Android)</string>
-    <string name="settings_battery_restricted">Lílo bátìrì: Restricted – ààbò lè dúró lẹ́yìn</string>
+    <string name="settings_battery_unrestricted">Unrestricted</string>
+    <string name="settings_battery_optimized">Optimized (àyípadà àkọ́kọ́ Android)</string>
+    <string name="settings_battery_restricted">Restricted – ààbò lè dúró lẹ́yìn</string>
     <string name="action_open_battery_settings">Ṣí ètò bátìrì</string>
-    <string name="settings_backup_title">Àfipamọ́ àwọn òfin</string>
+    <string name="settings_always_on_row">Always-on VPN</string>
+    <string name="settings_always_on_on">Ó wà ní títàn</string>
+    <string name="settings_always_on_off">Pípa – lẹ́yìn títún-tan fóònù, o gbọ́dọ̀ bẹ̀rẹ̀ ààbò fúnra rẹ</string>
+    <string name="settings_always_on_lockdown">Ó wà ní títàn – ń dènà ìsopọ̀ láìsí VPN (ipò líle)</string>
+    <string name="settings_always_on_unknown">Yóò hàn nígbà tí ààbò bá ń ṣiṣẹ́</string>
+    <string name="settings_battery_row">Lílo bátìrì</string>
+    <string name="settings_why_title">Kí nìdí tí èyí fi ṣe pàtàkì?</string>
+    <string name="settings_data_title">Àfipamọ́ &amp; ṣíṣí lọ</string>
+    <string name="settings_data_all_title">Gbogbo rẹ̀ (pẹ̀lú àwọn kọ́kọ́rọ́)</string>
+    <string name="settings_data_rules_title">Àwọn òfin nìkan</string>
     <string name="settings_backup_desc">Gbé àwọn òfin nẹ́tíwọ̀ọ̀kì àti ètò rẹ jáde tàbí wọlé gẹ́gẹ́ bí fáìlì JSON. A kò ní fi àwọn tunnel WireGuard tàbí kọ́kọ́rọ́ ìkọ̀kọ̀ kún un láé.</string>
     <string name="action_export_rules">Gbé àwọn òfin jáde</string>
     <string name="action_import_rules">Gbé àwọn òfin wọlé</string>
@@ -369,7 +381,6 @@
     <string name="confirm_import_rules_title">Gbe afẹyinti awọn ofin wọle?</string>
     <string name="confirm_import_rules_text">Eyi yoo rọpo gbogbo awọn ofin ati eto ti o wa tẹlẹ pẹlu akoonu faili afẹyinti naa.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Ṣí lọ sí fóònù tuntun</string>
     <string name="settings_transfer_desc">Ó ń gbé gbogbo àwọn tunnel pẹ̀lú kọ́kọ́rọ́ ìkọ̀kọ̀ wọn, gbogbo àwọn òfin àti ètò lọ sí fóònù tuntun – gẹ́gẹ́ bí fáìlì tí a fi ọ̀rọ̀ aṣínà pa àṣírí rẹ̀ mọ́ tàbí tààrà nípasẹ̀ kóòdù QR. Gbé jáde lórí fóònù àtijọ́, gbé wọlé lórí tuntun.</string>
     <string name="action_export_backup">Gbé gbogbo rẹ̀ jáde</string>
     <string name="action_import_backup">Gbé gbogbo rẹ̀ wọlé</string>

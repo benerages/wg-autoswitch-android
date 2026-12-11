@@ -54,10 +54,19 @@ internal fun Suggestion.Why.label(): Int = when (this) {
     Suggestion.Why.GATEWAY_MISSING -> R.string.why_gateway_missing
 }
 
+/**
+ * OFF because a rule trusts the network: protection is running and decided that no tunnel is
+ * needed. Shown as "Trusted network", not "Off", which would read like "unprotected".
+ */
+internal fun isTrustedOff(target: Target?, cause: EventLog.Cause?): Boolean =
+    target == Target.OFF && (cause as? EventLog.Cause.Decided)?.reason == Reason.TRUSTED
+
+internal fun Engine.Snapshot.isTrustedOff(): Boolean = isTrustedOff(current, cause)
+
 /** One-line state for notification, tile and status card, e.g. "Protected – wg-home". */
 internal fun Context.stateTitle(s: Engine.Snapshot?): String = when (s?.current) {
     null -> getString(R.string.status_title_not_running)
-    Target.OFF -> getString(R.string.status_title_off)
+    Target.OFF -> getString(if (s.isTrustedOff()) R.string.status_title_trusted else R.string.status_title_off)
     Target.BLOCK -> getString(R.string.status_title_block)
     Target.ON -> getString(R.string.status_title_on, s.tunnel.orEmpty())
 }

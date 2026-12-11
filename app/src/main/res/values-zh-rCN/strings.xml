@@ -56,6 +56,9 @@
     <!-- Status -->
     <string name="status_title_not_running">保护已关闭</string>
     <string name="status_title_off">已关闭</string>
+    <string name="status_title_trusted">受信任网络</string>
+    <string name="status_trusted_sub">保护已启用 · 隧道关闭</string>
+    <string name="status_trusted_text">此处无需隧道。在其他任何网络上，隧道会自动开启。</string>
     <string name="status_title_block">已阻止</string>
     <string name="status_title_on">已保护 – %1$s</string>
     <string name="status_not_running_hint">应用未在监听网络变化。启动保护以自动切换。</string>
@@ -333,11 +336,20 @@
     <string name="hint_always_on_off">WG-AutoSwitch 的“始终开启的 VPN”已关闭。重启或更新应用后，保护会保持关闭，直到你打开应用并点按“启动保护”。</string>
     <string name="hint_battery_restricted">WG-AutoSwitch 的电池用量设置为“受限”。Android 可能会在后台停止保护。请改为“无限制”。</string>
     <string name="settings_battery_desc">部分厂商（如三星、小米）即使在 VPN 运行时也会停止后台服务。如果保护意外关闭，请将应用的电池用量设为“无限制”。</string>
-    <string name="settings_battery_unrestricted">电池用量：无限制</string>
-    <string name="settings_battery_optimized">电池用量：优化（Android 默认）</string>
-    <string name="settings_battery_restricted">电池用量：受限 – 保护可能在后台停止</string>
+    <string name="settings_battery_unrestricted">无限制</string>
+    <string name="settings_battery_optimized">优化（Android 默认）</string>
+    <string name="settings_battery_restricted">受限 – 保护可能在后台停止</string>
     <string name="action_open_battery_settings">打开电池设置</string>
-    <string name="settings_backup_title">备份规则</string>
+    <string name="settings_always_on_row">始终开启的 VPN</string>
+    <string name="settings_always_on_on">已开启</string>
+    <string name="settings_always_on_off">已关闭 – 重启后需手动启动保护</string>
+    <string name="settings_always_on_lockdown">已开启 – 阻止未使用 VPN 的连接（严格模式）</string>
+    <string name="settings_always_on_unknown">保护运行后显示</string>
+    <string name="settings_battery_row">电池用量</string>
+    <string name="settings_why_title">为什么这很重要？</string>
+    <string name="settings_data_title">备份与迁移</string>
+    <string name="settings_data_all_title">全部（含密钥）</string>
+    <string name="settings_data_rules_title">仅规则</string>
     <string name="settings_backup_desc">将您的网络规则和设置导出或导入为 JSON 文件。绝不会包含 WireGuard 隧道和私钥。</string>
     <string name="action_export_rules">导出规则</string>
     <string name="action_import_rules">导入规则</string>
@@ -368,7 +380,6 @@
     <string name="confirm_import_rules_title">导入规则备份？</string>
     <string name="confirm_import_rules_text">这将用备份文件中的内容替换当前所有规则和设置。</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">迁移到新手机</string>
     <string name="settings_transfer_desc">将所有隧道（包括私钥）、所有规则和设置迁移到新手机：可使用密码加密的文件，或直接通过二维码。在旧手机上导出，在新手机上导入。</string>
     <string name="action_export_backup">全部导出</string>
     <string name="action_import_backup">全部导入</string>

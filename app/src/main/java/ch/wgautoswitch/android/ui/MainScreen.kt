@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -206,18 +207,24 @@ fun MainScreen(state: UiState, statsProvider: () -> TunnelStats?, actions: MainA
         return
     }
     if (state.settings) {
+        val settingsList = rememberLazyListState()
         PredictiveBackContainer(onBack = actions::closeSettings) {
-            Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { inner ->
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing,
+                topBar = { SettingsTopBar(scrolled = settingsList.canScrollBackward, onBack = actions::closeSettings) },
+            ) { inner ->
                 Box(Modifier.padding(inner).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     LazyColumn(
+                        state = settingsList,
                         modifier = Modifier.widthIn(max = ADAPTIVE_MAX_WIDTH).fillMaxWidth(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         settingsScreen(
                             themeMode = state.themeMode,
                             autoPortalLogin = state.autoPortalLogin,
                             strict = state.snapshot?.strict == true,
+                            alwaysOn = state.alwaysOn,
                             battery = state.battery,
                             rulesDamaged = state.network.rulesError != null,
                             message = state.message,
@@ -341,6 +348,7 @@ internal val SETTINGS_ICON = outlineIcon(
 )
 internal val BACK_ICON = outlineIcon("M15,5 L8,12 L15,19")
 internal val CHEVRON_DOWN = outlineIcon("M6,9 L12,15 L18,9")
+internal val CHEVRON_RIGHT = outlineIcon("M9,6 L15,12 L9,18")
 
 private val TABS = listOf(
     Triple(Tab.STATUS, R.string.tab_status, SHIELD_ICON),

@@ -59,6 +59,9 @@
     <!-- Status -->
     <string name="status_title_not_running">Protection off</string>
     <string name="status_title_off">Off</string>
+    <string name="status_title_trusted">Trusted network</string>
+    <string name="status_trusted_sub">Protection active · tunnel off</string>
+    <string name="status_trusted_text">No tunnel needed here. On any other network the tunnel switches on automatically.</string>
     <string name="status_title_block">Blocked</string>
     <string name="status_title_on">Protected – %1$s</string>
     <string name="status_not_running_hint">The app is not watching networks. Start protection to switch automatically.</string>
@@ -345,11 +348,20 @@
     <string name="hint_always_on_off">“Always-on VPN” is off for WG-AutoSwitch. After a reboot or an app update, protection stays off until you open the app and tap “Start protection”.</string>
     <string name="hint_battery_restricted">Battery usage of WG-AutoSwitch is set to “Restricted”. Android may then stop protection in the background. Set it to “Unrestricted”.</string>
     <string name="settings_battery_desc">Some manufacturers (e.g. Samsung, Xiaomi) stop background services even while a VPN is running. If protection is unexpectedly off, set the app’s battery usage to “Unrestricted”.</string>
-    <string name="settings_battery_unrestricted">Battery usage: Unrestricted</string>
-    <string name="settings_battery_optimized">Battery usage: Optimized (Android default)</string>
-    <string name="settings_battery_restricted">Battery usage: Restricted – protection may stop in the background</string>
+    <string name="settings_battery_unrestricted">Unrestricted</string>
+    <string name="settings_battery_optimized">Optimized (Android default)</string>
+    <string name="settings_battery_restricted">Restricted – protection may stop in the background</string>
     <string name="action_open_battery_settings">Open battery settings</string>
-    <string name="settings_backup_title">Backup rules</string>
+    <string name="settings_always_on_row">Always-on VPN</string>
+    <string name="settings_always_on_on">On</string>
+    <string name="settings_always_on_off">Off – after a reboot you have to start protection yourself</string>
+    <string name="settings_always_on_lockdown">On – blocks connections without VPN (strict mode)</string>
+    <string name="settings_always_on_unknown">Shown once protection is running</string>
+    <string name="settings_battery_row">Battery usage</string>
+    <string name="settings_why_title">Why does this matter?</string>
+    <string name="settings_data_title">Backup &amp; move</string>
+    <string name="settings_data_all_title">Everything (with keys)</string>
+    <string name="settings_data_rules_title">Rules only</string>
     <string name="settings_backup_desc">Export or import your network rules and settings as a JSON file. WireGuard tunnels and private keys are never included.</string>
     <string name="action_export_rules">Export rules</string>
     <string name="action_import_rules">Import rules</string>
@@ -382,7 +394,6 @@
     <string name="confirm_import_rules_title">Import rules backup?</string>
     <string name="confirm_import_rules_text">This replaces all existing rules and settings with the contents of the backup file.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Move to a new phone</string>
     <string name="settings_transfer_desc">Moves all tunnels including their private keys, all rules and settings to a new phone – as a password-encrypted file or directly by QR code. Export on the old phone, import on the new one.</string>
     <string name="action_export_backup">Export everything</string>
     <string name="action_import_backup">Import everything</string>

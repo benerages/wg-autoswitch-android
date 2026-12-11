@@ -57,6 +57,9 @@
     <!-- ステータス -->
     <string name="status_title_not_running">保護オフ</string>
     <string name="status_title_off">オフ</string>
+    <string name="status_title_trusted">信頼済みネットワーク</string>
+    <string name="status_trusted_sub">保護は有効・トンネルはオフ</string>
+    <string name="status_trusted_text">ここではトンネルは不要です。ほかのネットワークでは自動的にトンネルがオンになります。</string>
     <string name="status_title_block">ブロック中</string>
     <string name="status_title_on">保護中 – %1$s</string>
     <string name="status_not_running_hint">アプリはネットワークを監視していません。自動で切り替えるには保護を開始してください。</string>
@@ -334,11 +337,20 @@
     <string name="hint_always_on_off">WG-AutoSwitchの「常時接続VPN」がオフです。再起動やアプリの更新後は、アプリを開いて「保護を開始」をタップするまで保護はオフのままです。</string>
     <string name="hint_battery_restricted">WG-AutoSwitchのバッテリー使用量が「制限」に設定されています。Androidがバックグラウンドで保護を停止する場合があります。「制限なし」に設定してください。</string>
     <string name="settings_battery_desc">一部のメーカー（Samsung、Xiaomiなど）は、VPNの実行中でもバックグラウンドサービスを停止します。保護が予期せずオフになる場合は、アプリのバッテリー使用量を「制限なし」に設定してください。</string>
-    <string name="settings_battery_unrestricted">バッテリー使用量：制限なし</string>
-    <string name="settings_battery_optimized">バッテリー使用量：最適化（Androidの標準）</string>
-    <string name="settings_battery_restricted">バッテリー使用量：制限 – バックグラウンドで保護が停止する場合があります</string>
+    <string name="settings_battery_unrestricted">制限なし</string>
+    <string name="settings_battery_optimized">最適化（Androidの標準）</string>
+    <string name="settings_battery_restricted">制限 – バックグラウンドで保護が停止する場合があります</string>
     <string name="action_open_battery_settings">バッテリー設定を開く</string>
-    <string name="settings_backup_title">ルールのバックアップ</string>
+    <string name="settings_always_on_row">常時接続VPN</string>
+    <string name="settings_always_on_on">オン</string>
+    <string name="settings_always_on_off">オフ – 再起動後は手動で保護を開始する必要があります</string>
+    <string name="settings_always_on_lockdown">オン – VPNなしの接続をブロック（厳格モード）</string>
+    <string name="settings_always_on_unknown">保護の実行中に表示されます</string>
+    <string name="settings_battery_row">バッテリー使用量</string>
+    <string name="settings_why_title">なぜ重要なのですか？</string>
+    <string name="settings_data_title">バックアップと移行</string>
+    <string name="settings_data_all_title">すべて（鍵を含む）</string>
+    <string name="settings_data_rules_title">ルールのみ</string>
     <string name="settings_backup_desc">ネットワークルールと設定をJSONファイルとしてエクスポートまたはインポートします。WireGuardトンネルと秘密鍵は一切含まれません。</string>
     <string name="action_export_rules">ルールをエクスポート</string>
     <string name="action_import_rules">ルールをインポート</string>
@@ -369,7 +381,6 @@
     <string name="confirm_import_rules_title">ルールのバックアップをインポートしますか？</string>
     <string name="confirm_import_rules_text">現在のすべてのルールと設定がバックアップファイルの内容に置き換わります。</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">新しいスマートフォンへ移行</string>
     <string name="settings_transfer_desc">すべてのトンネル（秘密鍵を含む）、すべてのルールと設定を新しいスマートフォンに移行します。パスワードで暗号化したファイル、またはQRコードで直接移行できます。古いスマートフォンでエクスポートし、新しいスマートフォンでインポートしてください。</string>
     <string name="action_export_backup">すべてエクスポート</string>
     <string name="action_import_backup">すべてインポート</string>

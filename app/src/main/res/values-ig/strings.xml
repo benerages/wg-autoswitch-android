@@ -56,6 +56,9 @@
     <!-- Status -->
     <string name="status_title_not_running">Nchedo agbanyụrụ</string>
     <string name="status_title_off">Agbanyụrụ</string>
+    <string name="status_title_trusted">Netwọk a tụkwasịrị obi</string>
+    <string name="status_trusted_sub">Nchedo na-arụ ọrụ · ọwa agbanyụrụ</string>
+    <string name="status_trusted_text">Achọghị ọwa ebe a. Na netwọk ọ bụla ọzọ, ọwa ga-agbanye n’onwe ya.</string>
     <string name="status_title_block">Egbochiri</string>
     <string name="status_title_on">E chedoro – %1$s</string>
     <string name="status_not_running_hint">Ngwa a anaghị eleba netwọk anya ugbu a. Malite nchedo ka ọ na-agbanwe n’akpaaka.</string>
@@ -333,11 +336,20 @@
     <string name="hint_always_on_off">“Always-on VPN” gbanyụrụ maka WG-AutoSwitch. Mgbe ekwentị maliteghachiri ma ọ bụ e melitere ngwa ahụ, nchedo ga-anọ na-agbanyụ ruo mgbe i mepere ngwa ahụ ma pịa “Malite nchedo”.</string>
     <string name="hint_battery_restricted">Edobere ojiji batrị nke WG-AutoSwitch na “Restricted”. Android nwere ike ịkwụsị nchedo n’azụ. Tọọ ya na “Unrestricted”.</string>
     <string name="settings_battery_desc">Ụfọdụ ndị nrụpụta (dịka Samsung, Xiaomi) na-akwụsị ọrụ ndị na-arụ n’azụ ọbụna mgbe VPN na-arụ ọrụ. Ọ bụrụ na nchedo gbanyụrụ na-atụghị anya, tọọ ojiji batrị nke ngwa ahụ na “Unrestricted”.</string>
-    <string name="settings_battery_unrestricted">Ojiji batrị: Unrestricted</string>
-    <string name="settings_battery_optimized">Ojiji batrị: Optimized (ndabara Android)</string>
-    <string name="settings_battery_restricted">Ojiji batrị: Restricted – nchedo nwere ike ịkwụsị n’azụ</string>
+    <string name="settings_battery_unrestricted">Unrestricted</string>
+    <string name="settings_battery_optimized">Optimized (ndabara Android)</string>
+    <string name="settings_battery_restricted">Restricted – nchedo nwere ike ịkwụsị n’azụ</string>
     <string name="action_open_battery_settings">Mepee ntọala batrị</string>
-    <string name="settings_backup_title">Nchekwa iwu</string>
+    <string name="settings_always_on_row">Always-on VPN</string>
+    <string name="settings_always_on_on">Agbanyere</string>
+    <string name="settings_always_on_off">Agbanyụrụ – mgbe ekwentị maliteghachiri, ị ga-amalite nchedo n’onwe gị</string>
+    <string name="settings_always_on_lockdown">Agbanyere – na-egbochi njikọ na-enweghị VPN (ọnọdụ siri ike)</string>
+    <string name="settings_always_on_unknown">A ga-egosi ya mgbe nchedo na-arụ ọrụ</string>
+    <string name="settings_battery_row">Ojiji batrị</string>
+    <string name="settings_why_title">Gịnị mere nke a ji dị mkpa?</string>
+    <string name="settings_data_title">Nchekwa &amp; ịkwaga</string>
+    <string name="settings_data_all_title">Ihe niile (ya na mkpịsị ugodi)</string>
+    <string name="settings_data_rules_title">Naanị iwu</string>
     <string name="settings_backup_desc">Bupụ ma ọ bụ bubata iwu netwọk na ntọala gị dịka faịlụ JSON. A naghị etinye ọwa WireGuard ma ọ bụ mkpịsị ugodi nzuzo ma ọlị.</string>
     <string name="action_export_rules">Bupụ iwu</string>
     <string name="action_import_rules">Bubata iwu</string>
@@ -368,7 +380,6 @@
     <string name="confirm_import_rules_title">Bubata nchekwa iwu?</string>
     <string name="confirm_import_rules_text">Nke a ga-eji ihe dị na faịlụ nchekwa dochie iwu na ntọala niile dị ugbu a.</string>
     <!-- Full backup for a new phone: tunnels + rules, password-encrypted (0.6.0) -->
-    <string name="settings_transfer_title">Kwaga gaa na ekwentị ọhụrụ</string>
     <string name="settings_transfer_desc">Na-ebufe ọwa niile tinyere mkpịsị ugodi nzuzo ha, iwu na ntọala niile gaa n’ekwentị ọhụrụ – dịka faịlụ ejiri okwuntughe zoo ma ọ bụ ozugbo site na koodu QR. Bupụ na ekwentị ochie, bubata na nke ọhụrụ.</string>
     <string name="action_export_backup">Bupụ ihe niile</string>
     <string name="action_import_backup">Bubata ihe niile</string>
