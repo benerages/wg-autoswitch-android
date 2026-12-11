@@ -223,14 +223,14 @@
     <string name="rule_need_trusted_wifi">Tí a gbẹ́kẹ̀lé nílò SSID, ó kéré jù BSSID kan àti irú ààbò tó lágbára (WPA2, WPA3 tàbí Enterprise) – tàbí SSID pẹ̀lú ìwé-ẹ̀rí TLS tí a pínì.</string>
     <string name="rule_need_trusted_ethernet">Tí a gbẹ́kẹ̀lé nílò domẹ́ìnì ìwárí DNS àti IP gateway – tàbí ìwé-ẹ̀rí TLS tí a pínì pẹ̀lú ànímọ́ mìíràn kan.</string>
     <string name="rule_field_bssids">Àwọn BSSID</string>
-    <string name="rule_help_bssids">Ọ̀kan ní ìlà kọ̀ọ̀kan. Àkójọ 5 (fún àpẹẹrẹ 22:6a:1b:5b:f9) bo gbogbo ìgbì (band) access point kan.</string>
+    <string name="rule_help_bssids">Ọ̀kan ní ìlà kọ̀ọ̀kan. Àkójọ 5 (fún àpẹẹrẹ 00:00:5e:00:53) bo gbogbo ìgbì (band) access point kan.</string>
     <string name="rule_security_any">Èyíkéyìí (kò sí àyẹ̀wò)</string>
     <string name="rule_group_optional">Àwọn ànímọ́ síwájú sí i (àṣàyàn)</string>
     <string name="rule_error_name">Àwọn lẹ́tà/àmì 1–47: lẹ́tà, nọ́ńbà, _ . -</string>
     <string name="rule_error_name_taken">Òfin mìíràn ti ní orúkọ yìí tẹ́lẹ̀.</string>
     <string name="rule_error_tunnel">Tunnel yìí kò sí mọ́.</string>
     <string name="rule_error_ssid">Báìtì 1–32, láìsí àmì ìṣàkóso.</string>
-    <string name="rule_error_bssid">Ìlà kọ̀ọ̀kan nílò àkójọ 4 sí 6 bíi 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_bssid">Ìlà kọ̀ọ̀kan nílò àkójọ 4 sí 6 bíi 00:00:5e:00:53:64.</string>
     <string name="rule_error_dns">Àwọn lẹ́tà, nọ́ńbà, àmì-ìdánudúró (.) àti àmì-ìsopọ̀ (-) nìkan.</string>
     <string name="rule_error_ip">Tẹ àdírẹ́sì IP kan bíi 192.168.1.1.</string>
     <string name="rule_error_too_weak">Kò tó fún “tí a gbẹ́kẹ̀lé”: àwọn ànímọ́ tó ṣe pàtàkì kò pé.</string>

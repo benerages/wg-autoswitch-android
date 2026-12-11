@@ -222,14 +222,14 @@
     <string name="rule_need_trusted_wifi">Ntụkwasị obi chọrọ SSID, opekempe otu BSSID na ụdị nchekwa e chebere (WPA2, WPA3 ma ọ bụ Enterprise) – ma ọ bụ SSID tinyere asambodo TLS e jidere (pinned).</string>
     <string name="rule_need_trusted_ethernet">Ntụkwasị obi chọrọ dọmen ọchụchọ DNS na IP gateway – ma ọ bụ asambodo TLS e jidere (pinned) tinyere otu njirimara ọzọ.</string>
     <string name="rule_field_bssids">BSSIDs</string>
-    <string name="rule_help_bssids">Otu n’ahịrị ọ bụla. Ngọngọ 5 (dịka 22:6a:1b:5b:f9) na-ekpuchi bandị niile nke otu ebe njikọ.</string>
+    <string name="rule_help_bssids">Otu n’ahịrị ọ bụla. Ngọngọ 5 (dịka 00:00:5e:00:53) na-ekpuchi bandị niile nke otu ebe njikọ.</string>
     <string name="rule_security_any">Ọ bụla (anaghị enyocha ya)</string>
     <string name="rule_group_optional">Njirimara ndị ọzọ (nhọrọ)</string>
     <string name="rule_error_name">Mkpụrụ 1–47: mkpụrụedemede, ọnụọgụgụ, _ . -</string>
     <string name="rule_error_name_taken">Iwu ọzọ nwerela aha a.</string>
     <string name="rule_error_tunnel">Ọwa a adịghịzi.</string>
     <string name="rule_error_ssid">Baịtị 1–32, enweghị mkpụrụ njikwa.</string>
-    <string name="rule_error_bssid">Ahịrị ọ bụla chọrọ ngọngọ 4 ruo 6 dịka 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_bssid">Ahịrị ọ bụla chọrọ ngọngọ 4 ruo 6 dịka 00:00:5e:00:53:64.</string>
     <string name="rule_error_dns">Naanị mkpụrụedemede, ọnụọgụgụ, ntụpọ na akara hyphen.</string>
     <string name="rule_error_ip">Tinye adreesị IP dịka 192.168.1.1.</string>
     <string name="rule_error_too_weak">Ezughị maka “a tụkwasịrị obi”: njirimara ndị a chọrọ adịghị.</string>

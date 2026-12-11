@@ -231,14 +231,14 @@
     <string name="rule_need_trusted_wifi">«De confianza» requiere SSID, al menos un BSSID y seguridad protegida (WPA2, WPA3 o Enterprise) – o SSID más un certificado TLS fijado.</string>
     <string name="rule_need_trusted_ethernet">«De confianza» requiere dominio de búsqueda DNS e IP de puerta de enlace – o un certificado TLS fijado más otra propiedad.</string>
     <string name="rule_field_bssids">BSSIDs</string>
-    <string name="rule_help_bssids">Uno por línea. 5 bloques (p. ej. 22:6a:1b:5b:f9) cubren todas las bandas de un punto de acceso.</string>
+    <string name="rule_help_bssids">Uno por línea. 5 bloques (p. ej. 00:00:5e:00:53) cubren todas las bandas de un punto de acceso.</string>
     <string name="rule_security_any">Cualquiera (no comprobada)</string>
     <string name="rule_group_optional">Más propiedades (opcional)</string>
     <string name="rule_error_name">1–47 caracteres: letras, dígitos, _ . -</string>
     <string name="rule_error_name_taken">Otra regla ya tiene este nombre.</string>
     <string name="rule_error_tunnel">Este túnel ya no existe.</string>
     <string name="rule_error_ssid">1–32 bytes, sin caracteres de control.</string>
-    <string name="rule_error_bssid">Cada línea requiere de 4 a 6 bloques como 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_bssid">Cada línea requiere de 4 a 6 bloques como 00:00:5e:00:53:64.</string>
     <string name="rule_error_dns">Solo letras, dígitos, puntos y guiones.</string>
     <string name="rule_error_ip">Introduce una dirección IP como 192.168.1.1.</string>
     <string name="rule_error_too_weak">Insuficiente para «de confianza»: faltan las propiedades obligatorias.</string>

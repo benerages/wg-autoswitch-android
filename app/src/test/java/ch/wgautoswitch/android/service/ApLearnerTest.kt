@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 class ApLearnerTest {
     private var now = 1_000L
     private val learner = ApLearner { now }
-    private val ap1 = Mac.parse("22:6a:1b:5b:f9:64")!!
+    private val ap1 = Mac.parse("00:00:5e:00:53:64")!!
     private val homeRule = Rule(
         name = "wifi-Home",
         kind = Kind.WIFI,
@@ -33,7 +33,7 @@ class ApLearnerTest {
         assertEquals(emptyList(), started.found)
 
         // Matching sibling band + second AP
-        val ap1Band2 = Mac.parse("22:6a:1b:5b:f9:62")!!
+        val ap1Band2 = Mac.parse("00:00:5e:00:53:62")!!
         val ap2 = Mac.parse("7e:11:22:33:44:01")!!
         val evil = Mac.parse("de:ad:be:ef:00:01")!!
         learner.observeIfaces(

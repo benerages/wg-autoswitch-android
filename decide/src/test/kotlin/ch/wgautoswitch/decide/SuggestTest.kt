@@ -74,19 +74,19 @@ class SuggestTest {
 
     // ------------------------------------------------------------ access points / bands
 
-    private val apA = Mac.parse("22:6a:1b:5b:f9:64")!!
+    private val apA = Mac.parse("00:00:5e:00:53:64")!!
     private val home = Rule(
-        "wifi-Mojo", Kind.WIFI, null, ssid = "Mojo", bssids = listOf(apA),
-        security = Security.WPA3, gatewayIp = "10.10.100.1",
+        "wifi-Nordlicht", Kind.WIFI, null, ssid = "Nordlicht", bssids = listOf(apA),
+        security = Security.WPA3, gatewayIp = "192.0.2.1",
     )
-    private fun net(bssid: String, ssid: String = "Mojo", gw: String = "10.10.100.1", sec: Security = Security.WPA3) =
+    private fun net(bssid: String, ssid: String = "Nordlicht", gw: String = "192.0.2.1", sec: Security = Security.WPA3) =
         Iface(1, Kind.WIFI, ssid = ssid, bssid = Mac.parse(bssid), security = sec, gatewayIp = gw)
 
     @Test fun otherBandOfTheSameApBecomesAPrefix() {
-        val s = assertIs<Suggestion.AddAccessPoint>(suggestForNetwork(net("22:6a:1b:5b:f9:62"), listOf(home)))
-        assertEquals("wifi-Mojo", s.rule.name)
-        assertEquals(listOf(Mac.parse("22:6a:1b:5b:f9", allowPrefix = true)), s.rule.bssids)
-        assertTrue(ruleMatches(s.rule, net("22:6a:1b:5b:f9:66")))        // 6 GHz later: no question
+        val s = assertIs<Suggestion.AddAccessPoint>(suggestForNetwork(net("00:00:5e:00:53:62"), listOf(home)))
+        assertEquals("wifi-Nordlicht", s.rule.name)
+        assertEquals(listOf(Mac.parse("00:00:5e:00:53", allowPrefix = true)), s.rule.bssids)
+        assertTrue(ruleMatches(s.rule, net("00:00:5e:00:53:66")))        // 6 GHz later: no question
         assertTrue(ruleStrongEnough(s.rule))
     }
 
@@ -98,7 +98,7 @@ class SuggestTest {
     @Test fun differentGatewayOrSecurityIsANewRule() {
         assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", gw = "192.168.1.1"), listOf(home)))
         assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", sec = Security.WPA2), listOf(home)))
-        assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", ssid = "Mojo-Gast"), listOf(home)))
+        assertIs<Suggestion.Ok>(suggestForNetwork(net("7e:11:22:33:44:01", ssid = "Nordlicht-Gast"), listOf(home)))
     }
 
     @Test fun openWifiWithTheSameNameIsNeverAdded() {
@@ -107,14 +107,14 @@ class SuggestTest {
     }
 
     @Test fun addBssidKeepsExistingPrefixAndDuplicates() {
-        val pre = Mac.parse("22:6a:1b:5b:f9", allowPrefix = true)!!
-        assertEquals(listOf(pre), addBssid(listOf(pre), Mac.parse("22:6a:1b:5b:f9:70")!!))
+        val pre = Mac.parse("00:00:5e:00:53", allowPrefix = true)!!
+        assertEquals(listOf(pre), addBssid(listOf(pre), Mac.parse("00:00:5e:00:53:70")!!))
         assertEquals(listOf(apA), addBssid(listOf(apA), apA))
     }
 
     @Test fun shadowedTrustRuleAlreadyMatchingBssidIsNotSuggestedAsNewAp() {
-        val override = Rule("force-vpn", Kind.WIFI, "wg-home", ssid = "Mojo")
-        val s = suggestForNetwork(net("22:6a:1b:5b:f9:64"), listOf(override, home))
+        val override = Rule("force-vpn", Kind.WIFI, "wg-home", ssid = "Nordlicht")
+        val s = suggestForNetwork(net("00:00:5e:00:53:64"), listOf(override, home))
         assertIs<Suggestion.Ok>(s)
     }
 
@@ -127,15 +127,15 @@ class SuggestTest {
 
     @Test fun groupMatchingApsCollapsesBandsAndFiltersUnprotected() {
         val scanned = listOf(
-            VisibleAp(Mac.parse("22:6a:1b:5b:f9:64")!!, "Mojo", setOf(Security.WPA2, Security.WPA3), 5180, -52),
-            VisibleAp(Mac.parse("22:6a:1b:5b:f9:62")!!, "Mojo", setOf(Security.WPA2, Security.WPA3), 2437, -48),
-            VisibleAp(Mac.parse("7e:11:22:33:44:01")!!, "Mojo", setOf(Security.WPA3), 6115, -65),
-            VisibleAp(Mac.parse("de:ad:be:ef:00:01")!!, "Mojo", setOf(Security.OPEN), 2412, -30),
+            VisibleAp(Mac.parse("00:00:5e:00:53:64")!!, "Nordlicht", setOf(Security.WPA2, Security.WPA3), 5180, -52),
+            VisibleAp(Mac.parse("00:00:5e:00:53:62")!!, "Nordlicht", setOf(Security.WPA2, Security.WPA3), 2437, -48),
+            VisibleAp(Mac.parse("7e:11:22:33:44:01")!!, "Nordlicht", setOf(Security.WPA3), 6115, -65),
+            VisibleAp(Mac.parse("de:ad:be:ef:00:01")!!, "Nordlicht", setOf(Security.OPEN), 2412, -30),
             VisibleAp(Mac.parse("aa:bb:cc:dd:ee:01")!!, "Other", setOf(Security.WPA3), 5180, -40),
         )
-        val groups = groupMatchingAps("Mojo", Security.WPA3, scanned)
+        val groups = groupMatchingAps("Nordlicht", Security.WPA3, scanned)
         assertEquals(2, groups.size)
-        assertEquals(Mac.parse("22:6a:1b:5b:f9", allowPrefix = true), groups[0].mac)
+        assertEquals(Mac.parse("00:00:5e:00:53", allowPrefix = true), groups[0].mac)
         assertEquals(setOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5), groups[0].bands)
         assertEquals(Mac.parse("7e:11:22:33:44:01"), groups[1].mac)
         assertEquals(setOf(WifiBand.GHZ_6), groups[1].bands)
@@ -143,11 +143,11 @@ class SuggestTest {
 
     @Test fun mergeBssidsCollapsesSiblingsAndDropsCovered() {
         val merged = mergeBssids(
-            listOf(Mac.parse("22:6a:1b:5b:f9:64")!!),
-            listOf(Mac.parse("22:6a:1b:5b:f9:62")!!, Mac.parse("22:6a:1b:5b:f9:66")!!, Mac.parse("7e:11:22:33:44:01")!!),
+            listOf(Mac.parse("00:00:5e:00:53:64")!!),
+            listOf(Mac.parse("00:00:5e:00:53:62")!!, Mac.parse("00:00:5e:00:53:66")!!, Mac.parse("7e:11:22:33:44:01")!!),
         )
         assertEquals(
-            listOf(Mac.parse("22:6a:1b:5b:f9", allowPrefix = true), Mac.parse("7e:11:22:33:44:01")),
+            listOf(Mac.parse("00:00:5e:00:53", allowPrefix = true), Mac.parse("7e:11:22:33:44:01")),
             merged,
         )
     }

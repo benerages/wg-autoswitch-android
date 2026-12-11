@@ -229,14 +229,14 @@
     <string name="rule_need_trusted_wifi">Trusted needs SSID, at least one BSSID and a protected security type (WPA2, WPA3 or Enterprise) – or SSID plus a pinned TLS certificate.</string>
     <string name="rule_need_trusted_ethernet">Trusted needs DNS search domain and gateway IP – or a pinned TLS certificate plus one other property.</string>
     <string name="rule_field_bssids">BSSIDs</string>
-    <string name="rule_help_bssids">One per line. 5 blocks (e.g. 22:6a:1b:5b:f9) cover all bands of one access point.</string>
+    <string name="rule_help_bssids">One per line. 5 blocks (e.g. 00:00:5e:00:53) cover all bands of one access point.</string>
     <string name="rule_security_any">Any (not checked)</string>
     <string name="rule_group_optional">Further properties (optional)</string>
     <string name="rule_error_name">1–47 characters: letters, digits, _ . -</string>
     <string name="rule_error_name_taken">Another rule already has this name.</string>
     <string name="rule_error_tunnel">This tunnel no longer exists.</string>
     <string name="rule_error_ssid">1–32 bytes, no control characters.</string>
-    <string name="rule_error_bssid">Each line needs 4 to 6 blocks like 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_bssid">Each line needs 4 to 6 blocks like 00:00:5e:00:53:64.</string>
     <string name="rule_error_dns">Only letters, digits, dots and hyphens.</string>
     <string name="rule_error_ip">Enter an IP address such as 192.168.1.1.</string>
     <string name="rule_error_too_weak">Not enough for “trusted”: the required properties are missing.</string>
