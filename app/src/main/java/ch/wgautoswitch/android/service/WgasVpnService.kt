@@ -207,15 +207,20 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
      * The Always-on setting changed while no VPN interface was up (tunnel off on a trusted
      * network). Whether "Block connections without VPN" came with it can only be read with an
      * interface up: raise BLOCK for a moment, read it, then let the engine decide again – under
-     * lockdown it must keep the tunnel on, or nothing gets through.
+     * lockdown it must keep the tunnel on, or nothing gets through. If it stays off, BLOCK
+     * gives way to the pass-through interface (see [settleOff]).
      */
     private fun recheckVpnMode(e: Engine) {
-        if (!interfaceUp()) {
-            if (block() != null) return
-            sampleVpnMode()
-            replaceBlockFd(null)
+        if (interfaceUp()) {
+            e.reload()
+            return
         }
+        if (block() != null) return
+        val probe = synchronized(fdLock) { blockFd }
+        sampleVpnMode()
         e.reload()
+        // The engine did not touch the interface: it is still OFF
+        if (wgTunnel == null && synchronized(fdLock) { blockFd } === probe) settleOff()
     }
 
     /** Runs [c] on the service thread. */
@@ -560,7 +565,37 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         if (wgTunnel != null) {
             if (block() != null) stopWireGuard(keepService = true)
         }
-        replaceBlockFd(null)
+        settleOff()
+    }
+
+    /** OFF: the pass-through interface while WG-AutoSwitch is the Always-on VPN, else none. */
+    private fun settleOff() {
+        replaceBlockFd(if (alwaysOnSeen == true) passThrough() else null)
+    }
+
+    /**
+     * As the Always-on VPN, Android shows "Can't connect to always-on VPN" for as long as no VPN
+     * interface is up – on a trusted network, with the tunnel off, that would be all the time.
+     * So OFF keeps an interface that captures nothing:
+     *  - routes only to its own documentation addresses, so all traffic goes past it over the
+     *    network, as without VPN;
+     *  - no DNS server, so netd uses the network's own (NetworkController::getNetworkForDnsLocked);
+     *  - one address per family, or Android adds an unreachable default route for the other;
+     *  - metered as the network below it.
+     * It also keeps isAlwaysOn() readable. null if Android refused; OFF then has no interface.
+     */
+    private fun passThrough(): ParcelFileDescriptor? = try {
+        getBuilder()
+            .setSession(PASS_SESSION)
+            .addAddress("192.0.2.2", 32)
+            .addAddress("2001:db8::2", 128)
+            .addRoute("192.0.2.2", 32)
+            .addRoute("2001:db8::2", 128)
+            .setMtu(1280)
+            .setMetered(false)
+            .establish()
+    } catch (_: Exception) {
+        null
     }
 
     private fun replaceBlockFd(next: ParcelFileDescriptor?) {
@@ -757,6 +792,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
 
     companion object {
         private const val BLOCK_SESSION = "WG-AutoSwitch (blocked)"
+        private const val PASS_SESSION = "WG-AutoSwitch (tunnel off)"
         private val CAPTIVE_PORTAL_PACKAGES = listOf(
             "com.google.android.captiveportallogin",
             "com.android.captiveportallogin",
