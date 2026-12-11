@@ -222,14 +222,14 @@
     <string name="rule_need_trusted_wifi">设为受信任需要填写 SSID、至少一个 BSSID 以及受保护的安全类型（WPA2、WPA3 或企业级）– 或者填写 SSID 并固定 TLS 证书。</string>
     <string name="rule_need_trusted_ethernet">设为受信任需要填写 DNS 搜索域和网关 IP – 或者固定 TLS 证书并配合至少一项其他属性。</string>
     <string name="rule_field_bssids">BSSID 列表</string>
-    <string name="rule_help_bssids">每行一个。填写 5 组（例如 22:6a:1b:5b:f9）可涵盖同一接入点的所有频段。</string>
+    <string name="rule_help_bssids">每行一个。填写 5 组（例如 00:00:5e:00:53）可涵盖同一接入点的所有频段。</string>
     <string name="rule_security_any">任意（不检查）</string>
     <string name="rule_group_optional">更多属性（可选）</string>
     <string name="rule_error_name">1–47 个字符：字母、数字、_ . -</string>
     <string name="rule_error_name_taken">已有其他规则使用此名称。</string>
     <string name="rule_error_tunnel">此隧道已不存在。</string>
     <string name="rule_error_ssid">1–32 字节，不能包含控制字符。</string>
-    <string name="rule_error_bssid">每行需要 4 到 6 组十六进制数，例如 22:6a:1b:5b:f9:64。</string>
+    <string name="rule_error_bssid">每行需要 4 到 6 组十六进制数，例如 00:00:5e:00:53:64。</string>
     <string name="rule_error_dns">仅允许字母、数字、点号和连字符。</string>
     <string name="rule_error_ip">请输入有效的 IP 地址，例如 192.168.1.1。</string>
     <string name="rule_error_too_weak">不足以设为“受信任”：缺少必需的属性。</string>

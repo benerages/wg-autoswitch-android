@@ -227,14 +227,14 @@
     <string name="rule_need_trusted_wifi">Amintacciya tana buƙatar SSID, aƙalla BSSID ɗaya da ingantaccen tsaro (WPA2, WPA3 ko Enterprise) – ko SSID tare da takardar shaidar TLS da aka makala.</string>
     <string name="rule_need_trusted_ethernet">Amintacciya tana buƙatar yankin binciken DNS da adireshin IP na gateway – ko takardar shaidar TLS da aka makala tare da wata siffa guda ɗaya.</string>
     <string name="rule_field_bssids">BSSIDs</string>
-    <string name="rule_help_bssids">Ɗaya a kowane layi. Rukunai 5 (misali 22:6a:1b:5b:f9) suna rufe dukkan zangwayen mita na na’urar Wi-Fi guda ɗaya.</string>
+    <string name="rule_help_bssids">Ɗaya a kowane layi. Rukunai 5 (misali 00:00:5e:00:53) suna rufe dukkan zangwayen mita na na’urar Wi-Fi guda ɗaya.</string>
     <string name="rule_security_any">Kowane iri (ba a dubawa)</string>
     <string name="rule_group_optional">Ƙarin siffofi (na zaɓi)</string>
     <string name="rule_error_name">Alamomi 1–47: haruffa, lambobi, _ . -</string>
     <string name="rule_error_name_taken">Wata ƙa’ida ta riga tana da wannan sunan.</string>
     <string name="rule_error_tunnel">Wannan hanyar VPN ba ta wanzu kuma.</string>
     <string name="rule_error_ssid">Baitoci 1–32, babu alamomin sarrafawa.</string>
-    <string name="rule_error_bssid">Kowane layi yana buƙatar rukunai 4 zuwa 6 kamar 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_bssid">Kowane layi yana buƙatar rukunai 4 zuwa 6 kamar 00:00:5e:00:53:64.</string>
     <string name="rule_error_dns">Haruffa, lambobi, ɗigo da ƙaramar layi (-) kawai.</string>
     <string name="rule_error_ip">Shigar da adireshin IP kamar 192.168.1.1.</string>
     <string name="rule_error_too_weak">Bai isa don “amintacciya” ba: ba a cika muhimman siffofin da ake buƙata ba.</string>

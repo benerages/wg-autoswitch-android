@@ -223,14 +223,14 @@
     <string name="rule_need_trusted_wifi">信頼済みにするには、SSID、1つ以上のBSSID、安全なセキュリティ方式（WPA2、WPA3、またはEnterprise）、またはSSIDとピン留めされたTLS証明書が必要です。</string>
     <string name="rule_need_trusted_ethernet">信頼済みにするには、DNS検索ドメインとゲートウェイIP、またはピン留めされたTLS証明書と他の1つの項目が必要です。</string>
     <string name="rule_field_bssids">BSSID</string>
-    <string name="rule_help_bssids">1行に1つ入力します。5ブロック（例：22:6a:1b:5b:f9）を指定すると、1つのアクセスポイントの全周波数帯に一致します。</string>
+    <string name="rule_help_bssids">1行に1つ入力します。5ブロック（例：00:00:5e:00:53）を指定すると、1つのアクセスポイントの全周波数帯に一致します。</string>
     <string name="rule_security_any">指定なし（チェックしない）</string>
     <string name="rule_group_optional">その他の項目（任意）</string>
     <string name="rule_error_name">1〜47文字：英字、数字、_ . -</string>
     <string name="rule_error_name_taken">この名前は別のルールですでに使用されています。</string>
     <string name="rule_error_tunnel">このトンネルはすでに存在しません。</string>
     <string name="rule_error_ssid">1〜32バイト、制御文字は使用できません。</string>
-    <string name="rule_error_bssid">各行に 22:6a:1b:5b:f9:64 のような4〜6ブロックを入力してください。</string>
+    <string name="rule_error_bssid">各行に 00:00:5e:00:53:64 のような4〜6ブロックを入力してください。</string>
     <string name="rule_error_dns">英字、数字、ドット、ハイフンのみ使用できます。</string>
     <string name="rule_error_ip">192.168.1.1 のようなIPアドレスを入力してください。</string>
     <string name="rule_error_too_weak">「信頼済み」の条件を満たしていません。必須項目が不足しています。</string>

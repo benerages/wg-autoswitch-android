@@ -234,14 +234,14 @@
     <string name="rule_need_trusted_wifi">Zaufana sieć wymaga SSID, co najmniej jednego BSSID oraz bezpiecznego szyfrowania (WPA2, WPA3 lub Enterprise) – albo SSID i przypiętego certyfikatu TLS.</string>
     <string name="rule_need_trusted_ethernet">Zaufana sieć wymaga domeny wyszukiwania DNS i adresu IP bramy – albo przypiętego certyfikatu TLS i jeszcze jednej właściwości.</string>
     <string name="rule_field_bssids">Adresy BSSID</string>
-    <string name="rule_help_bssids">Po jednym w wierszu. 5 bloków (np. 22:6a:1b:5b:f9) obejmuje wszystkie pasma jednego punktu dostępowego.</string>
+    <string name="rule_help_bssids">Po jednym w wierszu. 5 bloków (np. 00:00:5e:00:53) obejmuje wszystkie pasma jednego punktu dostępowego.</string>
     <string name="rule_security_any">Dowolne (niesprawdzane)</string>
     <string name="rule_group_optional">Dodatkowe właściwości (opcjonalne)</string>
     <string name="rule_error_name">1–47 znaków: litery, cyfry, _ . -</string>
     <string name="rule_error_name_taken">Inna reguła ma już tę nazwę.</string>
     <string name="rule_error_tunnel">Ten tunel już nie istnieje.</string>
     <string name="rule_error_ssid">1–32 bajty, bez znaków sterujących.</string>
-    <string name="rule_error_bssid">Każdy wiersz wymaga od 4 do 6 bloków, np. 22:6a:1b:5b:f9:64.</string>
+    <string name="rule_error_bssid">Każdy wiersz wymaga od 4 do 6 bloków, np. 00:00:5e:00:53:64.</string>
     <string name="rule_error_dns">Tylko litery, cyfry, kropki i myślniki.</string>
     <string name="rule_error_ip">Wpisz adres IP, np. 192.168.1.1.</string>
     <string name="rule_error_too_weak">Za mało dla statusu „zaufana”: brakuje wymaganych właściwości.</string>
