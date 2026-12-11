@@ -136,9 +136,12 @@ class MainActivity : ComponentActivity(), MainActions {
     private val serviceListener: (Engine.Snapshot?) -> Unit = { s ->
         if (s == null) statsState.value = null
         val presenceChanged = (s == null) != (ui.value.snapshot == null)
+        // Lockdown may only become known while running (Android starts the service again when
+        // the Always-on setting changes); it switches strict mode, so read the values again
+        val strictChanged = s?.strict != ui.value.snapshot?.strict
         update { it.copy(snapshot = s) }
         refresh()
-        if (presenceChanged) refreshPowerState()
+        if (presenceChanged || strictChanged) refreshPowerState()
     }
 
     private val learningListener: (ApLearner.Session?) -> Unit = { session ->

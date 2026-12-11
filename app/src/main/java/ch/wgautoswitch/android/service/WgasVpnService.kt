@@ -156,7 +156,13 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             ACTION_PAUSE_1H -> Command.Pause(60 * 60_000L)
             ACTION_RESUME -> Command.Resume
             ACTION_PORTAL_LOGIN -> Command.PortalLogin
-            else -> Command.Start               // our own start, or Always-on after boot (null / VpnService action)
+            // Android starts the Always-on VPN app with this action: after boot, and whenever the
+            // Always-on setting changes while no VPN interface is up
+            android.net.VpnService.SERVICE_INTERFACE -> {
+                alwaysOnSeen = true
+                Command.AlwaysOnStart
+            }
+            else -> Command.Start               // our own start, or a restart by the system (null)
         }
         command(command)
         return START_STICKY
@@ -165,12 +171,52 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     /**
      * Whether WG-AutoSwitch is the Always-on VPN. Only the running VpnService can ask
      * Android; without it, the system neither restarts protection after a reboot nor after
-     * an app update.
+     * an app update. null: not known yet.
      */
-    fun alwaysOnEnabled(): Boolean = !stopping && isAlwaysOn
+    fun alwaysOnEnabled(): Boolean? {
+        if (stopping) return null
+        sampleVpnMode()
+        return alwaysOnSeen
+    }
 
     /** Android's "Block connections without VPN" for this app (not the app's own strict mode). */
-    fun lockdownEnabled(): Boolean = !stopping && isLockdownEnabled
+    fun lockdownEnabled(): Boolean? {
+        if (stopping) return null
+        sampleVpnMode()
+        return lockdownSeen
+    }
+
+    /*
+     * Android answers isAlwaysOn() and isLockdownEnabled() only while this app's VPN interface
+     * is up (VpnManagerService.getVpnIfOwner needs a running VPN). With the tunnel off on a
+     * trusted network both read false, whatever the setting. So both are read while BLOCK or
+     * the tunnel is up and kept for the time in between.
+     */
+    @Volatile private var alwaysOnSeen: Boolean? = null
+    @Volatile private var lockdownSeen: Boolean? = null
+
+    private fun interfaceUp(): Boolean = synchronized(fdLock) { blockFd != null } || wgTunnel != null
+
+    private fun sampleVpnMode() {
+        if (!interfaceUp()) return
+        alwaysOnSeen = isAlwaysOn
+        lockdownSeen = isLockdownEnabled
+    }
+
+    /**
+     * The Always-on setting changed while no VPN interface was up (tunnel off on a trusted
+     * network). Whether "Block connections without VPN" came with it can only be read with an
+     * interface up: raise BLOCK for a moment, read it, then let the engine decide again – under
+     * lockdown it must keep the tunnel on, or nothing gets through.
+     */
+    private fun recheckVpnMode(e: Engine) {
+        if (!interfaceUp()) {
+            if (block() != null) return
+            sampleVpnMode()
+            replaceBlockFd(null)
+        }
+        e.reload()
+    }
 
     /** Runs [c] on the service thread. */
     fun command(c: Command) {
@@ -180,6 +226,10 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 Command.Start -> {
                     stopping = false
                     ensureStarted()
+                }
+                Command.AlwaysOnStart -> {
+                    stopping = false
+                    if (e == null) ensureStarted() else recheckVpnMode(e)
                 }
                 Command.Stop -> {
                     stopping = true
@@ -387,12 +437,13 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         wifiHidden = hidden
     }
 
-    /** Cached in memory and invalidated on Reload / TunnelChanged; lockdown is always read fresh. */
+    /** Cached in memory and invalidated on Reload / TunnelChanged; lockdown is read fresh while an interface is up. */
     private fun inputs(): Engine.Inputs {
         val store = cachedStore ?: CachedStore(rulesStore.load(), tunnelStore.names()).also { cachedStore = it }
         val loaded = store.loaded
         val file = (loaded as? RulesCodec.Result.Ok)?.file ?: RulesCodec.RulesFile()
-        val settings = file.settings(store.tunnels, lockdown = isLockdownEnabled)
+        sampleVpnMode()
+        val settings = file.settings(store.tunnels, lockdown = lockdownSeen == true)
         val errors = validate(file.rules, settings)
         // A rule referencing a deleted tunnel blocks matching networks in decide() rather than
         // invalidating every other rule (as promised in the tunnel deletion dialog).
