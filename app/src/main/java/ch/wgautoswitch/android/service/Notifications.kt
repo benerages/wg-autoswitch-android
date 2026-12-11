@@ -61,7 +61,7 @@ internal object Notifications {
         )
         val title = context.stateTitle(s)
         val text = s?.let { context.getString(causeText(it.cause)) }
-        val icon = stateIcon(s?.current)
+        val icon = stateIcon(s)
         val b = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(icon)
             .setContentTitle(title)

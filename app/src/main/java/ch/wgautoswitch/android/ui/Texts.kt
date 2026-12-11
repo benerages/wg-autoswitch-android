@@ -17,13 +17,20 @@ import ch.wgautoswitch.decide.Target
  * values-de). Kept in one place so a new enum value fails to compile here, not at runtime.
  */
 
-/** Status bar and tile icon: the shield shape of the status card (outline / bar / filled with check). */
+/**
+ * Status bar and tile icon: the shield shape of the status card (dashed / outline, with a check
+ * when trusted / bar / filled with check).
+ */
 @DrawableRes
-internal fun stateIcon(target: Target?): Int = when (target) {
-    null, Target.OFF -> R.drawable.ic_stat_shield
+internal fun stateIcon(target: Target?, trusted: Boolean = false): Int = when (target) {
+    null -> R.drawable.ic_stat_shield_idle
+    Target.OFF -> if (trusted) R.drawable.ic_stat_shield_trusted else R.drawable.ic_stat_shield
     Target.BLOCK -> R.drawable.ic_stat_shield_block
     Target.ON -> R.drawable.ic_stat_shield_on
 }
+
+@DrawableRes
+internal fun stateIcon(s: Engine.Snapshot?): Int = stateIcon(s?.current, s?.isTrustedOff() == true)
 
 @StringRes
 internal fun Kind.label(): Int = when (this) {
