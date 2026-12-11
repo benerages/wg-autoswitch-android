@@ -342,7 +342,7 @@
     <string name="settings_always_on_desc">Recommended: enable only “Always-on VPN” for WG-AutoSwitch in Android’s VPN settings so protection starts automatically after a reboot. Leave “Block connections without VPN” off – otherwise Android blocks traffic on trusted networks when the tunnel is off (WG-AutoSwitch has its own built-in kill switch).</string>
     <string name="hint_strict_mode">Android’s “Block connections without VPN” is enabled. This blocks connections on trusted networks without VPN and prevents captive-portal sign-in. Recommended: keep “Always-on VPN” on, but turn “Block connections without VPN” off.</string>
     <string name="action_open_vpn_settings">Open Android VPN settings</string>
-    <string name="hint_always_on_off">“Always-on VPN” is off for WG-AutoSwitch. After a reboot or an app update, protection only starts again once you open the app.</string>
+    <string name="hint_always_on_off">“Always-on VPN” is off for WG-AutoSwitch. After a reboot or an app update, protection stays off until you open the app and tap “Start protection”.</string>
     <string name="hint_battery_restricted">Battery usage of WG-AutoSwitch is set to “Restricted”. Android may then stop protection in the background. Set it to “Unrestricted”.</string>
     <string name="settings_battery_desc">Some manufacturers (e.g. Samsung, Xiaomi) stop background services even while a VPN is running. If protection is unexpectedly off, set the app’s battery usage to “Unrestricted”.</string>
     <string name="settings_battery_unrestricted">Battery usage: Unrestricted</string>
