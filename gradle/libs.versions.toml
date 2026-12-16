@@ -16,7 +16,7 @@ zxing-embedded = "4.3.0"
 org-json = "20260814"
 junit = "4.13.2"
 # Screenshot tests only (Google's Compose Preview Screenshot Testing, layoutlib on the JVM)
-screenshot = "0.0.1-alpha16"
+screenshot = "0.0.1-alpha18"
 
 [libraries]
 # Runtime
