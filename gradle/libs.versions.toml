@@ -8,7 +8,7 @@ kotlin = "2.5.0"
 wireguard = "1.0.20260102"
 desugar = "2.1.5"
 compose-bom = "2026.12.00"
-activity-compose = "1.13.0"
+activity-compose = "1.13.1"
 core-ktx = "1.19.1"
 # QR import: camera scanner on ZXing (Apache 2.0), as in the official WireGuard app; no Google services
 zxing-embedded = "4.3.0"
