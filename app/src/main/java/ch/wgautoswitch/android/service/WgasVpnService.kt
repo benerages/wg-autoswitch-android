@@ -109,9 +109,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private val mainHandler = Handler(android.os.Looper.getMainLooper())
     private lateinit var probeExecutor: ExecutorService
     private var rawIfaces: List<Iface> = emptyList()
-    private val tlsOk = HashMap<Long, MutableSet<String>>()
-    private val tlsInFlight = HashMap<Long, MutableSet<String>>()
-    private val tlsFailures = HashMap<Long, MutableMap<String, Int>>()
+    private val tlsPins = TlsPinTracker()
     private data class CachedStore(val loaded: RulesCodec.Result, val tunnels: Set<String>)
     private var cachedStore: CachedStore? = null
 
@@ -299,10 +297,9 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 Command.PortalLogin -> e?.allowPortalLogin(Engine.PORTAL_LOGIN_MS)
                 Command.Reload -> {
                     cachedStore = null
-                    tlsInFlight.clear()
-                    tlsFailures.clear()
+                    tlsPins.retryAll()
                     probeNeededTls(rawIfaces)
-                    e?.onNetworks(enrichWithTls(rawIfaces))
+                    e?.onNetworks(tlsPins.withPins(rawIfaces))
                     e?.reload()
                 }
                 Command.RefreshNetworks -> {
@@ -310,8 +307,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                         it.stop()
                         it.start()
                     }
-                    tlsInFlight.clear()
-                    tlsFailures.clear()
+                    tlsPins.retryAll()
                     e?.reload()
                 }
                 is Command.TunnelChanged -> {
@@ -390,14 +386,15 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         cachedStore = null
         val e = Engine(this, ::engineInputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis, ::isDeviceUnlocked)
         engine = e
+        Notifications.cancelRevokedAlert(this)
         e.start()
         watchOwnVpn(true)
         watcher = NetworkWatcher(this, handler) { list ->
             rawIfaces = list
             noteHiddenWifi(list)
             ServiceState.feedLearningIfaces(list)
-            pruneTlsCaches(list)
-            e.onNetworks(enrichWithTls(list))
+            if (tlsPins.onNetworks(list)) publishTlsPins()
+            e.onNetworks(tlsPins.withPins(list))
             if (wgTunnel != null) {
                 val fp = netFingerprint(list)
                 if (fp != lastStallFingerprint) {
@@ -409,27 +406,14 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         }.also { it.start() }
     }
 
-    private fun pruneTlsCaches(list: List<Iface>) {
-        val handles = list.mapTo(HashSet()) { it.handle }
-        val changed = tlsOk.keys.retainAll(handles)
-        tlsInFlight.keys.retainAll(handles)
-        tlsFailures.keys.retainAll(handles)
-        if (changed) publishTlsPins()
-    }
-
-    private fun enrichWithTls(list: List<Iface>): List<Iface> = list.map { f ->
-        val ok = tlsOk[f.handle]
-        if (ok.isNullOrEmpty()) f else f.copy(tlsPinsOk = ok.toSet())
-    }
-
     private fun publishTlsPins() {
-        ServiceState.tlsPinsOk = tlsOk.mapValues { (_, v) -> v.toSet() }
+        ServiceState.tlsPinsOk = tlsPins.verified()
     }
 
     /**
      * Runs a TLS certificate pin probe on [probeExecutor] only when a rule with a valid [TlsPin]
-     * already matches an active interface in all other properties. Retries transient failures
-     * up to [MAX_TLS_RETRIES] times with short backoff; never polls after verification succeeds.
+     * already matches an active interface in all other properties. [TlsPinTracker] says whether a
+     * probe is due: until the pin is verified (two retries), and again after roaming. No polling.
      */
     private fun probeNeededTls(list: List<Iface>) {
         if (stopping || list.isEmpty() || probeExecutor.isShutdown) return
@@ -447,37 +431,30 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             val net = watcher?.networkFor(handle) ?: continue
             for ((rule, rawPin, parsed) in pinRules) {
                 if (!ruleMatches(rule.copy(tlsPin = null), f)) continue
-                if (tlsOk[handle]?.contains(rawPin) == true) continue
-                val fails = tlsFailures[handle]?.get(rawPin) ?: 0
-                if (fails > MAX_TLS_RETRIES) continue
-                val inFlight = tlsInFlight.getOrPut(handle) { mutableSetOf() }
-                if (!inFlight.add(rawPin)) continue
+                val probe = tlsPins.begin(handle, rawPin) ?: continue
                 try {
                     probeExecutor.execute {
                         val ok = TlsProber.verify(net, parsed) { sock -> protect(sock) }
-                        handler.post {
-                            if (stopping) return@post
-                            tlsInFlight[handle]?.remove(rawPin)
-                            if (rawIfaces.none { it.handle == handle }) return@post
-                            if (ok) {
-                                tlsFailures[handle]?.remove(rawPin)
-                                tlsOk.getOrPut(handle) { mutableSetOf() } += rawPin
-                                publishTlsPins()
-                                engine?.onNetworks(enrichWithTls(rawIfaces))
-                            } else {
-                                val nextFail = (tlsFailures[handle]?.get(rawPin) ?: 0) + 1
-                                tlsFailures.getOrPut(handle) { mutableMapOf() }[rawPin] = nextFail
-                                if (nextFail <= MAX_TLS_RETRIES) {
-                                    val delayMs = if (nextFail == 1) 5_000L else 15_000L
-                                    handler.postDelayed({ if (!stopping) probeNeededTls(rawIfaces) }, delayMs)
-                                }
-                            }
-                        }
+                        handler.post { finishProbe(probe, ok) }
                     }
+                    handler.postDelayed({ finishProbe(probe, ok = false) }, TlsPinTracker.DEADLINE_MS)
                 } catch (_: RejectedExecutionException) {
-                    inFlight.remove(rawPin)
+                    return                      // shutting down
                 }
             }
+        }
+    }
+
+    /** Called with the result and again at the deadline; the tracker ignores the later call. */
+    private fun finishProbe(probe: TlsPinTracker.Probe, ok: Boolean) {
+        if (stopping) return
+        val result = tlsPins.finish(probe, ok) ?: return
+        if (result.changed) {
+            publishTlsPins()
+            engine?.onNetworks(tlsPins.withPins(rawIfaces))
+        }
+        result.retryInMs?.let { delayMs ->
+            handler.postDelayed({ if (!stopping) probeNeededTls(rawIfaces) }, delayMs)
         }
     }
 
@@ -759,6 +736,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         stopping = true
         handler.post {
             log.add(EventLog.Entry.Error(System.currentTimeMillis(), ErrorCode.VPN_REVOKED, null))
+            Notifications.showRevokedAlert(this)
             engine?.stop()
             shutdown()
         }
@@ -784,9 +762,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         engine = null
         cachedStore = null
         rawIfaces = emptyList()
-        tlsOk.clear()
-        tlsInFlight.clear()
-        tlsFailures.clear()
+        tlsPins.clear()
         ServiceState.tlsPinsOk = emptyMap()
         off()
         ServiceState.publish(null)
@@ -870,7 +846,6 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         private const val ACTION_TIMER = "ch.wgautoswitch.android.TIMER"
         private const val EXTRA_TIMER = "timer"
         private const val TIMER_REQ_BASE = 100
-        private const val MAX_TLS_RETRIES = 2
         const val ACTION_STOP = "ch.wgautoswitch.android.STOP"
         const val ACTION_PAUSE_1H = "ch.wgautoswitch.android.PAUSE_1H"
         const val ACTION_RESUME = "ch.wgautoswitch.android.RESUME"

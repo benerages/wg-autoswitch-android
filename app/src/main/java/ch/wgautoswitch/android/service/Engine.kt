@@ -398,11 +398,16 @@ class Engine(
                     fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
                 }
             }
-            Target.OFF -> if (current != Target.OFF) {
-                fx.off()
-                transition(Target.OFF, null, w.cause)
-            } else {
-                cause = w.cause
+            Target.OFF -> {
+                // Nothing left to retry; its alarm would only wake the phone
+                fx.cancel(Timer.BACKOFF)
+                backoffAttempt = 0
+                if (current != Target.OFF) {
+                    fx.off()
+                    transition(Target.OFF, null, w.cause)
+                } else {
+                    cause = w.cause
+                }
             }
             Target.ON -> {
                 val name = w.tunnel ?: run {
@@ -431,7 +436,10 @@ class Engine(
                     // Errors never lead to OFF: stay in BLOCK and retry later (30 s, 2 min, 10 min)
                     error(failure)
                     if (failure.blockLost) restoreBlock(w.cause)
-                    fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
+                    // A config that cannot be read does not heal by waiting. After three retries only
+                    // an event tries again: network change, edited tunnel or rules, user action
+                    val giveUp = failure.code == ErrorCode.TUNNEL_UNREADABLE && backoffAttempt >= UNREADABLE_RETRIES
+                    if (giveUp) fx.cancel(Timer.BACKOFF) else fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
                 }
             }
         }
@@ -522,6 +530,7 @@ class Engine(
     }
 
     companion object {
+        private const val UNREADABLE_RETRIES = 3
         const val PORTAL_STABLE_MS = 8_000L
         const val PORTAL_LOGIN_MS = 5 * 60_000L
         const val AUTO_PORTAL_LOGIN_MS = 3 * 60_000L
