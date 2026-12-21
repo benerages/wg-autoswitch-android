@@ -153,6 +153,65 @@ class EngineTest {
         assertTrue(fx.calls.none { it == "off" })                  // errors never lead to OFF
     }
 
+    @Test fun tunnelStartThatTookBlockDownRaisesBlockAgain() {
+        startedAt(listOf(HOTEL))
+        engine.pause(60_000L)
+        fx.failOn = Failure(ErrorCode.TUNNEL_START_FAILED, "GO_ACTIVATION_ERROR_CODE", blockLost = true)
+        fx.calls.clear()
+        engine.resume()
+        fire(Timer.DEBOUNCE)
+        assertEquals(listOf("block", "on:wg-home", "block"), fx.calls)
+        assertEquals(Target.BLOCK, state.current)
+        assertEquals(ErrorCode.TUNNEL_START_FAILED, state.lastError)
+        assertEquals(30_000L, fx.timers[Timer.BACKOFF])
+        fx.calls.clear()
+        fire(Timer.BACKOFF)                                        // every retry can take it down again
+        assertEquals(listOf("on:wg-home", "block"), fx.calls)
+        fx.failOn = null
+        fire(Timer.BACKOFF)
+        assertEquals(Target.ON, state.current)
+        assertNull(state.lastError)
+    }
+
+    @Test fun ordinaryTunnelStartFailureLeavesBlockAlone() {
+        engine.start()
+        engine.onNetworks(listOf(MOBILE))
+        fx.failOn = Failure(ErrorCode.TUNNEL_START_FAILED, "DNS_RESOLUTION_FAILURE")
+        fx.calls.clear()
+        fire(Timer.DEBOUNCE)
+        assertEquals(listOf("on:wg-home"), fx.calls)
+        assertEquals(Target.BLOCK, state.current)
+    }
+
+    @Test fun lostBlockThatCannotBeRaisedIsShownAsOffAndRetried() {
+        engine.start()
+        engine.onNetworks(listOf(MOBILE))
+        fx.failOn = Failure(ErrorCode.TUNNEL_START_FAILED, "GO_ACTIVATION_ERROR_CODE", blockLost = true)
+        fx.failBlock = Failure(ErrorCode.BLOCK_FAILED, "transient")
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.OFF, state.current)                    // never "Blocked" without an interface
+        assertEquals(ErrorCode.BLOCK_FAILED, state.lastError)
+        assertEquals(30_000L, fx.timers[Timer.BACKOFF])
+        fx.failOn = null
+        fx.failBlock = null
+        fx.calls.clear()
+        fire(Timer.BACKOFF)
+        assertEquals(listOf("block", "on:wg-home"), fx.calls)
+        assertEquals(Target.ON, state.current)
+        assertNull(state.lastError)
+    }
+
+    @Test fun pauseUnderNewLockdownTurnsTheTunnelOnInsteadOfStayingOff() {
+        startedAt(listOf(HOME))
+        assertEquals(Target.OFF, state.current)
+        settings = settings.copy(mode = Mode.STRICT)               // switched on in the system settings
+        engine.pause(60_000L)
+        assertEquals(Target.BLOCK, state.current)
+        assertNull(state.pausedUntilElapsedMs)
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.ON, state.current)
+    }
+
     @Test fun pauseIsOffUntilItEnds() {
         startedAt(listOf(MOBILE))
         engine.pause(15 * 60_000L)

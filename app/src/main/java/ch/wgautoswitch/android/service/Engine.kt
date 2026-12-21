@@ -41,7 +41,11 @@ class Engine(
 
     enum class Timer { DEBOUNCE, BACKOFF, PAUSE_END, PORTAL_END }
 
-    data class Failure(val code: ErrorCode, val detail: String?)
+    /**
+     * [blockLost]: the failed step took the blocking interface down with it. Nothing blocks any
+     * more, although the engine's state still says BLOCK.
+     */
+    data class Failure(val code: ErrorCode, val detail: String?, val blockLost: Boolean = false)
 
     interface Effects {
         /**
@@ -224,12 +228,18 @@ class Engine(
         }
     }
 
+    /**
+     * Strict mode never lowers protection. It may be news to the engine ("Block connections without
+     * VPN" was just switched on), so decide again: on a trusted network the tunnel is still off,
+     * and Android now blocks everything.
+     */
+    private fun refuseUnderStrict() = evaluate(networkChanged = false)
+
     /** User actions apply at once – the user asked for exactly this state. */
     fun pause(durationMs: Long) {
         if (!started) return
         if (inputs().settings.mode == Mode.STRICT) {
-            strict = true
-            publish()
+            refuseUnderStrict()
             return
         }
         pausedUntil = clock() + durationMs
@@ -247,8 +257,7 @@ class Engine(
     fun manual(target: Target, tunnel: String? = null) {
         if (!started) return
         if (target == Target.OFF && inputs().settings.mode == Mode.STRICT) {
-            strict = true
-            publish()
+            refuseUnderStrict()
             return
         }
         if (pausedUntil != null) {
@@ -274,8 +283,7 @@ class Engine(
     fun allowPortalLogin(durationMs: Long) {
         if (!started) return
         if (inputs().settings.mode == Mode.STRICT) {
-            strict = true
-            publish()
+            refuseUnderStrict()
             return
         }
         autoPortalUsed = true
@@ -422,11 +430,27 @@ class Engine(
                 } else {
                     // Errors never lead to OFF: stay in BLOCK and retry later (30 s, 2 min, 10 min)
                     error(failure)
+                    if (failure.blockLost) restoreBlock(w.cause)
                     fx.schedule(Timer.BACKOFF, backoffMs(backoffAttempt++))
                 }
             }
         }
         publish()
+    }
+
+    /**
+     * Raises BLOCK again after a tunnel start took it down. [setBlock] would do nothing here:
+     * for the engine, BLOCK never ended. If it fails too, no interface is left – then the state
+     * must say OFF, not "Blocked", until the retry.
+     */
+    private fun restoreBlock(c: Cause) {
+        val failure = fx.block(allowPortalApp = false)
+        if (failure == null) {
+            blockAllowsPortal = false
+        } else {
+            error(failure)
+            transition(Target.OFF, null, c)
+        }
     }
 
     private fun setBlock(c: Cause, allowPortalApp: Boolean = false) {

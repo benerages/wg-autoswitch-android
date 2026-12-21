@@ -38,6 +38,10 @@ Plus: Kotlin warnings are errors, Android Lint warnings are errors, R8 in releas
   system settings) closes this gap, but then the tunnel can never be switched off.
 - **In BLOCK, the app itself is excluded** so it can resolve and reach the WireGuard endpoint. The app
   sends nothing else; WireGuard's own sockets are protected in every state.
+- **A tunnel that fails while WireGuard starts** (e.g. its `ListenPort` is already in use) has already
+  replaced BLOCK, and Android removes both. The app raises BLOCK again at once, but for that moment,
+  and again at every retry (30 s, 2 min, 10 min), nothing blocks. Strict mode closes this gap. All other
+  failures (host name not found, damaged configuration) leave BLOCK up.
 - **Wi-Fi trust needs location "Allow all the time"** (Android hides SSID/BSSID otherwise) and
   Android 12+ (security type). Without it, Wi-Fi counts as unknown → tunnel on.
 - **Captive portals:** "Allow portal sign-in (5 min)" deliberately opens the network without tunnel
