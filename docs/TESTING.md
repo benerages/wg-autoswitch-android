@@ -77,7 +77,7 @@ These decide whether the design holds. Note the result of each.
 |---|---|---|
 | Home → mobile | Leave home Wi-Fi | **Blocked** at once, **Protected** after ~3 s |
 | Mobile → home | Come home | stays **Protected** until ~3 s of quiet, then **Off** |
-| Roaming | Walk between two access points of the same Wi-Fi | no change in the log |
+| Roaming | Walk between two access points of the same Wi-Fi | no change in the log, also with a pinned router certificate |
 | Hotspot | Connect to another phone's hotspot | **Protected**; "Save as trusted" refuses |
 | Captive portal | Hotel/train Wi-Fi with sign-in page | **Blocked**, notification offers "Allow portal sign-in (5 min)"; after sign-in **Protected** (~8 s) |
 | Pause | Tap 15 min | **Off**, reason "Paused by you"; afterwards back to protection |
@@ -85,7 +85,7 @@ These decide whether the design holds. Note the result of each.
 | Tunnel fails | Import a config with a wrong endpoint, make it default, go untrusted | stays **Blocked**, log: "tunnel could not start", retries after 30 s, 2 min, 10 min |
 | Tunnel fails after its interface is up | Set a `ListenPort` in the config that another app already uses, go untrusted | **Blocked** and the VPN key stays (or returns at once); a browser has no internet |
 | Reboot | Restart the phone with Always-on set | notification appears, first **Blocked**, then the right state |
-| Revoke | Settings → VPN → disconnect | log: "VPN was switched off…", protection stops |
+| Revoke | Settings → VPN → disconnect | log: "VPN was switched off…", protection stops; notification "Protection off", gone after starting protection again |
 | Strict | Turn on "Block connections without VPN" | status shows strict mode; never **Off** |
 | Strict on a trusted network | With Always-on set and "Trusted network" shown, turn on "Block connections without VPN" | Android 16: **Protected** after ~3 s without opening the app; older versions: at the latest after opening the app. Turn it off again: back to "Trusted network" |
 | Process killed while Blocked | Let the tunnel fail (see above), then `adb shell am crash ch.wgautoswitch.android` | notification returns, first **Blocked**, then the right state |

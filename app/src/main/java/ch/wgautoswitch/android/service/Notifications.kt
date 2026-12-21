@@ -24,6 +24,7 @@ internal object Notifications {
     const val ID = 1
     private const val PORTAL_ID = 2
     private const val STALL_ID = 3
+    private const val REVOKED_ID = 4
     private const val CHANNEL = "protection"
     private const val PORTAL_CHANNEL = "portal"
     private const val STALL_CHANNEL = "tunnel_alert"
@@ -158,6 +159,33 @@ internal object Notifications {
 
     fun cancelStallAlert(context: Context) {
         context.getSystemService(NotificationManager::class.java).cancel(STALL_ID)
+    }
+
+    /**
+     * Protection ended without the user stopping it in the app. The ongoing notification just
+     * disappears then, which is easy to miss. Stays until protection starts again.
+     */
+    fun showRevokedAlert(context: Context) {
+        val open = PendingIntent.getActivity(
+            context, 3, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val text = context.getString(R.string.error_vpn_revoked)
+        val n = NotificationCompat.Builder(context, STALL_CHANNEL)
+            .setSmallIcon(stateIcon(target = null))
+            .setContentTitle(context.stateTitle(null))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(REVOKED_ID, n)
+    }
+
+    fun cancelRevokedAlert(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(REVOKED_ID)
     }
 
     /**

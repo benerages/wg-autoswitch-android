@@ -44,6 +44,10 @@ Plus: Kotlin warnings are errors, Android Lint warnings are errors, R8 in releas
   failures (host name not found, damaged configuration) leave BLOCK up.
 - **Wi-Fi trust needs location "Allow all the time"** (Android hides SSID/BSSID otherwise) and
   Android 12+ (security type). Without it, Wi-Fi counts as unknown → tunnel on.
+- **Pinned router certificate while roaming:** the pin is verified again on every access point. Until
+  the answer arrives, at most 3 seconds, the network keeps the trust it had, so that roaming does not
+  interrupt connections. If the check fails, or the phone roams again before it ends, protection
+  starts at once.
 - **Captive portals:** "Allow portal sign-in (5 min)" deliberately opens the network without tunnel
   for the sign-in; afterwards protection returns automatically.
 - **Private DNS (DNS-over-TLS) in strict mode:** Android sends it through the VPN when ON; in BLOCK it

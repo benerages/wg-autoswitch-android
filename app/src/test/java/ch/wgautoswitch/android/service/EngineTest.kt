@@ -153,6 +153,44 @@ class EngineTest {
         assertTrue(fx.calls.none { it == "off" })                  // errors never lead to OFF
     }
 
+    @Test fun unreadableTunnelStopsRetryingUntilSomethingChanges() {
+        engine.start()
+        engine.onNetworks(listOf(MOBILE))
+        fx.failOn = Failure(ErrorCode.TUNNEL_UNREADABLE, "wg-home")
+        fire(Timer.DEBOUNCE)
+        for (delay in listOf(30_000L, 120_000L, 600_000L)) {
+            assertEquals(delay, fx.timers[Timer.BACKOFF])
+            fire(Timer.BACKOFF)
+        }
+        assertFalse(Timer.BACKOFF in fx.timers)                    // no more alarms
+        assertEquals(Target.BLOCK, state.current)
+        assertEquals(ErrorCode.TUNNEL_UNREADABLE, state.lastError)
+
+        engine.onNetworks(listOf(HOTEL))                           // network change: full series again
+        fire(Timer.DEBOUNCE)
+        assertEquals(30_000L, fx.timers[Timer.BACKOFF])
+
+        fx.failOn = null
+        engine.tunnelChanged("wg-home")                            // the user repaired it
+        fire(Timer.DEBOUNCE)
+        assertEquals(Target.ON, state.current)
+        assertFalse(Timer.BACKOFF in fx.timers)
+    }
+
+    @Test fun goingOffCancelsThePendingRetry() {
+        engine.start()
+        engine.onNetworks(listOf(MOBILE))
+        fx.failOn = Failure(ErrorCode.TUNNEL_START_FAILED, "x")
+        fire(Timer.DEBOUNCE)
+        assertTrue(Timer.BACKOFF in fx.timers)
+        engine.pause(60_000L)
+        assertEquals(Target.OFF, state.current)
+        assertFalse(Timer.BACKOFF in fx.timers)
+        engine.resume()
+        fire(Timer.DEBOUNCE)
+        assertEquals(30_000L, fx.timers[Timer.BACKOFF])            // the series starts over
+    }
+
     @Test fun tunnelStartThatTookBlockDownRaisesBlockAgain() {
         startedAt(listOf(HOTEL))
         engine.pause(60_000L)
