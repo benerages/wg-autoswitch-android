@@ -134,4 +134,19 @@ sealed interface Command {
     data class TunnelChanged(val oldName: String, val newName: String = oldName) : Command
     /** Restart the active tunnel cleanly through BLOCK (e.g. fresh DNS resolution for DynDNS). */
     data object Reconnect : Command
+    /** The wake-up alarm of an engine timer went off. */
+    data class TimerFired(val timer: Engine.Timer) : Command
+    /** Keeps the service started, see WgasVpnService.stopWireGuard. */
+    data object Keep : Command
+}
+
+/**
+ * Whether [c] has to start the engine first. A service that runs and is not stopping always has
+ * one: Android may recreate the process for any start intent (an alarm, a notification action)
+ * and then drops the restart that would have brought protection back.
+ */
+internal fun startsEngine(c: Command, running: Boolean, stopping: Boolean): Boolean = !running && when (c) {
+    Command.Start, Command.AlwaysOnStart -> true
+    Command.Stop -> false
+    else -> !stopping
 }

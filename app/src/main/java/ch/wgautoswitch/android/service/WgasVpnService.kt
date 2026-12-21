@@ -10,6 +10,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -136,6 +140,8 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
                 stopSelf(startId)
                 return START_NOT_STICKY
             }
+            if (!foreground) goForeground()     // new process: this start replaced the restart
+            command(Command.Keep)
             return START_STICKY
         }
         if (intent?.action == ACTION_TIMER) {
@@ -145,9 +151,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
             }
             goForeground()
             val timer = Timer.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_TIMER) }
-            if (timer != null) {
-                handler.post { if (!stopping) engine?.onTimer(timer) }
-            }
+            command(if (timer != null) Command.TimerFired(timer) else Command.Keep)
             return START_STICKY
         }
         goForeground()
@@ -176,6 +180,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     fun alwaysOnEnabled(): Boolean? {
         if (stopping) return null
         sampleVpnMode()
+        handler.post(::applyLockdownChange)
         return alwaysOnSeen
     }
 
@@ -183,6 +188,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     fun lockdownEnabled(): Boolean? {
         if (stopping) return null
         sampleVpnMode()
+        handler.post(::applyLockdownChange)
         return lockdownSeen
     }
 
@@ -201,6 +207,45 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         if (!interfaceUp()) return
         alwaysOnSeen = isAlwaysOn
         lockdownSeen = isLockdownEnabled
+    }
+
+    /** The lockdown setting the engine last decided with. */
+    private var lockdownUsed = false
+
+    /** Lets the engine decide again if "Block connections without VPN" changed since its last decision. */
+    private fun applyLockdownChange() {
+        if (!stopping && (lockdownSeen == true) != lockdownUsed) engine?.reload()
+    }
+
+    /**
+     * "Block connections without VPN" can be switched while the pass-through interface is up on a
+     * trusted network. Android does not start the service then, and all traffic is blocked until
+     * the engine turns the tunnel on. Newer Android versions (checked: 16) replace the VPN network
+     * for the change, which this app sees as the owner of the VPN. Older ones (checked: 10) do
+     * not: there it is noticed with the next decision or when the app is opened.
+     */
+    private val ownVpnCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            if (stopping) return
+            sampleVpnMode()
+            applyLockdownChange()
+        }
+    }
+    private var ownVpnWatched = false
+
+    private fun watchOwnVpn(on: Boolean) {
+        if (on == ownVpnWatched) return
+        ownVpnWatched = on
+        val cm = getSystemService(ConnectivityManager::class.java)
+        if (on) {
+            val request = NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .build()
+            cm.registerNetworkCallback(request, ownVpnCallback, handler)
+        } else {
+            cm.unregisterNetworkCallback(ownVpnCallback)
+        }
     }
 
     /**
@@ -233,16 +278,15 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     /** Runs [c] on the service thread. */
     fun command(c: Command) {
         handler.post {
+            if (c == Command.Start || c == Command.AlwaysOnStart) stopping = false
+            val startedNow = startsEngine(c, running = engine != null, stopping = stopping)
+            if (startedNow) ensureStarted()
             val e = engine
             when (c) {
-                Command.Start -> {
-                    stopping = false
-                    ensureStarted()
-                }
-                Command.AlwaysOnStart -> {
-                    stopping = false
-                    if (e == null) ensureStarted() else recheckVpnMode(e)
-                }
+                Command.Start, Command.Keep -> Unit
+                Command.AlwaysOnStart -> if (!startedNow && e != null) recheckVpnMode(e)
+                // A new engine has no timer yet, it decides by itself after debouncing
+                is Command.TimerFired -> if (!startedNow && !stopping) e?.onTimer(c.timer)
                 Command.Stop -> {
                     stopping = true
                     e?.stop()
@@ -344,9 +388,10 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
     private fun ensureStarted() {
         if (engine != null) return
         cachedStore = null
-        val e = Engine(this, ::inputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis, ::isDeviceUnlocked)
+        val e = Engine(this, ::engineInputs, log, SystemClock::elapsedRealtime, System::currentTimeMillis, ::isDeviceUnlocked)
         engine = e
         e.start()
+        watchOwnVpn(true)
         watcher = NetworkWatcher(this, handler) { list ->
             rawIfaces = list
             noteHiddenWifi(list)
@@ -468,6 +513,8 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         return Engine.Inputs(file.rules, settings, valid)
     }
 
+    private fun engineInputs(): Engine.Inputs = inputs().also { lockdownUsed = lockdownSeen == true }
+
     private fun isDeviceUnlocked(): Boolean {
         val pm = getSystemService(PowerManager::class.java)
         val km = getSystemService(KeyguardManager::class.java)
@@ -552,7 +599,12 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         try {
             backend.setState(t, Tunnel.State.UP, config)
         } catch (e: BackendException) {
-            return Failure(ErrorCode.TUNNEL_START_FAILED, e.reason.name)
+            // Only this reason comes after establish(): WireGuard's interface had replaced BLOCK
+            // and was closed again (e.g. the config's ListenPort is in use). Every other failure
+            // leaves BLOCK untouched.
+            val blockLost = e.reason == BackendException.Reason.GO_ACTIVATION_ERROR_CODE
+            if (blockLost) replaceBlockFd(null)
+            return Failure(ErrorCode.TUNNEL_START_FAILED, e.reason.name, blockLost)
         } catch (e: Exception) {
             return Failure(ErrorCode.TUNNEL_START_FAILED, e.javaClass.simpleName)
         }
@@ -726,6 +778,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         portalAlertShown = false
         Notifications.cancelPortalAlert(this)
         Notifications.cancelStallAlert(this)
+        watchOwnVpn(false)
         watcher?.stop()
         watcher = null
         engine = null
@@ -753,6 +806,7 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         ServiceState.publishStall(null)
         handler.removeCallbacksAndMessages(null)
         handler.post {
+            watchOwnVpn(false)
             watcher?.stop()
             watcher = null
             replaceBlockFd(null)
@@ -772,7 +826,11 @@ class WgasVpnService : GoBackend.VpnService(), Engine.Effects {
         super.onDestroy()                      // GoBackend turns WireGuard off and resets its future
     }
 
+    /** This process called [goForeground]; main thread only. */
+    private var foreground = false
+
     private fun goForeground() {
+        foreground = true
         val n = Notifications.build(this, ServiceState.snapshot)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             try {
