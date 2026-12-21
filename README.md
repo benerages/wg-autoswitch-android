@@ -16,6 +16,9 @@
   <a href="https://github.com/benerages/wg-autoswitch-android/releases">
     <img src="https://img.shields.io/github/downloads/benerages/wg-autoswitch-android/total?style=for-the-badge&label=Downloads&color=5ec8a4&labelColor=0f172a&logo=github&logoColor=ffffff" alt="Downloads" />
   </a>
+  <a href="#obtainium-automatic-updates">
+    <img src="https://img.shields.io/badge/Obtainium-Get%20updates-8B5CF6?style=for-the-badge&logo=obtainium&logoColor=ffffff&labelColor=0f172a" alt="Install and update with Obtainium" />
+  </a>
   <a href="https://play.google.com/apps/testing/ch.wgautoswitch.android">
     <img src="https://img.shields.io/badge/Google%20Play-Closed%20Beta-34A853?style=for-the-badge&logo=googleplay&logoColor=ffffff&labelColor=0f172a" alt="Google Play closed beta" />
   </a>
@@ -137,6 +140,23 @@ by the project's screenshot tests, so they match the current release.
 
 Requirements: Android 10 or newer, 64-bit ARM (`arm64-v8a`). Trusting a Wi-Fi needs Android 12 or
 newer, because older versions do not report the security type.
+
+### Obtainium (automatic updates)
+
+WG-AutoSwitch has no updater of its own. [Obtainium](https://github.com/ImranR98/Obtainium) is an open-source
+app that installs apps straight from their GitHub releases and tells you when a new version is out.
+
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest).
+2. In Obtainium, tap **Add app** and paste this address as the **App source URL**:
+
+   ```
+   https://github.com/benerages/wg-autoswitch-android
+   ```
+
+3. Tap **Add**, then install WG-AutoSwitch. The default options are fine.
+
+You get the same signed APK as from the release page. After the first install, Android accepts only updates
+signed with the same key.
 
 ### Google Play closed beta
 

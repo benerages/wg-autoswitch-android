@@ -43,6 +43,11 @@ else – with its own kill switch.** No account, no cloud, no ads, no tracking.
 
 The screenshots show made-up example data.
 
+## Install and stay up to date
+
+- **GitHub:** download the signed APK from the [latest release](https://github.com/benerages/wg-autoswitch-android/releases/latest).
+- **Obtainium:** [add WG-AutoSwitch to Obtainium](obtainium://add/https://github.com/benerages/wg-autoswitch-android) and get every new release from GitHub. The link needs [Obtainium](https://github.com/ImranR98/Obtainium) on the phone.
+
 ## Google Play Closed Beta
 
 Help test WG-AutoSwitch on Android and unlock the public Play Store release:
