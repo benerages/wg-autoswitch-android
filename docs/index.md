@@ -48,12 +48,8 @@ The screenshots show made-up example data.
 - **GitHub:** download the signed APK from the [latest release](https://github.com/benerages/wg-autoswitch-android/releases/latest).
 - **Obtainium:** [add WG-AutoSwitch to Obtainium](obtainium://add/https://github.com/benerages/wg-autoswitch-android) and get every new release from GitHub. The link needs [Obtainium](https://github.com/ImranR98/Obtainium) on the phone.
 
-## Google Play Closed Beta
-
-Help test WG-AutoSwitch on Android and unlock the public Play Store release:
-
-1. Join the tester Google Group: [wg-autoswitch-testers](https://groups.google.com/g/wg-autoswitch-testers)
-2. Opt in and install via Google Play: [Join the test](https://play.google.com/apps/testing/ch.wgautoswitch.android)
+The app is not available in the Google Play Store: Google requires an organization account for VPN apps, and
+this is a personal open-source project.
 
 Feedback and bug reports are very welcome on [GitHub Issues](https://github.com/benerages/wg-autoswitch-android/issues).
 
