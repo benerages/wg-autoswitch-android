@@ -19,9 +19,6 @@
   <a href="#obtainium-automatic-updates">
     <img src="https://img.shields.io/badge/Obtainium-Get%20updates-8B5CF6?style=for-the-badge&logo=obtainium&logoColor=ffffff&labelColor=0f172a" alt="Install and update with Obtainium" />
   </a>
-  <a href="https://play.google.com/apps/testing/ch.wgautoswitch.android">
-    <img src="https://img.shields.io/badge/Google%20Play-Closed%20Beta-34A853?style=for-the-badge&logo=googleplay&logoColor=ffffff&labelColor=0f172a" alt="Google Play closed beta" />
-  </a>
   <a href="https://buymeacoffee.com/benerages">
     <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdc00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=141212" alt="Buy Me a Coffee" />
   </a>
@@ -158,15 +155,16 @@ app that installs apps straight from their GitHub releases and tells you when a 
 You get the same signed APK as from the release page. After the first install, Android accepts only updates
 signed with the same key.
 
-### Google Play closed beta
+### Google Play
 
-Want to install through Google Play and help unlock the public release?
+WG-AutoSwitch is not available in the Google Play Store. Google requires an
+[organization account](https://support.google.com/googleplay/android-developer/answer/13634885) for apps
+that use Android's `VpnService`, and this is a personal open-source project. GitHub and Obtainium are the
+official ways to install it.
 
-1. Join the Google Group: [wg-autoswitch-testers](https://groups.google.com/g/wg-autoswitch-testers)
-2. Opt in and install from Google Play: [Join the test](https://play.google.com/apps/testing/ch.wgautoswitch.android)
-
-Please keep the app installed for at least 14 days, and open
-[an issue](https://github.com/benerages/wg-autoswitch-android/issues) if you spot anything.
+Did you install the app through the closed test on Google Play? Make an encrypted backup in the app before
+you switch to the version from GitHub. Android may ask you to uninstall the Play version first, and that
+deletes your tunnels and rules.
 
 ### Set up the device
 
